@@ -78,7 +78,9 @@ where
 				let recorder = ProofRecorder::<H>::new(BackendType::Nomt);
 
 				let nomt_backend = StateBackend::<&S, H, &C>::new_nomt_backend(
-					RwLock::read_arc(nomt_rwlock),
+					// The source backend already holds this lock. A queued writer must
+					// not block acquisition of a second read guard from the same reader.
+					RwLock::read_arc_recursive(nomt_rwlock),
 					maybe_overlays.clone(),
 				);
 				nomt_backend.inject_nomt_recorder(recorder.as_nomt_recorder());
@@ -114,8 +116,9 @@ where
 		cache: Option<LC>,
 	) -> StateBackendBuilder<S, H, LC> {
 		match self {
-			StateBackendBuilder::Trie { storage, root, recorder, .. } =>
-				StateBackendBuilder::Trie { storage, root, recorder, cache },
+			StateBackendBuilder::Trie { storage, root, recorder, .. } => {
+				StateBackendBuilder::Trie { storage, root, recorder, cache }
+			},
 			_ => unreachable!(),
 		}
 	}
@@ -123,8 +126,9 @@ where
 	/// Use the given `cache` for the to be configured [`TrieBackend::Trie`].
 	pub fn with_trie_cache<LC>(mut self, cache: LC) -> StateBackendBuilder<S, H, LC> {
 		match self {
-			StateBackendBuilder::Trie { storage, root, recorder, .. } =>
-				StateBackendBuilder::Trie { storage, root, recorder, cache: Some(cache) },
+			StateBackendBuilder::Trie { storage, root, recorder, .. } => {
+				StateBackendBuilder::Trie { storage, root, recorder, cache: Some(cache) }
+			},
 			_ => unreachable!(),
 		}
 	}
@@ -138,8 +142,9 @@ where
 					.build();
 				StateBackend::new_trie_backend(trie_backend)
 			},
-			StateBackendBuilder::Nomt { db, overlay } =>
-				StateBackend::new_nomt_backend(db, overlay),
+			StateBackendBuilder::Nomt { db, overlay } => {
+				StateBackend::new_nomt_backend(db, overlay)
+			},
 		}
 	}
 }
@@ -149,7 +154,7 @@ enum InnerStateBackend<S: TrieBackendStorage<H>, H: Hasher, C> {
 	Nomt {
 		read_recorder: RefCell<Option<NomtReadRecorder>>,
 		session: RefCell<Option<Arc<Session<Blake3Hasher>>>>,
-		child_deltas: RefCell<Vec<(Vec<u8>, Option<Vec<u8>>)>>,
+		root: H::Out,
 		maybe_overlays: Option<Vec<Arc<NomtOverlay>>>,
 		// NOTE: This needs to be placed after the session so the drop order
 		// unlock properly the read-locks.
@@ -190,6 +195,7 @@ where
 		// one with enabled witnesses is created.
 
 		let overlays = maybe_overlays.clone().unwrap_or(vec![]);
+		let root = overlays.first().map_or_else(|| db.root(), |overlay| overlay.root());
 		let params = SessionParams::default()
 			.witness_mode(WitnessMode::disabled())
 			.overlay(overlays.iter().map(|o| o.as_ref()))
@@ -200,7 +206,7 @@ where
 			inner: InnerStateBackend::Nomt {
 				read_recorder: RefCell::new(None),
 				session,
-				child_deltas: RefCell::new(vec![]),
+				root: sp_core::hash::convert_hash(&root.into_inner()),
 				maybe_overlays,
 				db,
 			},
@@ -235,10 +241,32 @@ where
 
 	pub fn get_recorder(self) -> Option<ProofRecorder<H>> {
 		match self.inner {
-			InnerStateBackend::Trie(trie_backend) =>
-				trie_backend.extract_recorder().map(ProofRecorder::Trie),
-			InnerStateBackend::Nomt { read_recorder, .. } =>
-				read_recorder.into_inner().map(ProofRecorder::Nomt),
+			InnerStateBackend::Trie(trie_backend) => {
+				trie_backend.extract_recorder().map(ProofRecorder::Trie)
+			},
+			InnerStateBackend::Nomt { read_recorder, session, .. } => {
+				let recorder = read_recorder.into_inner()?;
+				recorder.join_staging_reads();
+				// Read-only RPCs do not compute a storage root. Finish their session here
+				// so draining the recorder always has an actual authenticated witness.
+				let mut shared = recorder.shared.lock();
+				if shared.witness.is_none() {
+					shared.session.take();
+					let accesses = shared
+						.reads
+						.iter()
+						.map(|(key, value)| (key.clone(), KeyReadWrite::Read(value.clone())))
+						.collect();
+					let session = Arc::into_inner(session.into_inner().expect("Open NOMT session"))
+						.expect("NOMT recorder only holds a weak session reference");
+					shared.witness = session
+						.finish(accesses)
+						.expect("Unable to finish authenticated NOMT read session")
+						.take_witness();
+				}
+				drop(shared);
+				Some(ProofRecorder::Nomt(recorder))
+			},
 		}
 	}
 
@@ -260,17 +288,42 @@ where
 	pub fn root(&self) -> &H::Out {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => trie_backend.root(),
-			InnerStateBackend::Nomt { .. } => unreachable!(),
+			InnerStateBackend::Nomt { root, .. } => root,
 		}
 	}
 }
 
-fn child_trie_key(child_info: &ChildInfo, key: &[u8]) -> Vec<u8> {
-	let prefix = child_info.prefixed_storage_key();
-	let mut full_key = Vec::with_capacity(prefix.len() + key.len());
-	full_key.extend(prefix.clone().into_inner());
-	full_key.extend(key);
-	full_key
+const NOMT_CHILD_UNSUPPORTED: &str =
+	"This NOMT state scheme does not support child storage; use a runtime without child storage";
+const NOMT_KEY_TOO_LONG: &str = "NOMT state keys must not exceed 1024 bytes";
+const NOMT_STORED_KEY_INVALID: &str = "NOMT stored state keys must contain 1..=1024 bytes";
+
+fn check_nomt_key(key: &[u8]) -> Result<(), crate::DefaultError> {
+	if key.len() > nomt_core::trie::MAX_KEY_PATH_LEN {
+		Err(NOMT_KEY_TOO_LONG.into())
+	} else {
+		Ok(())
+	}
+}
+
+// Empty prefixes and iteration cursors are valid, but NOMT's persistent B-tree
+// cannot store an empty key. Keep that distinction explicit at the SDK boundary.
+fn check_nomt_stored_key(key: &[u8]) -> Result<(), crate::DefaultError> {
+	check_nomt_key(key)?;
+	if key.is_empty() {
+		Err(NOMT_STORED_KEY_INVALID.into())
+	} else {
+		Ok(())
+	}
+}
+
+/// Exclusive lexicographic bound for all keys beginning with `prefix`.
+/// Empty and all-0xff prefixes have no finite upper bound.
+fn prefix_end(prefix: &[u8]) -> Option<Vec<u8>> {
+	let last = prefix.iter().rposition(|byte| *byte != u8::MAX)?;
+	let mut end = prefix[..=last].to_vec();
+	end[last] += 1;
+	Some(end)
 }
 
 impl<S, H, C> crate::backend::Backend<H> for StateBackend<S, H, C>
@@ -288,6 +341,7 @@ where
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => trie_backend.storage(key),
 			InnerStateBackend::Nomt { session, read_recorder, .. } => {
+				check_nomt_stored_key(key)?;
 				// TODO: if read recorder is enabled there could be a `warm_up` read to
 				// reduce the i/o required during the commit.
 				// The same applies for writes, that otherwise are entirely traversed
@@ -314,25 +368,19 @@ where
 	fn hint_write(&self, key: &[u8]) {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => (),
-			InnerStateBackend::Nomt { session, .. } => session
-				.borrow()
-				.as_ref()
-				.ok_or("Session must be open".to_string())
-				.unwrap()
-				.warm_up(key.to_vec()),
+			InnerStateBackend::Nomt { session, .. } => {
+				assert!(check_nomt_stored_key(key).is_ok(), "{NOMT_STORED_KEY_INVALID}");
+				session.borrow().as_ref().expect("Session must be open").warm_up(key.to_vec())
+			},
 		}
 	}
 
 	fn storage_hash(&self, key: &[u8]) -> Result<Option<H::Out>, Self::Error> {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => trie_backend.storage_hash(key),
-			InnerStateBackend::Nomt { session, .. } => Ok(session
-				.borrow()
-				.as_ref()
-				.ok_or("Session must be open".to_string())?
-				.read_hash(key.to_vec())
-				.map_err(|e| format!("{e:?}"))?
-				.map(|hash: [u8; 32]| sp_core::hash::convert_hash(&hash))),
+			// The Externalities value hash is H, regardless of the state commitment's
+			// internal hasher. Reading also records the value when proving execution.
+			InnerStateBackend::Nomt { .. } => Ok(self.storage(key)?.map(|value| H::hash(&value))),
 		}
 	}
 
@@ -343,7 +391,7 @@ where
 	) -> Result<Option<Vec<u8>>, Self::Error> {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => trie_backend.child_storage(child_info, key),
-			InnerStateBackend::Nomt { .. } => self.storage(&child_trie_key(child_info, key)),
+			InnerStateBackend::Nomt { .. } => Err(NOMT_CHILD_UNSUPPORTED.into()),
 		}
 	}
 
@@ -353,9 +401,10 @@ where
 		key: &[u8],
 	) -> Result<Option<H::Out>, Self::Error> {
 		match &self.inner {
-			InnerStateBackend::Trie(trie_backend) =>
-				trie_backend.child_storage_hash(child_info, key),
-			InnerStateBackend::Nomt { .. } => self.storage_hash(&child_trie_key(child_info, key)),
+			InnerStateBackend::Trie(trie_backend) => {
+				trie_backend.child_storage_hash(child_info, key)
+			},
+			InnerStateBackend::Nomt { .. } => Err(NOMT_CHILD_UNSUPPORTED.into()),
 		}
 	}
 
@@ -365,7 +414,9 @@ where
 	) -> Result<Option<sp_trie::MerkleValue<H::Out>>, Self::Error> {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => trie_backend.closest_merkle_value(key),
-			InnerStateBackend::Nomt { .. } => todo!(),
+			InnerStateBackend::Nomt { .. } => {
+				Err("NOMT does not expose legacy trie Merkle values".into())
+			},
 		}
 	}
 
@@ -375,25 +426,17 @@ where
 		key: &[u8],
 	) -> Result<Option<sp_trie::MerkleValue<H::Out>>, Self::Error> {
 		match &self.inner {
-			InnerStateBackend::Trie(trie_backend) =>
-				trie_backend.child_closest_merkle_value(child_info, key),
-			InnerStateBackend::Nomt { .. } => todo!(),
+			InnerStateBackend::Trie(trie_backend) => {
+				trie_backend.child_closest_merkle_value(child_info, key)
+			},
+			InnerStateBackend::Nomt { .. } => Err(NOMT_CHILD_UNSUPPORTED.into()),
 		}
 	}
 
 	fn exists_storage(&self, key: &[u8]) -> Result<bool, Self::Error> {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => trie_backend.exists_storage(key),
-			InnerStateBackend::Nomt { session, .. } => {
-				let exists = session
-					.borrow()
-					.as_ref()
-					.ok_or("Session must be open".to_string())?
-					.read_hash(key.to_vec())
-					.map_err(|e| format!("{e:?}"))?
-					.is_some();
-				Ok(exists)
-			},
+			InnerStateBackend::Nomt { .. } => Ok(self.storage(key)?.is_some()),
 		}
 	}
 
@@ -403,22 +446,23 @@ where
 		key: &[u8],
 	) -> Result<bool, Self::Error> {
 		match &self.inner {
-			InnerStateBackend::Trie(trie_backend) =>
-				trie_backend.exists_child_storage(child_info, key),
-			InnerStateBackend::Nomt { .. } => self.exists_storage(&child_trie_key(child_info, key)),
+			InnerStateBackend::Trie(trie_backend) => {
+				trie_backend.exists_child_storage(child_info, key)
+			},
+			InnerStateBackend::Nomt { .. } => Err(NOMT_CHILD_UNSUPPORTED.into()),
 		}
 	}
 
 	fn next_storage_key(&self, key: &[u8]) -> Result<Option<Vec<u8>>, Self::Error> {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => trie_backend.next_storage_key(key),
-			InnerStateBackend::Nomt { session, .. } => {
-				let mut iter = session
-					.borrow()
-					.as_ref()
-					.ok_or("Session must be open".to_string())?
-					.iterator(key.to_vec(), None);
-				Ok(iter.next().map(|(key, _val)| key))
+			InnerStateBackend::Nomt { .. } => {
+				let mut iter = self.raw_iter(IterArgs {
+					start_at: Some(key),
+					start_at_exclusive: true,
+					..Default::default()
+				})?;
+				iter.next_key(self).transpose()
 			},
 		}
 	}
@@ -429,10 +473,10 @@ where
 		key: &[u8],
 	) -> Result<Option<Vec<u8>>, Self::Error> {
 		match &self.inner {
-			InnerStateBackend::Trie(trie_backend) =>
-				trie_backend.next_child_storage_key(child_info, key),
-			InnerStateBackend::Nomt { .. } =>
-				self.next_storage_key(&child_trie_key(child_info, key)),
+			InnerStateBackend::Trie(trie_backend) => {
+				trie_backend.next_child_storage_key(child_info, key)
+			},
+			InnerStateBackend::Nomt { .. } => Err(NOMT_CHILD_UNSUPPORTED.into()),
 		}
 	}
 
@@ -445,20 +489,17 @@ where
 		// and copute the required db changes.
 		// let init_time = std::time::Instant::now();
 		let res = match &self.inner {
-			InnerStateBackend::Trie(trie_backend) =>
-				trie_backend.storage_root(delta, state_version),
-			InnerStateBackend::Nomt { child_deltas, session, read_recorder, .. } => {
-				let child_deltas = std::mem::take(&mut *child_deltas.borrow_mut()).into_iter().map(
-					|(key, maybe_val)| {
-						(
-							key.to_vec(),
-							KeyReadWrite::Write(
-								maybe_val.as_ref().map(|inner_val| inner_val.to_vec()),
-							),
-						)
-					},
+			InnerStateBackend::Trie(trie_backend) => {
+				trie_backend.storage_root(delta, state_version)
+			},
+			InnerStateBackend::Nomt { session, read_recorder, maybe_overlays, db, .. } => {
+				let delta: Vec<_> = delta.collect();
+				// Validate the entire write set before consuming the session or producing
+				// an overlay. Out-of-scheme keys must never reach the NOMT updater.
+				assert!(
+					delta.iter().all(|(key, _)| check_nomt_stored_key(key).is_ok()),
+					"{NOMT_STORED_KEY_INVALID}"
 				);
-
 				// Joing reads that happened within this session before performing the update.
 				let read_recorder = read_recorder.borrow_mut();
 
@@ -492,7 +533,6 @@ where
 								),
 							)
 						})
-						.chain(child_deltas)
 						.collect()
 				} else {
 					// UNWRAP: Above reads have been checked to not be None.
@@ -512,7 +552,6 @@ where
 					}
 					actual_access
 						.extend(reads.into_iter().map(|(key, val)| (key, KeyReadWrite::Read(val))));
-					actual_access.extend(child_deltas);
 					actual_access
 				};
 
@@ -533,12 +572,12 @@ where
 				// }
 
 				// UNWRAP: Session is expected to be valid and the only Arc remained.
-				let session = std::mem::take(session.borrow_mut().deref_mut()).unwrap();
-				let session = Arc::into_inner(session).unwrap();
+				let current_session = std::mem::take(session.borrow_mut().deref_mut()).unwrap();
+				let current_session = Arc::into_inner(current_session).unwrap();
 
 				// NOTE: this unwrap will for sure need to be properly handled.
 				// UNWRAP: no panic are expected by finishing the nomt session.
-				let mut finished = session.finish(actual_access).unwrap();
+				let mut finished = current_session.finish(actual_access).unwrap();
 				let witness = finished.take_witness();
 
 				if let Some(witness) = witness {
@@ -549,6 +588,24 @@ where
 
 				let root = finished.root().into_inner();
 				let overlay = finished.into_overlay();
+
+				// A backend represents immutable parent state. Root queries do not apply
+				// their delta to it, and callers may keep reading or calculate another root.
+				let overlays = maybe_overlays.clone().unwrap_or_default();
+				let witness_mode = if read_recorder.is_some() {
+					WitnessMode::read_write_with_estimation()
+				} else {
+					WitnessMode::disabled()
+				};
+				let params = SessionParams::default()
+					.witness_mode(witness_mode)
+					.overlay(overlays.iter().map(|overlay| overlay.as_ref()))
+					.unwrap();
+				let next_session = Arc::new(db.begin_session(params));
+				if let Some(recorder) = read_recorder.as_ref() {
+					recorder.shared.lock().session = Some(Arc::downgrade(&next_session));
+				}
+				*session.borrow_mut() = Some(next_session);
 
 				(
 					sp_core::hash::convert_hash(&root),
@@ -570,32 +627,35 @@ where
 		state_version: StateVersion,
 	) -> Option<(H::Out, bool, BackendTransaction<H>)> {
 		match &self.inner {
-			InnerStateBackend::Trie(trie_backend) =>
-				trie_backend.child_storage_root(child_info, delta, state_version),
-			InnerStateBackend::Nomt { child_deltas, .. } => {
-				let prefix = child_info.prefixed_storage_key();
-				let child_trie_delta: Vec<_> = delta
-					.map(|(k, maybe_val)| {
-						let mut full_key = Vec::with_capacity(prefix.len() + k.len());
-						full_key.extend(prefix.clone().into_inner());
-						full_key.extend(k);
-						(full_key, maybe_val.map(|val| val.to_vec()))
-					})
-					.collect();
-				child_deltas.borrow_mut().extend(child_trie_delta);
-				None
+			InnerStateBackend::Trie(trie_backend) => {
+				trie_backend.child_storage_root(child_info, delta, state_version)
 			},
+			// This trait cannot return an error. Fail the runtime operation rather than
+			// silently aliasing child keys into the top-level namespace.
+			InnerStateBackend::Nomt { .. } => panic!("{NOMT_CHILD_UNSUPPORTED}"),
 		}
 	}
 
 	fn raw_iter(&self, args: IterArgs) -> Result<Self::RawIter, Self::Error> {
 		match &self.inner {
-			InnerStateBackend::Trie(trie_backend) =>
-				trie_backend.raw_iter(args).map(|iter| Self::RawIter::new_trie_iterator(iter)),
+			InnerStateBackend::Trie(trie_backend) => {
+				trie_backend.raw_iter(args).map(|iter| Self::RawIter::new_trie_iterator(iter))
+			},
 			InnerStateBackend::Nomt { session, read_recorder, .. } => {
+				if let Some(prefix) = args.prefix {
+					check_nomt_key(prefix)?;
+				}
+				if let Some(start) = args.start_at {
+					check_nomt_key(start)?;
+				}
+				if args.child_info.is_some() {
+					return Err(NOMT_CHILD_UNSUPPORTED.into());
+				}
+				if read_recorder.borrow().is_some() {
+					return Err("Authenticated NOMT range proofs are not supported".into());
+				}
 				Ok(Self::RawIter::new_nomt_iterator(
-					// UNWRAP: Session is expected to be open.
-					session.borrow().as_ref().unwrap(),
+					session.borrow().as_ref().ok_or("Session must be open")?,
 					args,
 					read_recorder.borrow().clone(),
 				))
@@ -606,14 +666,15 @@ where
 	fn register_overlay_stats(&self, stats: &StateMachineStats) {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => trie_backend.register_overlay_stats(stats),
-			InnerStateBackend::Nomt { .. } => todo!(),
+			// NOMT counters are not currently translated into legacy trie metrics.
+			InnerStateBackend::Nomt { .. } => (),
 		}
 	}
 
 	fn usage_info(&self) -> UsageInfo {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => trie_backend.usage_info(),
-			InnerStateBackend::Nomt { .. } => todo!(),
+			InnerStateBackend::Nomt { .. } => UsageInfo::empty(),
 		}
 	}
 }
@@ -644,6 +705,7 @@ where
 	H: Hasher,
 	H::Out: Codec,
 {
+	Empty,
 	Trie(crate::trie_backend_essence::RawIter<S, H, C, Recorder<H>>),
 	Nomt {
 		iter: RefCell<std::iter::Peekable<NomtIterator>>,
@@ -675,35 +737,22 @@ where
 		args: IterArgs,
 		maybe_recorder: Option<NomtReadRecorder>,
 	) -> Self {
-		let start = match (&args.prefix, &args.start_at) {
-			(Some(prefix), None) => prefix.to_vec(),
-			(None, Some(start_at)) => start_at.to_vec(),
-			(Some(prefix), Some(start_at)) => {
-				assert!(start_at.starts_with(prefix));
-				start_at.to_vec()
-			},
-			(None, None) => vec![0],
-		};
-
-		let end = if let Some(prefix) = &args.prefix {
-			let mut end = prefix.to_vec();
-			for byte in end.iter_mut().rev() {
-				*byte = byte.wrapping_add(1);
-				if *byte != 0 {
-					break;
-				}
-			}
-			Some(end)
-		} else {
-			None
-		};
+		assert!(args.child_info.is_none(), "{NOMT_CHILD_UNSUPPORTED}");
+		let prefix = args.prefix.unwrap_or_default();
+		let start = core::cmp::max(prefix, args.start_at.unwrap_or_default()).to_vec();
+		let end = prefix_end(prefix);
+		if end.as_ref().is_some_and(|end| start >= *end) {
+			return Self::default();
+		}
 
 		let nomt_iter = RefCell::new(nomt_session.iterator(start.clone(), end).peekable());
 
 		{
 			let mut nomt_iter_mut = nomt_iter.borrow_mut();
 			match nomt_iter_mut.peek().map(|(key, _val)| key) {
-				Some(first_key) if args.start_at_exclusive && *first_key == start => {
+				Some(first_key)
+					if args.start_at_exclusive && args.start_at == Some(first_key.as_slice()) =>
+				{
 					let _ = nomt_iter_mut.next();
 				},
 				_ => (),
@@ -720,7 +769,7 @@ where
 	H::Out: Codec,
 {
 	fn default() -> Self {
-		todo!("")
+		Self { inner: InnerRawIter::Empty }
 	}
 }
 
@@ -739,6 +788,7 @@ where
 		backend: &Self::Backend,
 	) -> Option<core::result::Result<StorageKey, crate::DefaultError>> {
 		match &mut self.inner {
+			InnerRawIter::Empty => None,
 			InnerRawIter::Trie(trie_iter) => trie_iter.next_key(backend.trie().unwrap()),
 			InnerRawIter::Nomt { iter, .. } => iter.borrow_mut().next().map(|(key, _val)| Ok(key)),
 		}
@@ -749,6 +799,7 @@ where
 		backend: &Self::Backend,
 	) -> Option<core::result::Result<(StorageKey, StorageValue), crate::DefaultError>> {
 		match &mut self.inner {
+			InnerRawIter::Empty => None,
 			InnerRawIter::Trie(trie_iter) => trie_iter.next_pair(backend.trie().unwrap()),
 			InnerRawIter::Nomt { iter, maybe_recorder } => match iter.borrow_mut().next() {
 				Some((key, val)) => {
@@ -768,8 +819,9 @@ where
 
 	fn was_complete(&self) -> bool {
 		match &self.inner {
+			InnerRawIter::Empty => true,
 			InnerRawIter::Trie(trie_iter) => trie_iter.was_complete(),
-			InnerRawIter::Nomt { iter, .. } => iter.borrow_mut().peek().is_some(),
+			InnerRawIter::Nomt { iter, .. } => iter.borrow_mut().peek().is_none(),
 		}
 	}
 }
@@ -847,10 +899,9 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
-	pub fn with_ignored_nodes(_ignored_nodes: sp_trie::recorder::IgnoredNodes<H::Out>) -> Self {
-		todo!()
-		// ignored_nodes.assert_empty();
-		// ProofRecorder { inner: std::cell::OnceCell::new() }
+	pub fn with_ignored_nodes(ignored_nodes: sp_trie::recorder::IgnoredNodes<H::Out>) -> Self {
+		// Ignored nodes are a legacy-trie concept; NOMT authoring does not use this constructor.
+		Self::Trie(sp_trie::recorder::Recorder::with_ignored_nodes(ignored_nodes))
 	}
 
 	pub fn as_trie_recorder(&self) -> sp_trie::recorder::Recorder<H> {
@@ -870,15 +921,20 @@ impl<H: Hasher> ProofRecorder<H> {
 	pub fn drain_storage_proof(self) -> StorageProof {
 		// NOTE: The external recorder needs to be able to drain the proof from the backend.
 		match self {
-			ProofRecorder::Trie(trie_recorder) =>
-				StorageProof::Trie(trie_recorder.drain_storage_proof()),
-			ProofRecorder::Nomt(nomt_recorder) =>
-				StorageProof::Nomt(nomt_recorder.drain_storage_proof()),
+			ProofRecorder::Trie(trie_recorder) => {
+				StorageProof::Trie(trie_recorder.drain_storage_proof())
+			},
+			ProofRecorder::Nomt(nomt_recorder) => {
+				StorageProof::Nomt(nomt_recorder.drain_storage_proof())
+			},
 		}
 	}
 
 	pub fn to_storage_proof(&self) -> StorageProof {
-		todo!()
+		match self {
+			Self::Trie(recorder) => StorageProof::Trie(recorder.to_storage_proof()),
+			Self::Nomt(_) => panic!("NOMT proof snapshots require session finalization via get_recorder; live snapshots are unsupported"),
+		}
 	}
 
 	pub fn estimate_encoded_size(&self) -> usize {
@@ -890,8 +946,7 @@ impl<H: Hasher> ProofRecorder<H> {
 			ProofRecorder::Trie(recorder) => recorder.estimate_encoded_size(),
 			ProofRecorder::Nomt(nomt_read_recorder) => {
 				let recorder = nomt_read_recorder.shared.lock();
-				let maybe_session =
-					recorder.session.as_ref().map(|session| session.upgrade()).unwrap();
+				let maybe_session = recorder.session.as_ref().and_then(Weak::upgrade);
 				let nomt_witness_estimation = match maybe_session {
 					Some(session) => session.estimate_witness_size().unwrap().byte_length,
 					None => recorder.estimations.last().cloned().unwrap_or(0) as usize,
@@ -901,9 +956,9 @@ impl<H: Hasher> ProofRecorder<H> {
 					tot + v.as_ref().map(|v| v.len()).unwrap_or(0)
 				});
 
-				let compact_proof_estimation = nomt_witness_estimation +
-					2 + read_bytes + 2 +
-					(recorder.estimations.len() + 1) * 8;
+				let compact_proof_estimation = nomt_witness_estimation
+					+ 2 + read_bytes
+					+ 2 + (recorder.estimations.len() + 1) * 8;
 
 				compact_proof_estimation
 			},
@@ -911,21 +966,27 @@ impl<H: Hasher> ProofRecorder<H> {
 	}
 
 	pub fn reset(&self) {
-		todo!()
+		match self {
+			Self::Trie(recorder) => recorder.reset(),
+			Self::Nomt(_) => panic!(
+				"Resetting a live NOMT proof session is unsupported; create a fresh recorder"
+			),
+		}
 	}
 
 	pub fn recorded_keys(&self) -> HashMap<H::Out, HashMap<Arc<[u8]>, RecordedForKey>> {
-		todo!()
+		match self {
+			Self::Trie(recorder) => recorder.recorded_keys(),
+			Self::Nomt(_) => panic!("NOMT does not expose legacy trie-node recording metadata"),
+		}
 	}
 
 	pub fn start_transaction(&self) {
 		match self {
 			ProofRecorder::Trie(recorder) => recorder.start_transaction(),
-			ProofRecorder::Nomt(nomt_read_recorder) => {
-				// PANIC: A new transaction cannot start if the previous one
-				// has not been committed or rolled back.
-				assert!(nomt_read_recorder.shared.lock().staging_reads.is_empty());
-			},
+			// Retain every read, including reads in nested or rolled-back transactions:
+			// they can affect control flow even when their writes are discarded.
+			ProofRecorder::Nomt(_) => (),
 		}
 	}
 
@@ -933,8 +994,7 @@ impl<H: Hasher> ProofRecorder<H> {
 		match self {
 			ProofRecorder::Trie(recorder) => recorder.rollback_transaction(),
 			ProofRecorder::Nomt(nomt_read_recorder) => {
-				// Delete all staging reads
-				nomt_read_recorder.shared.lock().staging_reads = BTreeMap::new();
+				nomt_read_recorder.join_staging_reads();
 				Ok(())
 			},
 		}
@@ -962,5 +1022,448 @@ impl<H: Hasher> sp_trie::ProofSizeProvider for ProofRecorder<H> {
 				compact_proof_estimation
 			},
 		}
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use sp_core::Blake2Hasher;
+
+	type TestBackend = StateBackend<sp_trie::PrefixedMemoryDB<Blake2Hasher>, Blake2Hasher>;
+
+	fn with_backend(entries: &[(&[u8], &[u8])], run: impl FnOnce(TestBackend)) {
+		with_backend_concurrency(entries, 1, run)
+	}
+
+	fn with_backend_concurrency(
+		entries: &[(&[u8], &[u8])],
+		commit_concurrency: usize,
+		run: impl FnOnce(TestBackend),
+	) {
+		let path = std::env::temp_dir().join(format!(
+			"substrate-nomt-state-{}-{}",
+			std::process::id(),
+			rand::random::<u64>()
+		));
+		let mut options = nomt::Options::new();
+		options.path(path.clone());
+		options.commit_concurrency(commit_concurrency);
+		options.hashtable_buckets(64_000);
+		let db = Nomt::<Blake3Hasher>::open(options).unwrap();
+		let mut access: Vec<_> = entries
+			.iter()
+			.map(|(key, value)| (key.to_vec(), KeyReadWrite::Write(Some(value.to_vec()))))
+			.collect();
+		access.sort_by(|a, b| a.0.cmp(&b.0));
+		db.begin_session(SessionParams::default())
+			.finish(access)
+			.unwrap()
+			.commit(&db)
+			.unwrap();
+		let db = Arc::new(RwLock::new(db));
+		run(TestBackend::new_nomt_backend(RwLock::read_arc(&db), None));
+		drop(db);
+		std::fs::remove_dir_all(path).unwrap();
+	}
+
+	fn keys(backend: &TestBackend, args: IterArgs) -> Vec<Vec<u8>> {
+		let mut iter = backend.raw_iter(args).unwrap();
+		let mut result = Vec::new();
+		while let Some(key) = iter.next_key(backend) {
+			result.push(key.unwrap());
+		}
+		assert!(iter.was_complete());
+		result
+	}
+
+	#[test]
+	fn nomt_prefix_upper_bounds() {
+		assert_eq!(prefix_end(&[]), None);
+		assert_eq!(prefix_end(&[255]), None);
+		assert_eq!(prefix_end(&[255, 255]), None);
+		assert_eq!(prefix_end(&[1, 255]), Some(vec![2]));
+		assert_eq!(prefix_end(&[1, 254]), Some(vec![1, 255]));
+	}
+
+	#[test]
+	fn nomt_iteration_obeys_substrate_boundaries() {
+		let entries: &[(&[u8], &[u8])] = &[
+			(&[0], b"zero"),
+			(&[1, 255], b"prefix"),
+			(&[1, 255, 1], b"inside"),
+			(&[2], b"outside"),
+			(&[255], b"max"),
+			(&[255, 255], b"max suffix"),
+		];
+		with_backend(entries, |backend| {
+			assert_eq!(
+				keys(&backend, IterArgs { prefix: Some(&[]), ..Default::default() }),
+				entries.iter().map(|(key, _)| key.to_vec()).collect::<Vec<_>>()
+			);
+			assert_eq!(
+				keys(&backend, IterArgs::default()),
+				entries.iter().map(|(key, _)| key.to_vec()).collect::<Vec<_>>()
+			);
+			assert_eq!(backend.next_storage_key(&[]).unwrap(), Some(vec![0]));
+			assert_eq!(backend.next_storage_key(&[1]).unwrap(), Some(vec![1, 255]));
+			assert_eq!(backend.next_storage_key(&[255, 255]).unwrap(), None);
+			assert_eq!(
+				keys(&backend, IterArgs { prefix: Some(&[1, 255]), ..Default::default() }),
+				vec![vec![1, 255], vec![1, 255, 1]]
+			);
+			assert_eq!(
+				keys(&backend, IterArgs { prefix: Some(&[255]), ..Default::default() }),
+				vec![vec![255], vec![255, 255]]
+			);
+			assert_eq!(
+				keys(
+					&backend,
+					IterArgs {
+						prefix: Some(&[1, 255]),
+						start_at: Some(&[0]),
+						start_at_exclusive: true,
+						..Default::default()
+					}
+				),
+				vec![vec![1, 255], vec![1, 255, 1]]
+			);
+			assert!(keys(
+				&backend,
+				IterArgs { prefix: Some(&[1, 255]), start_at: Some(&[2]), ..Default::default() }
+			)
+			.is_empty());
+			assert_eq!(
+				keys(
+					&backend,
+					IterArgs {
+						prefix: Some(&[1, 255]),
+						start_at: Some(&[1, 255]),
+						start_at_exclusive: true,
+						..Default::default()
+					}
+				),
+				vec![vec![1, 255, 1]]
+			);
+		});
+	}
+
+	#[test]
+	fn nomt_empty_stored_keys_are_rejected_without_changing_parent() {
+		with_backend(&[(b"key", b"value")], |backend| {
+			assert!(backend.storage(&[]).is_err());
+			assert!(backend.storage_hash(&[]).is_err());
+			assert!(backend.exists_storage(&[]).is_err());
+			let parent_root = *backend.root();
+			for value in [Some(b"forbidden".as_slice()), None] {
+				let invalid = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+					backend.storage_root([(b"".as_slice(), value)].into_iter(), StateVersion::V1)
+				}));
+				assert!(invalid.is_err());
+				assert_eq!(
+					backend.storage_root(std::iter::empty(), StateVersion::V1).0,
+					parent_root
+				);
+			}
+			assert_eq!(backend.next_storage_key(&[]).unwrap(), Some(b"key".to_vec()));
+			assert_eq!(
+				keys(&backend, IterArgs { prefix: Some(&[]), ..Default::default() }),
+				vec![b"key".to_vec()]
+			);
+			assert!(crate::prove_read_on_backend(backend, [b"".as_slice()]).is_err());
+		});
+	}
+
+	#[test]
+	fn nomt_value_hash_and_repeated_roots_use_immutable_parent() {
+		with_backend(&[(b"key", b"value")], |backend| {
+			assert_eq!(backend.storage_hash(b"key").unwrap(), Some(Blake2Hasher::hash(b"value")));
+			assert_eq!(backend.storage_hash(b"missing").unwrap(), None);
+			let parent_root = *backend.root();
+			let (first, _) = backend.storage_root(
+				[(b"key".as_slice(), Some(b"changed".as_slice()))].into_iter(),
+				StateVersion::V1,
+			);
+			assert_ne!(first, parent_root);
+			assert_eq!(backend.storage(b"key").unwrap(), Some(b"value".to_vec()));
+			let (second, _) = backend.storage_root(
+				[(b"key".as_slice(), Some(b"changed".as_slice()))].into_iter(),
+				StateVersion::V1,
+			);
+			assert_eq!(first, second);
+			assert_eq!(backend.storage_root(std::iter::empty(), StateVersion::V1).0, parent_root);
+			backend.register_overlay_stats(&StateMachineStats::default());
+			assert_eq!(backend.usage_info().reads.ops, 0);
+		});
+	}
+
+	#[test]
+	fn nomt_overlay_reads_and_iteration_keep_sibling_states_separate() {
+		with_backend(&[(b"a", b"old a"), (b"b", b"old b"), (b"d", b"old d")], |backend| {
+			let (_, left_transaction) = backend.storage_root(
+				[(b"a".as_slice(), None), (b"c".as_slice(), Some(b"new c".as_slice()))].into_iter(),
+				StateVersion::V1,
+			);
+			let (_, right_transaction) = backend.storage_root(
+				[(b"b".as_slice(), None), (b"e".as_slice(), Some(b"new e".as_slice()))].into_iter(),
+				StateVersion::V1,
+			);
+			let InnerStateBackend::Nomt { db, .. } = &backend.inner else { unreachable!() };
+			// Cloning a cached transaction preserves the same immutable overlay.
+			let left_clone = left_transaction.clone();
+			assert_eq!(
+				left_clone.nomt_transaction().transaction.root(),
+				left_transaction.clone().nomt_transaction().transaction.root()
+			);
+			let left = TestBackend::new_nomt_backend(
+				RwLock::read_arc(ArcRwLockReadGuard::rwlock(db)),
+				Some(vec![Arc::new(left_transaction.nomt_transaction().transaction)]),
+			);
+			let right = TestBackend::new_nomt_backend(
+				RwLock::read_arc(ArcRwLockReadGuard::rwlock(db)),
+				Some(vec![Arc::new(right_transaction.nomt_transaction().transaction)]),
+			);
+			assert_eq!(left.storage(b"a").unwrap(), None);
+			assert_eq!(right.storage(b"a").unwrap(), Some(b"old a".to_vec()));
+			assert_eq!(left.storage(b"c").unwrap(), Some(b"new c".to_vec()));
+			assert_eq!(right.storage(b"c").unwrap(), None);
+			assert_eq!(
+				keys(&left, IterArgs::default()),
+				vec![b"b".to_vec(), b"c".to_vec(), b"d".to_vec()]
+			);
+			assert_eq!(
+				keys(&right, IterArgs::default()),
+				vec![b"a".to_vec(), b"d".to_vec(), b"e".to_vec()]
+			);
+			assert_eq!(
+				keys(&backend, IterArgs::default()),
+				vec![b"a".to_vec(), b"b".to_vec(), b"d".to_vec()]
+			);
+			assert_eq!(left.storage_root(std::iter::empty(), StateVersion::V1).0, *left.root());
+			assert_ne!(left.root(), right.root());
+		});
+	}
+
+	#[test]
+	fn nomt_key_length_limit_is_enforced_before_reads_or_writes() {
+		let longest = vec![42; nomt_core::trie::MAX_KEY_PATH_LEN];
+		let too_long = vec![42; nomt_core::trie::MAX_KEY_PATH_LEN + 1];
+		with_backend(&[(&longest, b"value")], |backend| {
+			assert_eq!(backend.storage(&longest).unwrap(), Some(b"value".to_vec()));
+			assert!(backend.storage(&too_long).is_err());
+			assert!(backend.storage_hash(&too_long).is_err());
+			assert!(backend.exists_storage(&too_long).is_err());
+			assert!(backend.next_storage_key(&too_long).is_err());
+			assert!(backend
+				.raw_iter(IterArgs { prefix: Some(&too_long), ..Default::default() })
+				.is_err());
+			let parent_root = *backend.root();
+			let invalid_write = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+				backend.storage_root(
+					[(too_long.as_slice(), Some(b"forbidden".as_slice()))].into_iter(),
+					StateVersion::V1,
+				)
+			}));
+			assert!(invalid_write.is_err());
+			assert_eq!(backend.storage_root(std::iter::empty(), StateVersion::V1).0, parent_root);
+			assert_eq!(backend.storage(&longest).unwrap(), Some(b"value".to_vec()));
+			// This is the proof-provider path used by RPCs: oversized public inputs
+			// return an error before the proof recorder can be extracted.
+			assert!(crate::prove_read_on_backend(backend, [&too_long]).is_err());
+		});
+	}
+
+	#[test]
+	fn nomt_externalities_transactions_append_and_limited_clear_work() {
+		use codec::{Decode, Encode};
+		use sp_externalities::Externalities;
+		with_backend(&[(b"p:a", b"a"), (b"p:b", b"b"), (b"p:c", b"c"), (b"q", b"q")], |backend| {
+			let mut overlay = crate::OverlayedChanges::default();
+			let mut ext = crate::Ext::new(&mut overlay, &backend, None);
+			let initial_root = ext.storage_root(StateVersion::V1);
+			ext.storage_start_transaction();
+			ext.place_storage(b"p:a".to_vec(), Some(b"modified".to_vec()));
+			ext.storage_start_transaction();
+			ext.place_storage(b"p:d".to_vec(), Some(b"new".to_vec()));
+			ext.storage_rollback_transaction().unwrap();
+			assert_eq!(ext.storage(b"p:d"), None);
+			ext.storage_commit_transaction().unwrap();
+			assert_eq!(ext.storage(b"p:a"), Some(b"modified".to_vec()));
+			assert_ne!(ext.storage_root(StateVersion::V1), initial_root);
+			ext.storage_append(b"items".to_vec(), 7u32.encode());
+			ext.storage_append(b"items".to_vec(), 9u32.encode());
+			let encoded = ext.storage(b"items").unwrap();
+			assert_eq!(Vec::<u32>::decode(&mut &encoded[..]).unwrap(), vec![7, 9]);
+			let mut cursor = None;
+			let mut finished = false;
+			for _ in 0..8 {
+				let result = ext.clear_prefix(b"p:", Some(1), cursor.as_deref());
+				cursor = result.maybe_cursor;
+				if cursor.is_none() {
+					finished = true;
+					break;
+				}
+			}
+			assert!(finished, "Limited prefix removal must make progress");
+			assert_eq!(ext.storage(b"p:a"), None);
+			assert_eq!(ext.storage(b"p:b"), None);
+			assert_eq!(ext.storage(b"p:c"), None);
+			assert_eq!(ext.storage(b"q"), Some(b"q".to_vec()));
+			assert_eq!(ext.next_storage_key(b"items"), Some(b"q".to_vec()));
+			ext.storage_root(StateVersion::V1);
+			drop(ext);
+			// Cloning an overlay after a root query clones the cached NOMT transaction.
+			let _cloned_overlay = overlay.clone();
+		});
+	}
+
+	#[test]
+	fn nomt_child_storage_and_unproven_ranges_fail_closed() {
+		with_backend(&[(b"top", b"value")], |backend| {
+			let child = ChildInfo::new_default(b"child");
+			assert!(backend.child_storage(&child, b"key").is_err());
+			assert!(backend.child_storage_hash(&child, b"key").is_err());
+			assert!(backend.exists_child_storage(&child, b"key").is_err());
+			assert!(backend.next_child_storage_key(&child, b"key").is_err());
+			assert!(backend
+				.raw_iter(IterArgs { child_info: Some(child), ..Default::default() })
+				.is_err());
+			let recorder = ProofRecorder::<Blake2Hasher>::new(BackendType::Nomt);
+			backend.inject_nomt_recorder(recorder.as_nomt_recorder());
+			assert!(backend.raw_iter(IterArgs::default()).is_err());
+			assert!(backend.next_storage_key(b"top").is_err());
+		});
+	}
+
+	#[test]
+	fn nomt_read_only_proof_authenticates_membership_and_absence() {
+		with_backend(&[(b"present", b"value")], |backend| {
+			let root = *backend.root();
+			let recorder = ProofRecorder::<Blake2Hasher>::new(BackendType::Nomt);
+			backend.inject_nomt_recorder(recorder.as_nomt_recorder());
+			recorder.start_transaction();
+			recorder.start_transaction();
+			assert!(backend.exists_storage(b"present").unwrap());
+			recorder.rollback_transaction().unwrap();
+			assert_eq!(
+				backend.storage_hash(b"present").unwrap(),
+				Some(Blake2Hasher::hash(b"value"))
+			);
+			assert_eq!(backend.storage(b"missing").unwrap(), None);
+			recorder.commit_transaction().unwrap();
+			let StorageProof::Nomt(proof) = backend.get_recorder().unwrap().drain_storage_proof()
+			else {
+				panic!("Expected NOMT witness");
+			};
+			assert_eq!(proof.reads, vec![b"value".to_vec()]);
+			assert_eq!(proof.witness.operations.reads.len(), 2);
+			assert!(proof.witness.operations.writes.is_empty());
+			for read in &proof.witness.operations.reads {
+				let path = &proof.witness.path_proofs[read.path_index as usize];
+				let verified =
+					path.inner.verify::<Blake3Hasher>(&path.path.path(), root.into()).unwrap();
+				if let Some(value_hash) = read.value {
+					assert!(verified.confirm_value::<Blake3Hasher>(&read.key, value_hash).unwrap());
+				} else {
+					assert!(verified.confirm_nonexistence(&read.key).unwrap());
+				}
+			}
+		});
+	}
+
+	#[test]
+	fn nomt_parallel_multi_key_proofs_preserve_values_and_path_indexes() {
+		use nomt_core::hasher::ValueHasher;
+		use rand::{seq::SliceRandom, SeedableRng};
+
+		fn account_key(index: u32) -> Vec<u8> {
+			let account = sp_core::blake2_256(&index.to_le_bytes());
+			let mut key = sp_core::twox_128(b"System").to_vec();
+			key.extend(sp_core::twox_128(b"Account"));
+			key.extend(sp_core::blake2_128(&account));
+			key.extend(account);
+			key
+		}
+		// Account keys share a long trie prefix; unrelated pallet keys populate the
+		// other worker subtries. Membership and absence must be paired to their own
+		// terminal proof regardless of the order in which workers finish.
+		let entries: Vec<_> = (0..64u32)
+			.map(|index| {
+				let key = if index < 32 {
+					account_key(index)
+				} else {
+					let mut key = sp_core::twox_128(format!("Pallet{index}").as_bytes()).to_vec();
+					key.extend(sp_core::twox_128(b"Storage"));
+					key
+				};
+				(key, vec![index as u8; 40 + index as usize % 3])
+			})
+			.collect();
+		let borrowed: Vec<_> =
+			entries.iter().map(|(key, value)| (key.as_slice(), value.as_slice())).collect();
+		with_backend_concurrency(&borrowed, 4, |backend| {
+			let root = *backend.root();
+			let mut expected: BTreeMap<Vec<u8>, Option<Vec<u8>>> = [0, 7, 31, 32, 47, 63]
+				.into_iter()
+				.map(|index| {
+					let (key, value) = &entries[index];
+					(key.clone(), Some(value.clone()))
+				})
+				.collect();
+			expected.insert(b"enomt:missing".to_vec(), None);
+			expected.insert(vec![255; 32], None);
+			expected.insert(account_key(100), None);
+			for seed in 0..12 {
+				let proving = StateBackendBuilder::new_with_recorder(&backend);
+				let mut queries: Vec<_> = expected.keys().cloned().collect();
+				queries.shuffle(&mut rand::rngs::StdRng::seed_from_u64(seed));
+				for key in &queries {
+					assert_eq!(
+						proving.storage(key).unwrap(),
+						expected[key],
+						"seed={seed}, key={key:?}"
+					);
+				}
+				let StorageProof::Nomt(proof) =
+					proving.get_recorder().unwrap().drain_storage_proof()
+				else {
+					panic!("Expected NOMT witness");
+				};
+				assert_eq!(proof.witness.operations.reads.len(), expected.len());
+				assert!(proof.witness.operations.writes.is_empty());
+				assert_eq!(
+					proof.reads,
+					expected.values().filter_map(Clone::clone).collect::<Vec<_>>()
+				);
+				let mut seen = std::collections::BTreeSet::new();
+				for read in &proof.witness.operations.reads {
+					assert!(seen.insert(read.key.clone()), "Duplicate read operation");
+					let expected_value = expected.get(&read.key).expect("Unexpected witnessed key");
+					assert_eq!(
+						read.value,
+						expected_value.as_ref().map(|value| Blake3Hasher::hash_value(value)),
+						"Wrong witnessed value, seed={seed}, key={:?}",
+						read.key
+					);
+					let path = proof
+						.witness
+						.path_proofs
+						.get(read.path_index as usize)
+						.expect("Invalid path index");
+					let verified =
+						path.inner.verify::<Blake3Hasher>(&path.path.path(), root.into()).unwrap();
+					match read.value {
+						Some(value_hash) => assert!(
+							verified.confirm_value::<Blake3Hasher>(&read.key, value_hash).unwrap(),
+							"Membership attached to wrong path, seed={seed}"
+						),
+						None => assert!(
+							verified.confirm_nonexistence(&read.key).unwrap(),
+							"Absence attached to wrong path, seed={seed}"
+						),
+					}
+				}
+			}
+		});
 	}
 }

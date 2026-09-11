@@ -1,5 +1,9 @@
 Client backend that is backed by a database.
 
+The state access benchmark has a separate package so database unit tests do not
+build its kitchensink runtime fixture. Run it with
+`cargo bench -p sc-client-db-benchmarks --bench state_access`.
+
 # Canonicality vs. Finality
 
 Finality indicates that a block will not be reverted, according to the consensus algorithm,

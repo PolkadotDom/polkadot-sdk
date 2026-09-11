@@ -63,5 +63,5 @@ std = [
 	"trie-db/std",
 	"nomt",
 	"nomt-core/std",
-	"serde_json",
+	"serde_json/std",
 ]

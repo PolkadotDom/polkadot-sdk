@@ -756,7 +756,7 @@ pub mod pallet {
 		#[pallet::call_index(4)]
 		#[pallet::weight((
 			T::SystemWeightInfo::set_storage(items.len() as u32),
-			DispatchClass::Normal,
+			DispatchClass::Operational,
 		))]
 		pub fn set_storage(
 			origin: OriginFor<T>,
@@ -972,8 +972,6 @@ pub mod pallet {
 		NothingAuthorized,
 		/// The submitted code is not authorized.
 		Unauthorized,
-		/// Failed custom transfer
-		FailedTransfer,
 	}
 
 	/// Exposed trait-generic origin type.
@@ -1915,7 +1913,7 @@ impl<T: Config> Pallet<T> {
 	/// tests, you can use [`Self::set_block_number`] to make the check succeed.
 	pub fn initialize(number: &BlockNumberFor<T>, parent_hash: &T::Hash, digest: &generic::Digest) {
 		let expected_block_number = Self::block_number() + One::one();
-		// assert_eq!(expected_block_number, *number, "Block number must be strictly increasing.");
+		assert_eq!(expected_block_number, *number, "Block number must be strictly increasing.");
 
 		// populate environment
 		ExecutionPhase::<T>::put(Phase::Initialization);

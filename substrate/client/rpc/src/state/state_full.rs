@@ -114,7 +114,7 @@ where
 				&from_meta,
 				&to_meta,
 				"from number > to number".to_owned(),
-			))
+			));
 		}
 
 		// check if we can get from `to` to `from` by going through parent_hashes.
@@ -135,7 +135,7 @@ where
 					&from_meta,
 					&to_meta,
 					"from and to are on different forks".to_owned(),
-				))
+				));
 			}
 			hashes.reverse();
 			hashes
@@ -211,16 +211,22 @@ where
 			.map_err(client_err)
 	}
 
-	// TODO: This is horribly broken; either remove it, or make it streaming.
 	fn storage_keys(
 		&self,
 		block: Option<Block::Hash>,
 		prefix: StorageKey,
 	) -> std::result::Result<Vec<StorageKey>, Error> {
-		// TODO: Remove the `.collect`.
 		self.block_or_best(block)
 			.and_then(|block| self.client.storage_keys(block, Some(&prefix), None))
-			.map(|iter| iter.collect())
+			.and_then(|iter| {
+				let limit = super::STORAGE_KEYS_PAGED_MAX_COUNT as usize;
+				let keys: Vec<_> = iter.take(limit + 1).collect();
+				if keys.len() > limit {
+					Err(ClientError::Backend("Too many keys; use state_getKeysPaged".into()))
+				} else {
+					Ok(keys)
+				}
+			})
 			.map_err(client_err)
 	}
 
@@ -286,14 +292,15 @@ where
 			}
 
 			// The key doesn't point to anything, so it's probably a prefix.
-			let iter = match client.storage_keys(block, Some(&key), None).map_err(client_err) {
+			// Fetch values from the same state iterator. Opening another state handle
+			// per key while this iterator holds a read lock can deadlock behind a writer.
+			let iter = match client.storage_pairs(block, Some(&key), None).map_err(client_err) {
 				Ok(iter) => iter,
 				Err(e) => return Ok(Err(e)),
 			};
 
 			let mut sum = 0;
-			for storage_key in iter {
-				let value = client.storage(block, &storage_key).ok().flatten().unwrap_or_default();
+			for (_, value) in iter {
 				sum += value.0.len() as u64;
 
 				is_timed_out.check_if_timed_out()?;
@@ -376,9 +383,7 @@ where
 						sp_api::StorageProof::Trie(trie_proof) => Proof::Trie(
 							trie_proof.into_iter_nodes().map(|node| node.into()).collect(),
 						),
-						// TODO: handle the new `NomtStorageProof` struct if remains unchanged.
-						// sp_api::StorageProof::Nomt(witness) => Proof::Nomt(witness),
-						sp_api::StorageProof::Nomt(witness) => todo!(),
+						sp_api::StorageProof::Nomt(proof) => Proof::Nomt(proof.witness),
 					})
 					.map(|proof| ReadProof { at: block, proof })
 			})
@@ -394,7 +399,7 @@ where
 			Ok(initial) => initial,
 			Err(e) => {
 				spawn_subscription_task(&self.executor, pending.reject(e));
-				return
+				return;
 			},
 		};
 
@@ -434,7 +439,7 @@ where
 		if keys.is_none() {
 			if let Err(err) = deny_unsafe.check_if_safe() {
 				spawn_subscription_task(&self.executor, pending.reject(ErrorObject::from(err)));
-				return
+				return;
 			}
 		}
 
@@ -445,7 +450,7 @@ where
 					&self.executor,
 					pending.reject(Error::Client(Box::new(blockchain_err))),
 				);
-				return
+				return;
 			},
 		};
 
@@ -527,8 +532,9 @@ where
 		self.block_or_best(block)
 			.and_then(|block| {
 				let child_info = match ChildType::from_prefixed_key(&storage_key) {
-					Some((ChildType::ParentKeyId, storage_key)) =>
-						ChildInfo::new_default(storage_key),
+					Some((ChildType::ParentKeyId, storage_key)) => {
+						ChildInfo::new_default(storage_key)
+					},
 					None => return Err(sp_blockchain::Error::InvalidChildStorageKey),
 				};
 				self.client
@@ -541,9 +547,7 @@ where
 						sp_api::StorageProof::Trie(trie_proof) => Proof::Trie(
 							trie_proof.into_iter_nodes().map(|node| node.into()).collect(),
 						),
-						// TODO: handle the new `NomtStorageProof` struct if remains unchanged.
-						// sp_api::StorageProof::Nomt(witness) => Proof::Nomt(witness),
-						sp_api::StorageProof::Nomt(witness) => todo!(),
+						sp_api::StorageProof::Nomt(proof) => Proof::Nomt(proof.witness),
 					})
 					.map(|proof| ReadProof { at: block, proof })
 			})
@@ -560,8 +564,9 @@ where
 		self.block_or_best(block)
 			.and_then(|block| {
 				let child_info = match ChildType::from_prefixed_key(&storage_key) {
-					Some((ChildType::ParentKeyId, storage_key)) =>
-						ChildInfo::new_default(storage_key),
+					Some((ChildType::ParentKeyId, storage_key)) => {
+						ChildInfo::new_default(storage_key)
+					},
 					None => return Err(sp_blockchain::Error::InvalidChildStorageKey),
 				};
 				self.client.child_storage_keys(block, child_info, Some(&prefix), None)
@@ -581,8 +586,9 @@ where
 		self.block_or_best(block)
 			.and_then(|block| {
 				let child_info = match ChildType::from_prefixed_key(&storage_key) {
-					Some((ChildType::ParentKeyId, storage_key)) =>
-						ChildInfo::new_default(storage_key),
+					Some((ChildType::ParentKeyId, storage_key)) => {
+						ChildInfo::new_default(storage_key)
+					},
 					None => return Err(sp_blockchain::Error::InvalidChildStorageKey),
 				};
 				self.client.child_storage_keys(
@@ -605,8 +611,9 @@ where
 		self.block_or_best(block)
 			.and_then(|block| {
 				let child_info = match ChildType::from_prefixed_key(&storage_key) {
-					Some((ChildType::ParentKeyId, storage_key)) =>
-						ChildInfo::new_default(storage_key),
+					Some((ChildType::ParentKeyId, storage_key)) => {
+						ChildInfo::new_default(storage_key)
+					},
 					None => return Err(sp_blockchain::Error::InvalidChildStorageKey),
 				};
 				self.client.child_storage(block, &child_info, &key)
@@ -625,7 +632,7 @@ where
 		{
 			Arc::new(ChildInfo::new_default(storage_key))
 		} else {
-			return Err(client_err(sp_blockchain::Error::InvalidChildStorageKey))
+			return Err(client_err(sp_blockchain::Error::InvalidChildStorageKey));
 		};
 		let block = self.block_or_best(block).map_err(client_err)?;
 		let client = self.client.clone();
@@ -646,8 +653,9 @@ where
 		self.block_or_best(block)
 			.and_then(|block| {
 				let child_info = match ChildType::from_prefixed_key(&storage_key) {
-					Some((ChildType::ParentKeyId, storage_key)) =>
-						ChildInfo::new_default(storage_key),
+					Some((ChildType::ParentKeyId, storage_key)) => {
+						ChildInfo::new_default(storage_key)
+					},
 					None => return Err(sp_blockchain::Error::InvalidChildStorageKey),
 				};
 				self.client.child_storage_hash(block, &child_info, &key)

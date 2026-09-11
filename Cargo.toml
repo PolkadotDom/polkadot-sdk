@@ -281,6 +281,7 @@ members = [
 	"substrate/client/consensus/pow",
 	"substrate/client/consensus/slots",
 	"substrate/client/db",
+	"substrate/client/db/benchmarks",
 	"substrate/client/executor",
 	"substrate/client/executor/common",
 	"substrate/client/executor/polkavm",
@@ -1497,8 +1498,8 @@ zombienet-orchestrator = { version = "0.3.13" }
 zombienet-sdk = { version = "0.3.13" }
 zstd = { version = "0.12.4", default-features = false }
 
-nomt = { git = "https://github.com/thrumdev/enomt", default-features = false , features = ["blake3-hasher", "sha2-hasher", "codec"] }
-nomt-core = { git = "https://github.com/thrumdev/enomt", default-features = false, features = ["blake3-hasher", "sha2-hasher", "codec"] }
+nomt = { path = "../enomt-para-db/nomt", default-features = false, features = ["blake3-hasher", "sha2-hasher", "codec"] }
+nomt-core = { path = "../enomt-para-db/core", default-features = false, features = ["blake3-hasher", "sha2-hasher", "codec"] }
 
 [profile.release]
 # Polkadot runtime requires unwinding.

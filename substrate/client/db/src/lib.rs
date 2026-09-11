@@ -33,6 +33,7 @@ pub mod offchain;
 pub mod bench;
 
 mod children;
+mod nomt_recovery;
 mod parity_db;
 mod pinned_blocks_cache;
 mod record_stats_state;
@@ -409,8 +410,9 @@ impl DatabaseSource {
 			#[cfg(feature = "rocksdb")]
 			DatabaseSource::RocksDb { path, .. } => Some(path),
 			DatabaseSource::ParityDb { path } => Some(path),
-			DatabaseSource::Nomt { nomt_path, .. } =>
-				Some(nomt_path.parent().expect("Nomt path cannot be root path")),
+			DatabaseSource::Nomt { nomt_path, .. } => {
+				Some(nomt_path.parent().expect("Nomt path cannot be root path"))
+			},
 			DatabaseSource::Custom { .. } => None,
 		}
 	}
@@ -627,10 +629,11 @@ impl<Block: BlockT> BlockchainDb<Block> {
 		)? {
 			Some(justifications) => match Decode::decode(&mut &justifications[..]) {
 				Ok(justifications) => Ok(Some(justifications)),
-				Err(err) =>
+				Err(err) => {
 					return Err(sp_blockchain::Error::Backend(format!(
 						"Error decoding justifications: {err}"
-					))),
+					)))
+				},
 			},
 			None => Ok(None),
 		}
@@ -643,8 +646,11 @@ impl<Block: BlockT> BlockchainDb<Block> {
 			// Plain body
 			match Decode::decode(&mut &body[..]) {
 				Ok(body) => return Ok(Some(body)),
-				Err(err) =>
-					return Err(sp_blockchain::Error::Backend(format!("Error decoding body: {err}"))),
+				Err(err) => {
+					return Err(sp_blockchain::Error::Backend(format!(
+						"Error decoding body: {err}"
+					)))
+				},
 			}
 		}
 
@@ -673,10 +679,11 @@ impl<Block: BlockT> BlockchainDb<Block> {
 										)?;
 										body.push(ex);
 									},
-									None =>
+									None => {
 										return Err(sp_blockchain::Error::Backend(format!(
 											"Missing indexed transaction {hash:?}"
-										))),
+										)))
+									},
 								};
 							},
 							DbExtrinsic::Full(ex) => {
@@ -686,10 +693,11 @@ impl<Block: BlockT> BlockchainDb<Block> {
 					}
 					return Ok(Some(body));
 				},
-				Err(err) =>
+				Err(err) => {
 					return Err(sp_blockchain::Error::Backend(format!(
 						"Error decoding body list: {err}",
-					))),
+					)))
+				},
 			}
 		}
 		Ok(None)
@@ -804,17 +812,19 @@ impl<Block: BlockT> sc_client_api::blockchain::Backend<Block> for BlockchainDb<B
 					if let DbExtrinsic::Indexed { hash, .. } = ex {
 						match self.db.get(columns::TRANSACTION, hash.as_ref()) {
 							Some(t) => transactions.push(t),
-							None =>
+							None => {
 								return Err(sp_blockchain::Error::Backend(format!(
 									"Missing indexed transaction {hash:?}",
-								))),
+								)))
+							},
 						}
 					}
 				}
 				Ok(Some(transactions))
 			},
-			Err(err) =>
-				Err(sp_blockchain::Error::Backend(format!("Error decoding body list: {err}"))),
+			Err(err) => {
+				Err(sp_blockchain::Error::Backend(format!("Error decoding body list: {err}")))
+			},
 		}
 	}
 }
@@ -878,8 +888,9 @@ impl<Block: BlockT> BlockImportOperation<Block> {
 			count += 1;
 			let key = crate::offchain::concatenate_prefix_and_key(&prefix, &key);
 			match value_operation {
-				OffchainOverlayedChange::SetValue(val) =>
-					transaction.set_from_vec(columns::OFFCHAIN, &key, val),
+				OffchainOverlayedChange::SetValue(val) => {
+					transaction.set_from_vec(columns::OFFCHAIN, &key, val)
+				},
 				OffchainOverlayedChange::Remove => transaction.remove(columns::OFFCHAIN, &key),
 			}
 		}
@@ -1037,46 +1048,54 @@ struct StorageDb<Block: BlockT> {
 
 impl<Block: BlockT> StorageDb<Block> {
 	fn nomt_storage(&self) -> Option<ArcRwLockReadGuard<RawRwLock, Nomt<Blake3Hasher>>> {
-		// First make sure there is no ongoing canonicalization, if so wait for it to end.
-		self.state_db.wait_for_canonicalization();
+		let _guard = self.state_db.canonicalization_guard();
 		// Acquire a read lock over nomt.
 		self.nomt_db.as_ref().map(|nomt| RwLock::read_arc(nomt))
 	}
 
-	fn commit(&self, mut transaction: Transaction<DbHash>) -> ClientResult<()> {
-		if let Some(nomt_db) = self.nomt_db.as_ref() {
-			if let Some(sp_database::NomtChanges { overlay, _canonicalization_guard }) =
-				std::mem::take(&mut transaction.nomt_changes)
-			{
-				// UNWRAP: There is an expectation of no other references to the overlay
-				// which is being canonicalized.
-				let mut overlay = std::sync::Arc::into_inner(overlay).unwrap();
-				let nomt = nomt_db.write();
-				// PANICs: At this point NOMT should not have any other live session
-				// thus commit should happen directly.
-				let commit_result = overlay.try_commit_nonblocking(&nomt).unwrap();
-				if let Some(_overlay) = commit_result {
-					unreachable!("Nomt is locked, should")
-				};
+	fn nomt_snapshot(
+		&self,
+		hash: &Block::Hash,
+	) -> ClientResult<(ArcRwLockReadGuard<RawRwLock, Nomt<Blake3Hasher>>, Vec<Arc<nomt::Overlay>>)>
+	{
+		let _guard = self.state_db.canonicalization_guard();
+		let nomt =
+			RwLock::read_arc(self.nomt_db.as_ref().expect("NOMT snapshot only used on NOMT"));
+		let overlays = self.state_db.overlays(hash).map_err(sp_blockchain::Error::from_state_db)?;
+		Ok((nomt, overlays))
+	}
 
-				// NOTE: Used for debugging
-				// {
-				// 	let mut n = 0;
-				// 	let mut new_path_name = format!("committed_actual{}", n);
-				// 	while std::fs::exists(&new_path_name).unwrap() {
-				// 		n += 1;
-				// 		new_path_name = format!("committed_actual{}", n);
-				// 	}
-				// 	let path_name = format!("actual{}", n);
-				//     std::process::Command::new("sh")
-				//         .arg("-c")
-				//         .arg(format!("cp {} {}", path_name, new_path_name))
-				//         .output()
-				//         .expect("failed to change name");
-				// }
+	fn commit(&self, transaction: Transaction<DbHash>) -> ClientResult<()> {
+		if nomt_recovery::pending(&*self.db) {
+			return Err(ClientError::Backend(
+				"NOMT commit is incomplete; restart for recovery".into(),
+			));
+		}
+		if let Some(nomt_db) = self.nomt_db.as_ref() {
+			if transaction.nomt_changes.is_some() {
+				let nomt = nomt_db.write();
+				return self.commit_nomt_locked(transaction, &nomt);
 			}
 		}
+		self.db.commit(transaction)?;
+		Ok(())
+	}
 
+	fn commit_nomt_locked(
+		&self,
+		mut transaction: Transaction<DbHash>,
+		nomt: &Nomt<Blake3Hasher>,
+	) -> ClientResult<()> {
+		let sp_database::NomtChanges { overlay, _canonicalization_guard } = transaction
+			.nomt_changes
+			.take()
+			.ok_or_else(|| ClientError::Backend("NOMT commit has no state changes".into()))?;
+		let overlay = Arc::try_unwrap(overlay)
+			.map_err(|_| ClientError::Backend("NOMT canonical overlay is still borrowed".into()))?;
+		nomt_recovery::prepare(&*self.db, nomt, &overlay, &mut transaction)?;
+		overlay.commit(nomt).map_err(|e| {
+			ClientError::Backend(format!("NOMT commit failed; restart for recovery: {e}"))
+		})?;
 		self.db.commit(transaction)?;
 		Ok(())
 	}
@@ -1276,52 +1295,49 @@ impl<Block: BlockT> Backend<Block> {
 		self.storage.clone()
 	}
 
-	pub fn canonizalize_pendings_overlays(&self) {
-		let best_canonical = match self.storage.state_db.last_canonicalized() {
+	/// Commit only finalized ancestors outside the retained state window.
+	pub fn canonizalize_pendings_overlays(&self) -> ClientResult<()> {
+		if self.storage.nomt_db.is_none() {
+			return Ok(());
+		}
+		let start = match self.storage.state_db.last_canonicalized() {
 			LastCanonicalized::None => 0,
-			LastCanonicalized::Block(b) => b,
-			// Nothing needs to be done when canonicalization is not happening.
-			LastCanonicalized::NotCanonicalizing => return,
+			LastCanonicalized::Block(b) => b + 1,
+			LastCanonicalized::NotCanonicalizing => return Ok(()),
 		};
-
-		let info = self.blockchain.info();
-		let best_number: u64 = self.blockchain.info().best_number.saturated_into();
-
-		for to_canonicalize in best_canonical + 1..=best_number {
-			let hash_to_canonicalize = sc_client_api::blockchain::HeaderBackend::hash(
-				&self.blockchain,
-				to_canonicalize.saturated_into(),
-			).unwrap()
-			.ok_or_else(|| {
-				let best_hash = info.best_hash;
-
-				sp_blockchain::Error::Backend(format!(
-					"Can't canonicalize missing block number #{to_canonicalize} when for best block {best_hash:?} (#{best_number})",
-				))
-			}).unwrap();
-
-			if !sc_client_api::Backend::have_state_at(
-				self,
-				hash_to_canonicalize,
-				to_canonicalize.saturated_into(),
-			) {
-				return
+		let retain = match self.storage.state_db.pruning_mode() {
+			PruningMode::Constrained(c) => u64::from(c.max_blocks.unwrap_or(0)),
+			_ => return Ok(()),
+		};
+		let finalized: u64 = self.blockchain.info().finalized_number.saturated_into();
+		let end = finalized.saturating_sub(retain);
+		for number in start..=end {
+			let hash = self.blockchain.hash(number.saturated_into())?.ok_or_else(|| {
+				ClientError::Backend(format!("Missing finalized NOMT block #{number}"))
+			})?;
+			// Do not wait for active sessions: a caller may need another snapshot before
+			// releasing an existing one. Deferring avoids lock inversion with such callers.
+			let guard = self.storage.state_db.canonicalization_guard();
+			let Some(nomt) = self.storage.nomt_db.as_ref().expect("NOMT checked above").try_write()
+			else {
+				break;
+			};
+			if matches!(self.storage.state_db.last_canonicalized(), LastCanonicalized::Block(n) if n >= number)
+			{
+				continue;
 			}
-
-			let commit = self
-				.storage
-				.state_db
-				.canonicalize_block(&hash_to_canonicalize)
-				.map_err(
-					sp_blockchain::Error::from_state_db::<
-						sc_state_db::Error<sp_database::error::DatabaseError>,
-					>,
-				)
-				.unwrap();
+			let commit = match self.storage.state_db.canonicalize_block_with_guard(&hash, guard) {
+				Ok(commit) => commit,
+				Err(sc_state_db::Error::StateDb(sc_state_db::StateDbError::BlockUnavailable)) => {
+					break
+				},
+				Err(e) => return Err(sp_blockchain::Error::from_state_db(e)),
+			};
 			let mut transaction = Transaction::new();
 			apply_state_commit(&mut transaction, commit);
-			self.storage.commit(transaction).unwrap();
+			self.storage.commit_nomt_locked(transaction, &nomt)?;
 		}
+		Ok(())
 	}
 
 	/// Expose the shared trie cache that is used by this backend.
@@ -1348,6 +1364,7 @@ impl<Block: BlockT> Backend<Block> {
 
 		let state_db = if let Some(nomt) = nomt_db.as_ref() {
 			StateDb::open_nomt_state_db(requested_state_pruning, &state_meta_db, nomt.clone())
+				.map_err(map_e)?
 		} else {
 			let (state_db_init_commit_set, state_db) = StateDb::open_trie_state_db(
 				state_meta_db,
@@ -1409,9 +1426,9 @@ impl<Block: BlockT> Backend<Block> {
 
 		// Older DB versions have no last state key. Check if the state is available and set it.
 		let info = backend.blockchain.info();
-		if info.finalized_state.is_none() &&
-			info.finalized_hash != Default::default() &&
-			sc_client_api::Backend::have_state_at(
+		if info.finalized_state.is_none()
+			&& info.finalized_hash != Default::default()
+			&& sc_client_api::Backend::have_state_at(
 				&backend,
 				info.finalized_hash,
 				info.finalized_number,
@@ -1450,8 +1467,8 @@ impl<Block: BlockT> Backend<Block> {
 
 		let meta = self.blockchain.meta.read();
 
-		if meta.best_number.saturating_sub(best_number).saturated_into::<u64>() >
-			self.canonicalization_delay
+		if meta.best_number.saturating_sub(best_number).saturated_into::<u64>()
+			> self.canonicalization_delay
 		{
 			return Err(sp_blockchain::Error::SetHeadTooOld);
 		}
@@ -1510,8 +1527,8 @@ impl<Block: BlockT> Backend<Block> {
 	) -> ClientResult<()> {
 		let last_finalized =
 			last_finalized.unwrap_or_else(|| self.blockchain.meta.read().finalized_hash);
-		if last_finalized != self.blockchain.meta.read().genesis_hash &&
-			*header.parent_hash() != last_finalized
+		if last_finalized != self.blockchain.meta.read().genesis_hash
+			&& *header.parent_hash() != last_finalized
 		{
 			return Err(sp_blockchain::Error::NonSequentialFinalization(format!(
 				"Last finalized {last_finalized:?} not parent of {:?}",
@@ -1563,6 +1580,9 @@ impl<Block: BlockT> Backend<Block> {
 		&self,
 		transaction: &mut Transaction<DbHash>,
 	) -> ClientResult<()> {
+		if self.storage.nomt_db.is_some() {
+			return Ok(());
+		}
 		let best_canonical = match self.storage.state_db.last_canonicalized() {
 			LastCanonicalized::None => 0,
 			LastCanonicalized::Block(b) => b,
@@ -1701,7 +1721,9 @@ impl<Block: BlockT> Backend<Block> {
 					// When we don't want to commit the genesis state, we still preserve it in
 					// memory to bootstrap consensus. It is queried for an initial list of
 					// authorities, etc.
-					panic!("This is never expected within NOMT PoC");
+					return Err(ClientError::Backend(
+						"e-NOMT requires a committed genesis state".into(),
+					));
 				}
 			}
 
@@ -1792,7 +1814,9 @@ impl<Block: BlockT> Backend<Block> {
 					apply_state_commit(&mut transaction, sc_state_db::CommitChanges::Kvdb(commit));
 				}
 
-				if number <= last_finalized_num {
+				if number <= last_finalized_num
+					&& (self.storage.nomt_db.is_none() || number.is_zero())
+				{
 					// Canonicalize in the db when re-importing existing blocks with state.
 					let commit = self.storage.state_db.canonicalize_block(&hash).map_err(
 						sp_blockchain::Error::from_state_db::<
@@ -1812,8 +1836,8 @@ impl<Block: BlockT> Backend<Block> {
 				let finalized = number_u64 == 0 || pending_block.leaf_state.is_final();
 				finalized
 			} else {
-				(number.is_zero() && last_finalized_num.is_zero()) ||
-					pending_block.leaf_state.is_final()
+				(number.is_zero() && last_finalized_num.is_zero())
+					|| pending_block.leaf_state.is_final()
 			};
 
 			let header = &pending_block.header;
@@ -1895,7 +1919,7 @@ impl<Block: BlockT> Backend<Block> {
 
 				if let Some(mut gap) = block_gap {
 					match gap.gap_type {
-						BlockGapType::MissingHeaderAndBody =>
+						BlockGapType::MissingHeaderAndBody => {
 							if number == gap.start {
 								gap.start += One::one();
 								utils::insert_number_to_key_mapping(
@@ -1914,7 +1938,8 @@ impl<Block: BlockT> Backend<Block> {
 									debug!(target: "db", "Update block gap. {block_gap:?}");
 								}
 								block_gap_updated = true;
-							},
+							}
+						},
 						BlockGapType::MissingBody => {
 							// Gap increased when syncing the header chain during fast sync.
 							if number == gap.end + One::one() && !existing_body {
@@ -1945,8 +1970,8 @@ impl<Block: BlockT> Backend<Block> {
 						},
 					}
 				} else if operation.create_gap {
-					if number > best_num + One::one() &&
-						self.blockchain.header(parent_hash)?.is_none()
+					if number > best_num + One::one()
+						&& self.blockchain.header(parent_hash)?.is_none()
 					{
 						let gap = BlockGap {
 							start: best_num + One::one(),
@@ -1956,9 +1981,9 @@ impl<Block: BlockT> Backend<Block> {
 						insert_new_gap(&mut transaction, gap, &mut block_gap);
 						block_gap_updated = true;
 						debug!(target: "db", "Detected block gap (warp sync) {block_gap:?}");
-					} else if number == best_num + One::one() &&
-						self.blockchain.header(parent_hash)?.is_some() &&
-						!existing_body
+					} else if number == best_num + One::one()
+						&& self.blockchain.header(parent_hash)?.is_some()
+						&& !existing_body
 					{
 						let gap = BlockGap {
 							start: number,
@@ -2056,7 +2081,10 @@ impl<Block: BlockT> Backend<Block> {
 			LastCanonicalized::NotCanonicalizing => false,
 		};
 
-		if requires_canonicalization && sc_client_api::Backend::have_state_at(self, f_hash, f_num) {
+		if self.storage.nomt_db.is_none()
+			&& requires_canonicalization
+			&& sc_client_api::Backend::have_state_at(self, f_hash, f_num)
+		{
 			let commit = self.storage.state_db.canonicalize_block(&f_hash).map_err(
 				sp_blockchain::Error::from_state_db::<
 					sc_state_db::Error<sp_database::error::DatabaseError>,
@@ -2139,9 +2167,6 @@ impl<Block: BlockT> Backend<Block> {
 		transaction: &mut Transaction<DbHash>,
 		id: BlockId<Block>,
 	) -> ClientResult<()> {
-		if self.storage.nomt_db.is_some() {
-			panic!("Not handled by NOMT PoC");
-		}
 		debug!(target: "db", "Removing block #{id}");
 		utils::remove_from_db(
 			transaction,
@@ -2168,16 +2193,18 @@ impl<Block: BlockT> Backend<Block> {
 				id,
 			)?;
 			match Vec::<DbExtrinsic<Block>>::decode(&mut &index[..]) {
-				Ok(index) =>
+				Ok(index) => {
 					for ex in index {
 						if let DbExtrinsic::Indexed { hash, .. } = ex {
 							transaction.release(columns::TRANSACTION, hash);
 						}
-					},
-				Err(err) =>
+					}
+				},
+				Err(err) => {
 					return Err(sp_blockchain::Error::Backend(format!(
 						"Error decoding body list: {err}",
-					))),
+					)))
+				},
 			}
 		}
 		Ok(())
@@ -2341,7 +2368,12 @@ impl<Block: BlockT> sc_client_api::backend::Backend<Block> for Backend<Block> {
 		Ok(BlockImportOperation {
 			pending_block: None,
 			old_state: self.empty_state(),
-			db_updates: Default::default(),
+			db_updates: if self.storage.nomt_db.is_some() {
+				Default::default()
+			} else {
+				// Trie imports may commit an unchanged state without supplying a delta.
+				BackendTransaction::new_trie_transaction(Default::default())
+			},
 			storage_updates: Default::default(),
 			child_storage_updates: Default::default(),
 			offchain_storage_updates: Default::default(),
@@ -2375,15 +2407,23 @@ impl<Block: BlockT> sc_client_api::backend::Backend<Block> for Backend<Block> {
 
 		if let Err(e) = self.try_commit_operation(operation) {
 			let state_meta_db = StateMetaDb(self.storage.db.clone());
-			self.storage
-				.state_db
-				.reset(state_meta_db)
-				.map_err(sp_blockchain::Error::from_state_db)?;
+			if let Some(nomt) = self.storage.nomt_db.as_ref() {
+				self.storage
+					.state_db
+					.reset_nomt(&state_meta_db, &nomt.read())
+					.map_err(sp_blockchain::Error::from_state_db)?;
+			} else {
+				self.storage
+					.state_db
+					.reset(state_meta_db)
+					.map_err(sp_blockchain::Error::from_state_db)?;
+			}
 			self.blockchain.clear_pinning_cache();
 			Err(e)
 		} else {
 			// NOTE: Nomt state db is not being introduced yet.
 			self.storage.state_db.sync();
+			self.canonizalize_pendings_overlays()?;
 			Ok(())
 		}
 	}
@@ -2409,6 +2449,7 @@ impl<Block: BlockT> sc_client_api::backend::Backend<Block> for Backend<Block> {
 
 		self.storage.commit(transaction)?;
 		self.blockchain.update_meta(m);
+		self.canonizalize_pendings_overlays()?;
 		Ok(())
 	}
 
@@ -2426,8 +2467,8 @@ impl<Block: BlockT> sc_client_api::backend::Backend<Block> for Backend<Block> {
 		let last_finalized = self.blockchain.last_finalized()?;
 
 		// We can do a quick check first, before doing a proper but more expensive check
-		if number > self.blockchain.info().finalized_number ||
-			(hash != last_finalized && !is_descendent_of(&hash, &last_finalized)?)
+		if number > self.blockchain.info().finalized_number
+			|| (hash != last_finalized && !is_descendent_of(&hash, &last_finalized)?)
 		{
 			return Err(ClientError::NotInFinalizedChain);
 		}
@@ -2565,8 +2606,8 @@ impl<Block: BlockT> sc_client_api::backend::Backend<Block> for Backend<Block> {
 							reverted_finalized.insert(removed_hash);
 							if let Some((hash, _)) = self.blockchain.info().finalized_state {
 								if hash == hash_to_revert {
-									if !number_to_revert.is_zero() &&
-										self.have_state_at(prev_hash, prev_number)
+									if !number_to_revert.is_zero()
+										&& self.have_state_at(prev_hash, prev_number)
 									{
 										let lookup_key = utils::number_and_hash_to_lookup_key(
 											prev_number,
@@ -2736,10 +2777,17 @@ impl<Block: BlockT> sc_client_api::backend::Backend<Block> for Backend<Block> {
 			// is only expected to happen in the rare case of not needing to commit the genesis
 			// state, but still requiring it in memory to bootstrap consensus.
 			if self.genesis_state.read().is_some() {
-				panic!("This is never expected within NOMT PoC");
+				return Err(ClientError::Backend(
+					"e-NOMT does not support an uncommitted genesis snapshot".into(),
+				));
 			}
 		}
 
+		if self.storage.nomt_db.is_some() && nomt_recovery::pending(&*self.storage.db) {
+			return Err(ClientError::Backend(
+				"NOMT commit is incomplete; restart for recovery".into(),
+			));
+		}
 		match self.blockchain.header_metadata(hash) {
 			Ok(ref hdr) => {
 				let hint = || {
@@ -2753,13 +2801,9 @@ impl<Block: BlockT> sc_client_api::backend::Backend<Block> for Backend<Block> {
 				let build_state_backend = || -> ClientResult<Self::State> {
 					let root = hdr.state_root;
 					let db_state = if is_nomt_backend {
-						let nomt_storage = self.storage.nomt_storage().unwrap();
+						let (nomt_storage, overlays) = self.storage.nomt_snapshot(&hash)?;
 						DbStateBuilder::<HashingFor<Block>>::new_nomt(nomt_storage)
-							.with_nomt_overlay(self.storage.state_db.overlays(&hash).map_err(
-								sp_blockchain::Error::from_state_db::<
-									sc_state_db::Error<sp_database::error::DatabaseError>,
-								>,
-							)?)
+							.with_nomt_overlay(overlays)
 							.build()
 					} else {
 						DbStateBuilder::<HashingFor<Block>>::new_trie(self.storage.clone(), root)
@@ -2772,7 +2816,18 @@ impl<Block: BlockT> sc_client_api::backend::Backend<Block> for Backend<Block> {
 							}))
 							.build()
 					};
-					let state = RefTrackingState::new(db_state, self.storage.clone(), Some(hash));
+					if db_state.root() != &root {
+						return Err(ClientError::Backend(format!(
+							"State root mismatch for block {hash:?}"
+						)));
+					}
+					// NOMT sessions own read guards and overlays. They must not unpin a
+					// separately acquired explicit block pin when the session is dropped.
+					let state = RefTrackingState::new(
+						db_state,
+						self.storage.clone(),
+						if is_nomt_backend { None } else { Some(hash) },
+					);
 					Ok(RecordStatsState::new(state, Some(hash), self.state_usage.clone()))
 				};
 
@@ -3185,7 +3240,9 @@ pub(crate) mod tests {
 			)
 			.unwrap();
 
-			key = op.db_updates.insert(EMPTY_PREFIX, b"hello");
+			let mut trie_updates = op.db_updates.trie_transaction();
+			key = trie_updates.insert(EMPTY_PREFIX, b"hello");
+			op.db_updates = BackendTransaction::new_trie_transaction(trie_updates);
 			op.set_block_data(header, Some(vec![]), None, None, NewBlockState::Best)
 				.unwrap();
 
@@ -3221,8 +3278,10 @@ pub(crate) mod tests {
 				.into();
 			let hash = header.hash();
 
-			op.db_updates.insert(EMPTY_PREFIX, b"hello");
-			op.db_updates.remove(&key, EMPTY_PREFIX);
+			let mut trie_updates = PrefixedMemoryDB::<BlakeTwo256>::default();
+			trie_updates.insert(EMPTY_PREFIX, b"hello");
+			trie_updates.remove(&key, EMPTY_PREFIX);
+			op.db_updates = BackendTransaction::new_trie_transaction(trie_updates);
 			op.set_block_data(header, Some(vec![]), None, None, NewBlockState::Best)
 				.unwrap();
 
@@ -3258,7 +3317,9 @@ pub(crate) mod tests {
 				.into();
 			let hash = header.hash();
 
-			op.db_updates.remove(&key, EMPTY_PREFIX);
+			let mut trie_updates = PrefixedMemoryDB::<BlakeTwo256>::default();
+			trie_updates.remove(&key, EMPTY_PREFIX);
+			op.db_updates = BackendTransaction::new_trie_transaction(trie_updates);
 			op.set_block_data(header, Some(vec![]), None, None, NewBlockState::Best)
 				.unwrap();
 

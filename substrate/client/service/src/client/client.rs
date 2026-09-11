@@ -1203,6 +1203,12 @@ where
 		hash: Block::Hash,
 		keys: &mut dyn Iterator<Item = &[u8]>,
 	) -> sp_blockchain::Result<StorageProof> {
+		let keys: Vec<_> = keys.take(1001).collect();
+		if keys.len() > 1000 || keys.iter().any(|key| key.is_empty() || key.len() > 1024) {
+			return Err(Error::Backend(
+				"e-NOMT point proofs require at most 1000 nonempty keys of at most 1024 bytes".into(),
+			));
+		}
 		self.state_at(hash)
 			.and_then(|state| prove_read(state, keys).map_err(Into::into))
 	}
@@ -1213,9 +1219,7 @@ where
 		child_info: &ChildInfo,
 		keys: &mut dyn Iterator<Item = &[u8]>,
 	) -> sp_blockchain::Result<StorageProof> {
-		todo!()
-		// self.state_at(hash)
-		// 	.and_then(|state| prove_child_read(state, child_info, keys).map_err(Into::into))
+		Err(Error::Backend("Child-storage proofs are not supported by this e-NOMT solochain".into()))
 	}
 
 	fn execution_proof(
@@ -1224,8 +1228,7 @@ where
 		method: &str,
 		call_data: &[u8],
 	) -> sp_blockchain::Result<(Vec<u8>, StorageProof)> {
-		todo!()
-		// self.executor.prove_execution(hash, method, call_data)
+		Err(Error::Backend("Execution proofs are not supported by this e-NOMT solochain".into()))
 	}
 
 	fn read_proof_collection(
@@ -1234,8 +1237,7 @@ where
 		start_key: &[Vec<u8>],
 		size_limit: usize,
 	) -> sp_blockchain::Result<(CompactProof, u32)> {
-		// NOTE: This is used only within sync, which is not part of the PoC.
-		unimplemented!()
+		Err(Error::Backend("e-NOMT range-proof sync is unsupported; use full block replay".into()))
 	}
 
 	fn storage_collection(
@@ -1244,8 +1246,7 @@ where
 		start_key: &[Vec<u8>],
 		size_limit: usize,
 	) -> sp_blockchain::Result<Vec<(KeyValueStorageLevel, bool)>> {
-		// NOTE: This is used only within sync, which is not part of the PoC.
-		unimplemented!()
+		Err(Error::Backend("e-NOMT state snapshot sync is unsupported; use full block replay".into()))
 	}
 
 	fn verify_range_proof(
@@ -1254,8 +1255,7 @@ where
 		proof: CompactProof,
 		start_key: &[Vec<u8>],
 	) -> sp_blockchain::Result<(KeyValueStates, usize)> {
-		// NOTE: This is used only within sync, which is not part of the PoC.
-		unimplemented!()
+		Err(Error::Backend("e-NOMT range-proof verification is unsupported; use full block replay".into()))
 	}
 }
 

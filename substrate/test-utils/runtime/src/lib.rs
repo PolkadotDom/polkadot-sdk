@@ -55,10 +55,9 @@ use sp_application_crypto::{ecdsa, ed25519, sr25519, RuntimeAppPublic};
 use sp_application_crypto::{bls381, ecdsa_bls381};
 
 use sp_core::{OpaqueMetadata, RuntimeDebug};
-use sp_state_machine::StorageProof;
 use sp_trie::{
 	trie_types::{TrieDBBuilder, TrieDBMutBuilderV1},
-	PrefixedMemoryDB,
+	PrefixedMemoryDB, StorageProof,
 };
 use trie_db::{Trie, TrieMut};
 
@@ -1234,6 +1233,9 @@ mod tests {
 		let backend =
 			sp_state_machine::TrieBackendBuilder::<_, crate::Hashing>::new(db, root).build();
 		let proof = sp_state_machine::prove_read(backend, vec![b"value3"]).unwrap();
+		let sp_state_machine::StorageProof::Trie(proof) = proof else {
+			panic!("Trie witness fixture returned a NOMT proof");
+		};
 		let client = TestClientBuilder::new().build();
 		let runtime_api = client.runtime_api();
 		let best_hash = client.chain_info().best_hash;
