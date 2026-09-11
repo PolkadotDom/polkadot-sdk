@@ -379,9 +379,17 @@ where
 		// 	},
 		// };
 
-		let proof = self.api.extract_proof();
-
 		let state = self.call_api_at.state_at(self.parent_hash)?;
+		if self.call_api_at.backend_type() == BackendType::Nomt {
+			if let Some(recorder) = self.api.proof_recorder() {
+				// finalize_block may read after computing a root. Rebuild the complete
+				// parent witness, including every final write path, before extracting it.
+				let backend = state.as_state_backend();
+				backend.inject_nomt_recorder(recorder.as_nomt_recorder());
+				backend.finalize_nomt_recorder();
+			}
+		}
+		let proof = self.api.extract_proof();
 
 		// NOTE: This function is expected to find an already computed storage change
 		// due to the previous `api.finalize_block` call which internally calls

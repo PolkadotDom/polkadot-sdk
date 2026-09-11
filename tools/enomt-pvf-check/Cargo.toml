@@ -1,0 +1,25 @@
+[package]
+name = "enomt-pvf-check"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "enomt-para-proof"
+path = "../../templates/solochain/node/src/bin/enomt-solo-proof.rs"
+
+[dependencies]
+codec = { workspace = true, default-features = true }
+nomt-core = { workspace = true, features = ["std", "serde"] }
+cumulus-primitives-core = { workspace = true, default-features = true }
+polkadot-node-core-pvf = { workspace = true, default-features = true, features = ["test-utils"] }
+polkadot-node-primitives = { workspace = true, default-features = true }
+polkadot-parachain-primitives = { workspace = true, default-features = true }
+polkadot-primitives = { workspace = true, default-features = true }
+serde_json = { workspace = true, default-features = true }
+sp-consensus-aura = { workspace = true, default-features = true }
+sp-core = { workspace = true, default-features = true }
+sp-keyring = { workspace = true, default-features = true }
+sp-maybe-compressed-blob = { workspace = true, default-features = true }
+sp-runtime = { workspace = true, default-features = true }
+sp-state-machine = { workspace = true, default-features = true }

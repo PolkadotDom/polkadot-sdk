@@ -46,7 +46,7 @@ use cumulus_primitives_core::{
 use cumulus_relay_chain_interface::{RelayChainError, RelayChainResult};
 
 use sc_client_api::StorageData;
-use sc_rpc_api::{state::ReadProof, system::Health};
+use sc_rpc_api::system::Health;
 use sc_service::TaskManager;
 use sp_consensus_babe::Epoch;
 use sp_storage::StorageKey;
@@ -57,6 +57,27 @@ pub use url::Url;
 
 const LOG_TARGET: &str = "relay-chain-rpc-client";
 const NOTIFICATION_CHANNEL_SIZE_LIMIT: usize = 20;
+
+/// The stock relay's RPC format remains an array of legacy trie nodes.
+/// It must not inherit the parachain's tagged NOMT read-proof representation.
+#[derive(Debug, serde::Deserialize)]
+pub struct RelayReadProof {
+	pub at: RelayHash,
+	pub proof: Vec<sp_core::Bytes>,
+}
+
+#[test]
+fn stock_relay_read_proof_wire_format_is_preserved() {
+	let at = RelayHash::repeat_byte(7);
+	let value = serde_json::json!({ "at": at, "proof": ["0x1234", "0xab"] });
+	let decoded: RelayReadProof = serde_json::from_value(value).unwrap();
+	assert_eq!(decoded.at, at);
+	assert_eq!(decoded.proof, vec![sp_core::Bytes(vec![0x12, 0x34]), sp_core::Bytes(vec![0xab])]);
+	assert!(serde_json::from_value::<RelayReadProof>(serde_json::json!({
+		"at": at, "proof": { "Nomt": {} }
+	}))
+	.is_err());
+}
 
 /// Messages for communication between [`RelayChainRpcClient`] and the RPC workers.
 #[derive(Debug)]
@@ -271,7 +292,7 @@ impl RelayChainRpcClient {
 		&self,
 		storage_keys: Vec<StorageKey>,
 		at: Option<RelayHash>,
-	) -> Result<ReadProof<RelayHash>, RelayChainError> {
+	) -> Result<RelayReadProof, RelayChainError> {
 		let params = rpc_params![storage_keys, at];
 		self.request("state_getReadProof", params).await
 	}

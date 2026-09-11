@@ -9,7 +9,7 @@ use crate::{
 
 use crate::backend::{AsTrieBackend, NomtBackendTransaction};
 use alloc::vec::Vec;
-use codec::Codec;
+use codec::{Codec, Encode};
 use core::ops::{Deref, DerefMut};
 use hash_db::Hasher;
 use nomt::{
@@ -228,6 +228,14 @@ where
 					.overlay(overlays.iter().map(|o| o.as_ref()))
 					.unwrap();
 				let new_session = Arc::new(db.begin_session(params));
+				// Runtime API calls replace the backend session but share the recorder.
+				// Warm the complete accumulated read set so packing estimates remain cumulative.
+				{
+					let shared = new_recorder.shared.lock();
+					for key in shared.reads.keys().chain(shared.staging_reads.keys()) {
+						new_session.warm_up(key.clone());
+					}
+				}
 
 				// Register the session within the recorder and the current bakcned.
 				new_recorder.shared.lock().session.replace(Arc::downgrade(&new_session));
@@ -239,33 +247,47 @@ where
 		}
 	}
 
+	/// Finish a point witness against immutable parent state, including reads made
+	/// after an earlier root calculation. Finalized writes are recorded as parent reads.
+	pub fn finalize_nomt_recorder(&self) {
+		if let InnerStateBackend::Nomt { read_recorder, session, maybe_overlays, db, .. } =
+			&self.inner
+		{
+			let Some(recorder) = read_recorder.borrow().clone() else { return };
+			recorder.join_staging_reads();
+			let mut shared = recorder.shared.lock();
+			shared.session.take();
+			let accesses = shared
+				.reads
+				.iter()
+				.map(|(key, value)| (key.clone(), KeyReadWrite::Read(value.clone())))
+				.collect();
+			let current = Arc::into_inner(session.borrow_mut().take().expect("Open NOMT session"))
+				.expect("NOMT recorder only holds a weak session reference");
+			shared.witness = current
+				.finish(accesses)
+				.expect("Unable to finish authenticated NOMT read session")
+				.take_witness();
+			shared.last_witness_estimate = shared.witness.as_ref().map_or(0, Encode::encoded_size);
+			let overlays = maybe_overlays.clone().unwrap_or_default();
+			let params = SessionParams::default()
+				.witness_mode(WitnessMode::read_write_with_estimation())
+				.overlay(overlays.iter().map(|overlay| overlay.as_ref()))
+				.unwrap();
+			let next = Arc::new(db.begin_session(params));
+			shared.session = Some(Arc::downgrade(&next));
+			*session.borrow_mut() = Some(next);
+		}
+	}
+
 	pub fn get_recorder(self) -> Option<ProofRecorder<H>> {
+		self.finalize_nomt_recorder();
 		match self.inner {
 			InnerStateBackend::Trie(trie_backend) => {
 				trie_backend.extract_recorder().map(ProofRecorder::Trie)
 			},
-			InnerStateBackend::Nomt { read_recorder, session, .. } => {
-				let recorder = read_recorder.into_inner()?;
-				recorder.join_staging_reads();
-				// Read-only RPCs do not compute a storage root. Finish their session here
-				// so draining the recorder always has an actual authenticated witness.
-				let mut shared = recorder.shared.lock();
-				if shared.witness.is_none() {
-					shared.session.take();
-					let accesses = shared
-						.reads
-						.iter()
-						.map(|(key, value)| (key.clone(), KeyReadWrite::Read(value.clone())))
-						.collect();
-					let session = Arc::into_inner(session.into_inner().expect("Open NOMT session"))
-						.expect("NOMT recorder only holds a weak session reference");
-					shared.witness = session
-						.finish(accesses)
-						.expect("Unable to finish authenticated NOMT read session")
-						.take_witness();
-				}
-				drop(shared);
-				Some(ProofRecorder::Nomt(recorder))
+			InnerStateBackend::Nomt { read_recorder, .. } => {
+				read_recorder.into_inner().map(ProofRecorder::Nomt)
 			},
 		}
 	}
@@ -358,7 +380,17 @@ where
 				// thing to do. This should be refactored with a lock free data structure
 				// such as an imbl map.
 				if let Some(ref nomt_recorder) = read_recorder.borrow_mut().as_ref() {
-					nomt_recorder.shared.lock().staging_reads.insert(key.to_vec(), val.clone());
+					let mut shared = nomt_recorder.shared.lock();
+					shared.staging_reads.insert(key.to_vec(), val.clone());
+					shared.last_witness_estimate = shared.last_witness_estimate.max(
+						session
+							.borrow()
+							.as_ref()
+							.unwrap()
+							.estimate_witness_size()
+							.unwrap()
+							.byte_length,
+					);
 				}
 				Ok(val)
 			},
@@ -368,9 +400,14 @@ where
 	fn hint_write(&self, key: &[u8]) {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => (),
-			InnerStateBackend::Nomt { session, .. } => {
+			InnerStateBackend::Nomt { session, read_recorder, .. } => {
 				assert!(check_nomt_stored_key(key).is_ok(), "{NOMT_STORED_KEY_INVALID}");
-				session.borrow().as_ref().expect("Session must be open").warm_up(key.to_vec())
+				if read_recorder.borrow().is_some() {
+					// A write needs its parent path even when runtime code never reads it.
+					self.storage(key).expect("Unable to record NOMT write path");
+				} else {
+					session.borrow().as_ref().expect("Session must be open").warm_up(key.to_vec());
+				}
 			},
 		}
 	}
@@ -500,6 +537,11 @@ where
 					delta.iter().all(|(key, _)| check_nomt_stored_key(key).is_ok()),
 					"{NOMT_STORED_KEY_INVALID}"
 				);
+				if read_recorder.borrow().is_some() {
+					for (key, _) in &delta {
+						self.storage(key).expect("Unable to record finalized NOMT write path");
+					}
+				}
 				// Joing reads that happened within this session before performing the update.
 				let read_recorder = read_recorder.borrow_mut();
 
@@ -582,7 +624,9 @@ where
 
 				if let Some(witness) = witness {
 					if let Some(read_recorder) = read_recorder.as_ref() {
-						read_recorder.shared.lock().witness.replace(witness);
+						let mut shared = read_recorder.shared.lock();
+						shared.last_witness_estimate = witness.encoded_size();
+						shared.witness.replace(witness);
 					}
 				}
 
@@ -642,6 +686,14 @@ where
 				trie_backend.raw_iter(args).map(|iter| Self::RawIter::new_trie_iterator(iter))
 			},
 			InnerStateBackend::Nomt { session, read_recorder, .. } => {
+				if read_recorder.borrow().is_some() {
+					assert!(args.child_info.is_none(), "{NOMT_CHILD_UNSUPPORTED}");
+					assert!(
+						args.prefix.is_none_or(|prefix| check_nomt_key(prefix).is_ok())
+							&& args.start_at.is_none_or(|start| check_nomt_key(start).is_ok()),
+						"Invalid NOMT authenticated range bounds"
+					);
+				}
 				if let Some(prefix) = args.prefix {
 					check_nomt_key(prefix)?;
 				}
@@ -652,7 +704,25 @@ where
 					return Err(NOMT_CHILD_UNSUPPORTED.into());
 				}
 				if read_recorder.borrow().is_some() {
-					return Err("Authenticated NOMT range proofs are not supported".into());
+					// The pilot runtime clears an empty EventTopics map on each block.
+					// Record its prefix path, allowing the PVF to prove the ENTIRE prefix
+					// empty. A sparse bag of point reads cannot prove a nonempty range.
+					let prefix = args
+						.prefix
+						.filter(|prefix| !prefix.is_empty())
+						.expect("NOMT authenticated iteration requires a nonempty prefix");
+					assert!(
+						session
+							.borrow()
+							.as_ref()
+							.expect("Open NOMT session")
+							.iterator(prefix.to_vec(), prefix_end(prefix))
+							.next()
+							.is_none(),
+						"NOMT authenticated nonempty ranges are unsupported"
+					);
+					self.storage(prefix).expect("Unable to record NOMT empty-prefix witness");
+					return Ok(Self::RawIter::default());
 				}
 				Ok(Self::RawIter::new_nomt_iterator(
 					session.borrow().as_ref().ok_or("Session must be open")?,
@@ -848,7 +918,7 @@ pub struct NomtReadRecorder {
 
 pub struct SharedNomtReadRecorder {
 	session: Option<Weak<Session<Blake3Hasher>>>,
-	estimations: Vec<u64>,
+	last_witness_estimate: usize,
 	reads: BTreeMap<Vec<u8>, Option<Vec<u8>>>,
 	staging_reads: BTreeMap<Vec<u8>, Option<Vec<u8>>>,
 	witness: Option<NomtWitness>,
@@ -863,6 +933,7 @@ impl NomtReadRecorder {
 	}
 
 	fn drain_storage_proof(self) -> NomtStorageProof {
+		self.join_staging_reads();
 		let mut shared = self.shared.lock();
 		// UNWRAP: the recorder is moved here, it is not expected to be used anymore
 		// within other state backends.
@@ -870,10 +941,8 @@ impl NomtReadRecorder {
 		let reads: Vec<_> =
 			core::mem::take::<BTreeMap<Vec<u8>, Option<Vec<u8>>>>(&mut shared.reads)
 				.into_iter()
-				.filter_map(|(_key, maybe_val)| maybe_val)
 				.collect();
-		let estimations = core::mem::take(&mut shared.estimations);
-		NomtStorageProof { witness, reads, estimations }
+		NomtStorageProof { witness, reads }
 	}
 }
 
@@ -890,7 +959,7 @@ impl<H: Hasher> ProofRecorder<H> {
 			BackendType::Nomt => ProofRecorder::Nomt(NomtReadRecorder {
 				shared: Arc::new(Mutex::new(SharedNomtReadRecorder {
 					session: None,
-					estimations: vec![],
+					last_witness_estimate: 0,
 					reads: Default::default(),
 					staging_reads: Default::default(),
 					witness: None,
@@ -949,18 +1018,20 @@ impl<H: Hasher> ProofRecorder<H> {
 				let maybe_session = recorder.session.as_ref().and_then(Weak::upgrade);
 				let nomt_witness_estimation = match maybe_session {
 					Some(session) => session.estimate_witness_size().unwrap().byte_length,
-					None => recorder.estimations.last().cloned().unwrap_or(0) as usize,
+					None => 0,
 				};
-
-				let read_bytes = recorder.reads.values().fold(0, |tot, v: &Option<Vec<u8>>| {
-					tot + v.as_ref().map(|v| v.len()).unwrap_or(0)
-				});
-
-				let compact_proof_estimation = nomt_witness_estimation
-					+ 2 + read_bytes
-					+ 2 + (recorder.estimations.len() + 1) * 8;
-
-				compact_proof_estimation
+				// Counting staged duplicates twice is conservative during transactions.
+				let read_bytes = recorder
+					.reads
+					.iter()
+					.chain(recorder.staging_reads.iter())
+					.fold(0usize, |total, (key, value)| {
+						total.saturating_add((key, value).encoded_size())
+					});
+				nomt_witness_estimation
+					.max(recorder.last_witness_estimate)
+					.saturating_add(read_bytes)
+					.saturating_add(16)
 			},
 		}
 	}
@@ -1015,12 +1086,10 @@ impl<H: Hasher> sp_trie::ProofSizeProvider for ProofRecorder<H> {
 	fn estimate_encoded_size(&self) -> usize {
 		match &self {
 			ProofRecorder::Trie(recorder) => recorder.estimate_encoded_size(),
-			ProofRecorder::Nomt(nomt_read_recorder) => {
-				let compact_proof_estimation = self.inner_estimate_encoded_size();
-				let mut recorder = nomt_read_recorder.shared.lock();
-				recorder.estimations.push(compact_proof_estimation.try_into().unwrap());
-				compact_proof_estimation
-			},
+			// Consensus-visible metering is deterministic and independent of collator
+			// claims. The pilot runtime disables proof-weight reclamation. Packing uses
+			// the separate inherent method above; final encoded proofs enforce this cap.
+			ProofRecorder::Nomt(_) => crate::MAX_NOMT_PROOF_BYTES,
 		}
 	}
 }
@@ -1028,6 +1097,7 @@ impl<H: Hasher> sp_trie::ProofSizeProvider for ProofRecorder<H> {
 #[cfg(test)]
 mod tests {
 	use super::*;
+	use codec::Decode;
 	use sp_core::Blake2Hasher;
 
 	type TestBackend = StateBackend<sp_trie::PrefixedMemoryDB<Blake2Hasher>, Blake2Hasher>;
@@ -1330,8 +1400,26 @@ mod tests {
 				.is_err());
 			let recorder = ProofRecorder::<Blake2Hasher>::new(BackendType::Nomt);
 			backend.inject_nomt_recorder(recorder.as_nomt_recorder());
-			assert!(backend.raw_iter(IterArgs::default()).is_err());
-			assert!(backend.next_storage_key(b"top").is_err());
+			assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(
+				|| backend.raw_iter(IterArgs::default())
+			))
+			.is_err());
+			assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(
+				|| backend.next_storage_key(b"top")
+			))
+			.is_err());
+			assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(
+				|| backend.raw_iter(IterArgs { prefix: Some(b"to"), ..Default::default() })
+			))
+			.is_err());
+			let mut empty = backend
+				.raw_iter(IterArgs { prefix: Some(b"absent:"), ..Default::default() })
+				.unwrap();
+			assert!(empty.next_key(&backend).is_none());
+			assert!(empty.was_complete());
+			let proof = backend.get_recorder().unwrap().drain_storage_proof();
+			let StorageProof::Nomt(proof) = proof else { unreachable!() };
+			assert_eq!(proof.reads, vec![(b"absent:".to_vec(), None)]);
 		});
 	}
 
@@ -1355,7 +1443,10 @@ mod tests {
 			else {
 				panic!("Expected NOMT witness");
 			};
-			assert_eq!(proof.reads, vec![b"value".to_vec()]);
+			assert_eq!(
+				proof.reads,
+				vec![(b"missing".to_vec(), None), (b"present".to_vec(), Some(b"value".to_vec()))]
+			);
 			assert_eq!(proof.witness.operations.reads.len(), 2);
 			assert!(proof.witness.operations.writes.is_empty());
 			for read in &proof.witness.operations.reads {
@@ -1369,6 +1460,148 @@ mod tests {
 				}
 			}
 		});
+	}
+
+	#[test]
+	fn nomt_compact_proof_covers_write_paths_and_reads_after_root() {
+		use nomt_core::{
+			hasher::ValueHasher,
+			proof::{verify_multi_proof, verify_multi_proof_update},
+		};
+		with_backend(
+			&[(b"write", b"old"), (b"late", b"read-later"), (b"rollback", b"retain")],
+			|backend| {
+				let parent = *backend.root();
+				let recorder = ProofRecorder::<Blake2Hasher>::new(BackendType::Nomt);
+				assert_eq!(
+					sp_trie::ProofSizeProvider::estimate_encoded_size(&recorder),
+					crate::MAX_NOMT_PROOF_BYTES
+				);
+				assert!(recorder.estimate_encoded_size() < crate::MAX_NOMT_PROOF_BYTES);
+				backend.inject_nomt_recorder(recorder.as_nomt_recorder());
+				recorder.start_transaction();
+				assert_eq!(backend.storage(b"rollback").unwrap(), Some(b"retain".to_vec()));
+				recorder.rollback_transaction().unwrap();
+				let (root, _) = backend.storage_root(
+					[
+						(b"write".as_slice(), Some(b"new".as_slice())),
+						(b"insert".as_slice(), Some(b"created".as_slice())),
+					]
+					.into_iter(),
+					StateVersion::V1,
+				);
+				assert_eq!(backend.storage(b"late").unwrap(), Some(b"read-later".to_vec()));
+				backend.finalize_nomt_recorder();
+				let proof = recorder.drain_storage_proof();
+				let crate::CompactProof::Nomt(compact) =
+					proof.into_compact_proof::<Blake2Hasher>(parent).unwrap()
+				else {
+					unreachable!()
+				};
+				assert_eq!(
+					compact.values,
+					vec![
+						(b"insert".to_vec(), None),
+						(b"late".to_vec(), Some(b"read-later".to_vec())),
+						(b"rollback".to_vec(), Some(b"retain".to_vec())),
+						(b"write".to_vec(), Some(b"old".to_vec())),
+					]
+				);
+				let verified =
+					verify_multi_proof::<Blake3Hasher>(&compact.proof, parent.into()).unwrap();
+				let result = verify_multi_proof_update::<Blake3Hasher>(
+					&verified,
+					vec![
+						(b"insert".to_vec(), Some(Blake3Hasher::hash_value(b"created"))),
+						(b"write".to_vec(), Some(Blake3Hasher::hash_value(b"new"))),
+					],
+				)
+				.unwrap();
+				assert_eq!(result, <[u8; 32]>::from(root));
+			},
+		);
+	}
+
+	#[test]
+	fn nomt_compact_codec_rejects_bad_versions_order_and_resource_lengths() {
+		use crate::{NomtCompactProof, MAX_NOMT_PROOF_BYTES, NOMT_COMPACT_PROOF_VERSION};
+		with_backend(&[(b"present", b"value"), (b"empty", b"")], |backend| {
+			let parent = *backend.root();
+			let proving = StateBackendBuilder::new_with_recorder(&backend);
+			proving.storage(b"present").unwrap();
+			proving.storage(b"absent").unwrap();
+			assert_eq!(proving.storage(b"empty").unwrap(), Some(Vec::new()));
+			let proof = proving.get_recorder().unwrap().drain_storage_proof();
+			let mut corrupt = proof.clone();
+			let StorageProof::Nomt(ref mut corrupt_inner) = corrupt else { unreachable!() };
+			corrupt_inner.reads[1].1 = None;
+			assert!(corrupt.into_compact_proof::<Blake2Hasher>(parent).is_err());
+			assert!(proof.clone().into_compact_proof::<Blake2Hasher>([42u8; 32].into()).is_err());
+			let crate::CompactProof::Nomt(compact) =
+				proof.into_compact_proof::<Blake2Hasher>(parent).unwrap()
+			else {
+				unreachable!()
+			};
+			let encoded = compact.encode();
+			let decoded = NomtCompactProof::decode(&mut &encoded[..]).unwrap();
+			assert_eq!(decoded.values, compact.values);
+			assert_eq!(decoded.proof, compact.proof);
+			let mut bad_version = encoded.clone();
+			bad_version[0] = NOMT_COMPACT_PROOF_VERSION + 1;
+			assert!(NomtCompactProof::decode(&mut &bad_version[..]).is_err());
+			let mut unsorted = compact.clone();
+			unsorted.values.reverse();
+			assert!(NomtCompactProof::decode(&mut &unsorted.encode()[..]).is_err());
+			let mut duplicate = compact.clone();
+			duplicate.values.insert(0, duplicate.values[0].clone());
+			assert!(NomtCompactProof::decode(&mut &duplicate.encode()[..]).is_err());
+			let mut oversized = compact.clone();
+			oversized.values[0].1 = Some(vec![0; MAX_NOMT_PROOF_BYTES]);
+			assert!(NomtCompactProof::decode(&mut &oversized.encode()[..]).is_err());
+			// An impossible nested vector length must fail before trying to allocate it.
+			let mut huge_length = vec![NOMT_COMPACT_PROOF_VERSION];
+			huge_length.extend(codec::Compact(u32::MAX).encode());
+			assert!(NomtCompactProof::decode(&mut &huge_length[..]).is_err());
+		});
+	}
+
+	#[test]
+	fn nomt_compact_codec_bounds_recursive_bisections_before_verification() {
+		use nomt_core::{
+			proof::{MultiPathProof, MultiProof, PathProofTerminal},
+			trie::LeafData,
+		};
+		fn comb(branches: usize) -> crate::NomtCompactProof {
+			let mut keys = vec![(vec![0; 17], branches as u16)];
+			for index in 0..branches {
+				let mut key = vec![0; 17];
+				key[index / 8] = 1 << (7 - index % 8);
+				keys.push((key, (index + 1) as u16));
+			}
+			keys.sort();
+			crate::NomtCompactProof {
+				version: crate::NOMT_COMPACT_PROOF_VERSION,
+				proof: MultiProof {
+					paths: keys
+						.into_iter()
+						.map(|(key_path, depth)| MultiPathProof {
+							terminal: PathProofTerminal::Leaf(LeafData {
+								key_path,
+								value_hash: [0; 32],
+								collision: false,
+							}),
+							depth,
+						})
+						.collect(),
+					sibling_chunks: vec![],
+				},
+				values: vec![],
+			}
+		}
+		assert!(comb(128).validate_shape().is_ok());
+		let too_deep = comb(129);
+		assert!(too_deep.validate_shape().is_err());
+		assert!(crate::NomtCompactProof::decode(&mut &too_deep.encode()[..]).is_err());
 	}
 
 	#[test]
@@ -1431,10 +1664,7 @@ mod tests {
 				};
 				assert_eq!(proof.witness.operations.reads.len(), expected.len());
 				assert!(proof.witness.operations.writes.is_empty());
-				assert_eq!(
-					proof.reads,
-					expected.values().filter_map(Clone::clone).collect::<Vec<_>>()
-				);
+				assert_eq!(proof.reads, expected.clone().into_iter().collect::<Vec<_>>());
 				let mut seen = std::collections::BTreeSet::new();
 				for read in &proof.witness.operations.reads {
 					assert!(seen.insert(read.key.clone()), "Duplicate read operation");
@@ -1463,6 +1693,12 @@ mod tests {
 						),
 					}
 				}
+				let crate::CompactProof::Nomt(compact) =
+					StorageProof::Nomt(proof).into_compact_proof::<Blake2Hasher>(root).unwrap()
+				else {
+					unreachable!()
+				};
+				assert_eq!(compact.values, expected.clone().into_iter().collect::<Vec<_>>());
 			}
 		});
 	}

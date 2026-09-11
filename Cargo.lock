@@ -5135,6 +5135,7 @@ dependencies = [
  "sp-runtime",
  "sp-state-machine",
  "sp-storage 19.0.0",
+ "sp-trie",
  "sp-version",
  "substrate-prometheus-endpoint",
  "tokio",
@@ -6162,6 +6163,38 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "75030f3c4f45dafd7586dd6780965a8c7e8e285a5ecb86713e63a79c5b2766f3"
 dependencies = [
  "cfg-if",
+]
+
+[[package]]
+name = "enomt-pvf-backend-tests"
+version = "0.1.0"
+dependencies = [
+ "nomt-core",
+ "parity-scale-codec",
+ "sp-core 28.0.0",
+ "sp-externalities 0.25.0",
+ "sp-state-machine",
+ "sp-trie",
+]
+
+[[package]]
+name = "enomt-pvf-check"
+version = "0.1.0"
+dependencies = [
+ "cumulus-primitives-core",
+ "nomt-core",
+ "parity-scale-codec",
+ "polkadot-node-core-pvf",
+ "polkadot-node-primitives",
+ "polkadot-parachain-primitives",
+ "polkadot-primitives",
+ "serde_json",
+ "sp-consensus-aura",
+ "sp-core 28.0.0",
+ "sp-keyring",
+ "sp-maybe-compressed-blob",
+ "sp-runtime",
+ "sp-state-machine",
 ]
 
 [[package]]

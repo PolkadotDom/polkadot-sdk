@@ -174,8 +174,7 @@ pub struct NomtStorageProof {
 	// But PoV is created by `Self::into_compact_proof` without any additional parameter,
 	// thus the easiest way to be able to encode reads within the compact proof
 	// is to carry them around along the nomt witness.
-	pub reads: Vec<Vec<u8>>,
-	pub estimations: Vec<u64>,
+	pub reads: Vec<(Vec<u8>, Option<Vec<u8>>)>,
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, codec::Encode, codec::Decode)]
@@ -184,11 +183,143 @@ pub enum StorageProof {
 	Nomt(NomtStorageProof),
 }
 
-#[derive(Debug, Clone, codec::Encode, codec::Decode)]
+/// Version of the explicit key/value NOMT proof protocol.
+pub const NOMT_COMPACT_PROOF_VERSION: u8 = 1;
+/// Maximum encoded NOMT proof, independently enforced by collator and validator.
+pub const MAX_NOMT_PROOF_BYTES: usize = 5 * 1024 * 1024;
+/// Maximum point reads or terminal paths in one proof.
+pub const MAX_NOMT_PROOF_ENTRIES: usize = 4096;
+
+#[derive(Debug, Clone, codec::Encode)]
 pub struct NomtCompactProof {
+	pub version: u8,
 	pub proof: NomtMultiProof,
-	pub values: Vec<Vec<u8>>,
-	pub estimations: Vec<u64>,
+	/// Sorted, unique keys, with authenticated absence represented explicitly.
+	pub values: Vec<(Vec<u8>, Option<Vec<u8>>)>,
+}
+
+impl NomtCompactProof {
+	/// Check protocol bounds even for a proof constructed without decoding.
+	pub fn validate_shape(&self) -> Result<(), codec::Error> {
+		use codec::Encode;
+		if self.version != NOMT_COMPACT_PROOF_VERSION {
+			return Err("Unsupported NOMT proof version".into());
+		}
+		if self.values.len() > MAX_NOMT_PROOF_ENTRIES
+			|| self.proof.paths.len() > MAX_NOMT_PROOF_ENTRIES
+			|| self.values.iter().any(|(key, _)| key.is_empty() || key.len() > 1024)
+			|| self.values.windows(2).any(|pair| pair[0].0 >= pair[1].0)
+			|| self.encoded_size() > MAX_NOMT_PROOF_BYTES
+		{
+			return Err("Invalid or oversized NOMT proof".into());
+		}
+		// Core multiproof verification recurses at bisections. Bound the nesting
+		// before entering it, even for a small encoded proof shaped like a comb.
+		use nomt_core::proof::PathProofTerminal;
+		for path in &self.proof.paths {
+			let valid_path = match &path.terminal {
+				PathProofTerminal::Leaf(leaf) | PathProofTerminal::CollisionLeaf(leaf, _) => {
+					leaf.key_path.len() <= 1024
+				},
+				PathProofTerminal::Terminator(position) => {
+					position.raw_path().len() <= 1024
+						&& position.depth() as usize <= position.raw_path().len() * 8
+				},
+			};
+			if !valid_path || path.depth as usize > 8192 {
+				return Err("Invalid NOMT terminal path".into());
+			}
+		}
+		if self
+			.proof
+			.paths
+			.windows(2)
+			.any(|pair| pair[0].terminal.path() >= pair[1].terminal.path())
+		{
+			return Err("NOMT terminal paths are not ordered".into());
+		}
+		let mut pending = alloc::vec![(0usize, self.proof.paths.len(), 0usize)];
+		while let Some((start, end, nesting)) = pending.pop() {
+			if end - start <= 1 {
+				continue;
+			}
+			if nesting >= 128 {
+				return Err("NOMT proof bisection limit exceeded".into());
+			}
+			let paths = &self.proof.paths[start..end];
+			let common = nomt_core::proof::shared_bits(
+				paths[0].terminal.path(),
+				paths[paths.len() - 1].terminal.path(),
+			);
+			if paths.iter().any(|path| path.depth as usize <= common) {
+				return Err("Overlapping NOMT terminal paths".into());
+			}
+			let split = paths.partition_point(|path| {
+				!path.terminal.path().get(common).map(|bit| *bit).unwrap_or(false)
+			});
+			if split == 0 || split == paths.len() {
+				return Err("Invalid NOMT proof bisection".into());
+			}
+			pending.push((start, start + split, nesting + 1));
+			pending.push((start + split, end, nesting + 1));
+		}
+		Ok(())
+	}
+}
+
+// Bound reads and allocation requests while decoding nested NOMT vectors. Checking
+// only the final encoded length would allow attacker-controlled allocation first.
+struct NomtProofInput<'a, I> {
+	inner: &'a mut I,
+	bytes_left: usize,
+	allocation_left: usize,
+}
+
+impl<I: codec::Input> codec::Input for NomtProofInput<'_, I> {
+	fn remaining_len(&mut self) -> Result<Option<usize>, codec::Error> {
+		Ok(Some(self.inner.remaining_len()?.unwrap_or(self.bytes_left).min(self.bytes_left)))
+	}
+	fn read(&mut self, into: &mut [u8]) -> Result<(), codec::Error> {
+		self.bytes_left = self
+			.bytes_left
+			.checked_sub(into.len())
+			.ok_or_else(|| codec::Error::from("NOMT proof byte limit exceeded"))?;
+		self.inner.read(into)
+	}
+	fn descend_ref(&mut self) -> Result<(), codec::Error> {
+		self.inner.descend_ref()
+	}
+	fn ascend_ref(&mut self) {
+		self.inner.ascend_ref()
+	}
+	fn on_before_alloc_mem(&mut self, size: usize) -> Result<(), codec::Error> {
+		self.allocation_left = self
+			.allocation_left
+			.checked_sub(size)
+			.ok_or_else(|| codec::Error::from("NOMT proof allocation limit exceeded"))?;
+		self.inner.on_before_alloc_mem(size)
+	}
+}
+
+impl codec::Decode for NomtCompactProof {
+	fn decode<I: codec::Input>(input: &mut I) -> Result<Self, codec::Error> {
+		let mut input = NomtProofInput {
+			inner: input,
+			bytes_left: MAX_NOMT_PROOF_BYTES,
+			allocation_left: 16 * 1024 * 1024,
+		};
+		let version = u8::decode(&mut input)?;
+		if version != NOMT_COMPACT_PROOF_VERSION {
+			return Err("Unsupported NOMT proof version".into());
+		}
+		let result = Self {
+			version,
+			proof: NomtMultiProof::decode(&mut input)?,
+			values: Vec::decode(&mut input)?,
+		};
+		result.validate_shape()?;
+		Ok(result)
+	}
 }
 
 /// Storage proof in compact form.
@@ -211,9 +342,54 @@ impl StorageProof {
 	// TODO: properly handle error.
 	pub fn into_compact_proof<H: hash_db::Hasher>(self, root: H::Out) -> Result<CompactProof, ()> {
 		match self {
-			StorageProof::Trie(trie_proof) =>
-				Ok(CompactProof::Trie(trie_proof.into_compact_proof::<H>(root).map_err(|_| ())?)),
-			StorageProof::Nomt(NomtStorageProof { witness, reads, estimations }) => {
+			StorageProof::Trie(trie_proof) => {
+				Ok(CompactProof::Trie(trie_proof.into_compact_proof::<H>(root).map_err(|_| ())?))
+			},
+			StorageProof::Nomt(NomtStorageProof { witness, reads }) => {
+				use nomt_core::{
+					hasher::{Blake3Hasher, ValueHasher},
+					proof::verify_multi_proof,
+				};
+				let root: [u8; 32] = root.as_ref().try_into().map_err(|_| ())?;
+				if reads.len() != witness.operations.reads.len()
+					|| reads.len() > MAX_NOMT_PROOF_ENTRIES
+					|| witness.path_proofs.len() > MAX_NOMT_PROOF_ENTRIES
+					|| reads.iter().any(|(key, _)| key.is_empty() || key.len() > 1024)
+					|| reads.windows(2).any(|pair| pair[0].0 >= pair[1].0)
+				{
+					return Err(());
+				}
+				// Validate worker output before changing path order. Value association must
+				// follow raw keys, never terminal order or worker completion order.
+				let verified_paths = witness
+					.path_proofs
+					.iter()
+					.map(|path| {
+						path.inner.verify::<Blake3Hasher>(&path.path.path(), root).map_err(|_| ())
+					})
+					.collect::<Result<Vec<_>, _>>()?;
+				let mut seen = std::collections::BTreeSet::new();
+				for read in &witness.operations.reads {
+					if !seen.insert(&read.key) {
+						return Err(());
+					}
+					let index =
+						reads.binary_search_by(|(key, _)| key.cmp(&read.key)).map_err(|_| ())?;
+					let value_hash =
+						reads[index].1.as_ref().map(|value| Blake3Hasher::hash_value(value));
+					if read.value != value_hash {
+						return Err(());
+					}
+					let path = verified_paths.get(read.path_index as usize).ok_or(())?;
+					let confirmed = match value_hash {
+						Some(hash) => path.confirm_value::<Blake3Hasher>(&read.key, hash),
+						None => path.confirm_nonexistence(&read.key),
+					}
+					.map_err(|_| ())?;
+					if !confirmed {
+						return Err(());
+					}
+				}
 				let mut path_proofs: Vec<_> = witness
 					.path_proofs
 					.into_iter()
@@ -222,12 +398,25 @@ impl StorageProof {
 				path_proofs.sort_by(|p1, p2| p1.terminal.path().cmp(p2.terminal.path()));
 
 				let multi_proof = NomtMultiProof::from_path_proofs(path_proofs);
-
-				Ok(CompactProof::Nomt(NomtCompactProof {
+				let compact = NomtCompactProof {
+					version: NOMT_COMPACT_PROOF_VERSION,
 					proof: multi_proof,
 					values: reads,
-					estimations,
-				}))
+				};
+				compact.validate_shape().map_err(|_| ())?;
+				let verified =
+					verify_multi_proof::<Blake3Hasher>(&compact.proof, root).map_err(|_| ())?;
+				for (key, value) in &compact.values {
+					let confirmed = match value {
+						Some(value) => verified.confirm_value(key, Blake3Hasher::hash_value(value)),
+						None => verified.confirm_nonexistence(key),
+					}
+					.map_err(|_| ())?;
+					if !confirmed {
+						return Err(());
+					}
+				}
+				Ok(CompactProof::Nomt(compact))
 			},
 		}
 	}
@@ -583,7 +772,7 @@ mod execution {
 			last: &mut SmallVec<[Vec<u8>; 2]>,
 		) -> bool {
 			if stopped_at == 0 || stopped_at > MAX_NESTED_TRIE_DEPTH {
-				return false
+				return false;
 			}
 			match stopped_at {
 				1 => {
@@ -593,7 +782,7 @@ mod execution {
 						match last.len() {
 							0 => {
 								last.push(top_last);
-								return true
+								return true;
 							},
 							2 => {
 								last.pop();
@@ -602,12 +791,12 @@ mod execution {
 						}
 						// update top trie access.
 						last[0] = top_last;
-						return true
+						return true;
 					} else {
 						// No change in top trie accesses.
 						// Indicates end of reading of a child trie.
 						last.truncate(1);
-						return true
+						return true;
 					}
 				},
 				2 => {
@@ -621,7 +810,7 @@ mod execution {
 							if let Some(top_last) = top_last {
 								last.push(top_last)
 							} else {
-								return false
+								return false;
 							}
 						} else if let Some(top_last) = top_last {
 							last[0] = top_last;
@@ -630,10 +819,10 @@ mod execution {
 							last.pop();
 						}
 						last.push(child_last);
-						return true
+						return true;
 					} else {
 						// stopped at level 2 so child last is define.
-						return false
+						return false;
 					}
 				},
 				_ => (),
@@ -677,7 +866,7 @@ mod execution {
 		H::Out: Ord + Codec,
 	{
 		if start_at.len() > MAX_NESTED_TRIE_DEPTH {
-			return Err(Box::new("Invalid start of range."))
+			return Err(Box::new("Invalid start of range."));
 		}
 
 		let recorder = sp_trie::recorder::Recorder::default();
@@ -694,7 +883,7 @@ mod execution {
 			{
 				child_roots.insert(state_root);
 			} else {
-				return Err(Box::new("Invalid range start child trie key."))
+				return Err(Box::new("Invalid range start child trie key."));
 			}
 
 			(Some(storage_key), start_at.get(1).cloned())
@@ -707,8 +896,9 @@ mod execution {
 				let storage_key = PrefixedStorageKey::new_ref(storage_key);
 				(
 					Some(match ChildType::from_prefixed_key(storage_key) {
-						Some((ChildType::ParentKeyId, storage_key)) =>
-							ChildInfo::new_default(storage_key),
+						Some((ChildType::ParentKeyId, storage_key)) => {
+							ChildInfo::new_default(storage_key)
+						},
 						None => return Err(Box::new("Invalid range start child trie key.")),
 					}),
 					2,
@@ -731,20 +921,20 @@ mod execution {
 			while let Some(item) = iter.next() {
 				let (key, value) = item.map_err(|e| Box::new(e) as Box<dyn Error>)?;
 
-				if depth < MAX_NESTED_TRIE_DEPTH &&
-					sp_core::storage::well_known_keys::is_child_storage_key(key.as_slice())
+				if depth < MAX_NESTED_TRIE_DEPTH
+					&& sp_core::storage::well_known_keys::is_child_storage_key(key.as_slice())
 				{
 					count += 1;
 					// do not add two child trie with same root
 					if !child_roots.contains(value.as_slice()) {
 						child_roots.insert(value);
 						switch_child_key = Some(key);
-						break
+						break;
 					}
 				} else if recorder.estimate_encoded_size() <= size_limit {
 					count += 1;
 				} else {
-					break
+					break;
 				}
 			}
 
@@ -752,11 +942,11 @@ mod execution {
 
 			if switch_child_key.is_none() {
 				if depth == 1 {
-					break
+					break;
 				} else if completed {
 					start_at = child_key.take();
 				} else {
-					break
+					break;
 				}
 			} else {
 				child_key = switch_child_key;
@@ -829,7 +1019,7 @@ mod execution {
 			if count == 0 || recorder.estimate_encoded_size() <= size_limit {
 				count += 1;
 			} else {
-				break
+				break;
 			}
 		}
 
@@ -1087,7 +1277,7 @@ mod execution {
 			let (key, value) = item.map_err(|e| Box::new(e) as Box<dyn Error>)?;
 			values.push((key, value));
 			if !count.as_ref().map_or(true, |c| (values.len() as u32) < *c) {
-				break
+				break;
 			}
 		}
 
@@ -1111,7 +1301,7 @@ mod execution {
 			parent_storage_keys: Default::default(),
 		}];
 		if start_at.len() > MAX_NESTED_TRIE_DEPTH {
-			return Err(Box::new("Invalid start of range."))
+			return Err(Box::new("Invalid start of range."));
 		}
 
 		let mut child_roots = HashSet::new();
@@ -1124,7 +1314,7 @@ mod execution {
 				child_roots.insert(state_root.clone());
 				Some((storage_key, state_root))
 			} else {
-				return Err(Box::new("Invalid range start child trie key."))
+				return Err(Box::new("Invalid range start child trie key."));
 			};
 
 			(child_key, start_at.get(1).cloned())
@@ -1143,8 +1333,9 @@ mod execution {
 				let storage_key = PrefixedStorageKey::new_ref(storage_key);
 				(
 					Some(match ChildType::from_prefixed_key(storage_key) {
-						Some((ChildType::ParentKeyId, storage_key)) =>
-							ChildInfo::new_default(storage_key),
+						Some((ChildType::ParentKeyId, storage_key)) => {
+							ChildInfo::new_default(storage_key)
+						},
 						None => return Err(Box::new("Invalid range start child trie key.")),
 					}),
 					2,
@@ -1175,14 +1366,14 @@ mod execution {
 				let (key, value) = item.map_err(|e| Box::new(e) as Box<dyn Error>)?;
 				values.push((key.to_vec(), value.to_vec()));
 
-				if depth < MAX_NESTED_TRIE_DEPTH &&
-					sp_core::storage::well_known_keys::is_child_storage_key(key.as_slice())
+				if depth < MAX_NESTED_TRIE_DEPTH
+					&& sp_core::storage::well_known_keys::is_child_storage_key(key.as_slice())
 				{
 					// Do not add two chid trie with same root.
 					if !child_roots.contains(value.as_slice()) {
 						child_roots.insert(value.clone());
 						switch_child_key = Some((key, value));
-						break
+						break;
 					}
 				}
 			}
@@ -1191,10 +1382,10 @@ mod execution {
 
 			if switch_child_key.is_none() {
 				if !completed {
-					break depth
+					break depth;
 				}
 				if depth == 1 {
-					break 0
+					break 0;
 				} else {
 					start_at = child_key.take().map(|entry| entry.0);
 				}

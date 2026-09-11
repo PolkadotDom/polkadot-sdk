@@ -129,9 +129,7 @@ impl RelayStateSproofBuilder {
 		})
 	}
 
-	pub fn into_state_root_and_proof(
-		self,
-	) -> (polkadot_primitives::Hash, sp_state_machine::StorageProof) {
+	pub fn into_state_root_and_proof(self) -> (polkadot_primitives::Hash, sp_trie::StorageProof) {
 		let (db, root) =
 			PrefixedMemoryDB::<HashingFor<polkadot_primitives::Block>>::default_with_root();
 		let state_version = Default::default(); // for test using default.
@@ -209,7 +207,12 @@ impl RelayStateSproofBuilder {
 		}
 
 		let root = *backend.root();
-		let proof = sp_state_machine::prove_read(backend, relevant_keys).expect("prove read");
+		// Relay state retains its legacy trie commitment even when parachain state
+		// uses NOMT. Keep the fixture's public proof type specific to that domain.
+		let proof = sp_state_machine::prove_read(backend, relevant_keys)
+			.expect("prove read")
+			.trie_proof()
+			.expect("Relay fixture exclusively builds a legacy trie backend");
 		(root, proof)
 	}
 }

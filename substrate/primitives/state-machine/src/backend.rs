@@ -273,6 +273,11 @@ impl<H: Hasher> BackendTransaction<H> {
 	/// Consolidate the current BackendTransaction initizling it with the provided one
 	/// or join them, expecting them to be aligned.
 	pub fn consolidate(&mut self, other: Self) {
+		// Proof-only NOMT execution has no durable database delta. Its dummy
+		// transaction is an identity element in both native and Wasm execution.
+		if other.inner.is_none() {
+			return;
+		}
 		if let Some(InnerBackendTransaction::Trie(new_trie_transaction)) = other.inner {
 			let trie_transaction = match core::mem::take(self).inner {
 				Some(InnerBackendTransaction::Trie(mut trie_transaction)) => {

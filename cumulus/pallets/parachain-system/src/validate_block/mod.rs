@@ -19,6 +19,8 @@
 #[cfg(not(feature = "std"))]
 #[doc(hidden)]
 pub mod implementation;
+#[cfg(any(test, not(feature = "std")))]
+mod nomt_backend;
 #[cfg(test)]
 mod tests;
 

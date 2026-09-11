@@ -16,11 +16,13 @@
 
 //! The actual implementation of the validate block functionality.
 
-use super::{trie_cache, trie_recorder, MemoryOptimizedValidationParams};
+use super::{
+	nomt_backend::NomtValidationBackend, trie_cache, trie_recorder, MemoryOptimizedValidationParams,
+};
 use crate::RelayChainBlockNumber;
-use alloc::{collections::BTreeMap, vec, vec::Vec};
+use alloc::vec::Vec;
 use codec::{Decode, Encode};
-use core::cell::RefCell;
+
 use cumulus_primitives_core::{
 	relay_chain::{BlockNumber as RNumber, Hash as RHash, UMPSignal, UMP_SEPARATOR},
 	ClaimQueueOffset, CoreSelector, ParachainBlockData, PersistedValidationData,
@@ -29,12 +31,8 @@ use frame_support::{
 	traits::{ExecuteBlock, Get, IsSubType},
 	BoundedVec,
 };
-use nomt_core::{
-	hasher::{Blake3Hasher, ValueHasher},
-	proof::{MultiProof as NomtMultiProof, VerifiedMultiProof as NomtVerifiedMultiProof},
-};
 use polkadot_parachain_primitives::primitives::{
-	HeadData, HorizontalMessages, UpwardMessages, ValidationCode, ValidationResult,
+	HeadData, HorizontalMessages, UpwardMessages, ValidationResult,
 };
 use sp_core::storage::{ChildInfo, StateVersion};
 use sp_externalities::{set_and_run_with_externalities, Externalities};
@@ -42,7 +40,7 @@ use sp_io::{hashing::blake2_128, KillStorageResult};
 use sp_runtime::traits::{
 	Block as BlockT, ExtrinsicCall, Hash as HashT, HashingFor, Header as HeaderT, LazyBlock,
 };
-use sp_state_machine::{NomtCompactProof, OverlayedChanges};
+use sp_state_machine::OverlayedChanges;
 use sp_trie::{HashDBT, ProofSizeProvider, EMPTY_PREFIX};
 use trie_recorder::{SeenNodes, SizeOnlyRecorderProvider};
 
@@ -54,6 +52,17 @@ fn with_externalities<F: FnOnce(&mut dyn Externalities) -> R, R>(f: F) -> R {
 
 // Recorder instance to be used during this validate_block call.
 environmental::environmental!(recorder: trait ProofSizeProvider);
+mod nomt_validation {
+	environmental::environmental!(active: bool);
+
+	pub(super) fn using<R>(f: impl FnOnce() -> R) -> R {
+		active::using(&mut true, f)
+	}
+
+	pub(super) fn is_active() -> bool {
+		active::with(|active| *active).unwrap_or(false)
+	}
+}
 
 struct ValidateBlockData<B: BlockT> {
 	parent_header: B::Header,
@@ -196,10 +205,12 @@ where
 	};
 
 	match proof {
-		sp_state_machine::CompactProof::Trie(proof) =>
-			trie_backend_validate_block::<B, E, PSC>(proof, blocks, &mut validation_data),
-		sp_state_machine::CompactProof::Nomt(proof) =>
-			nomt_backend_validate_block::<B, E, PSC>(proof, blocks, &mut validation_data),
+		sp_state_machine::CompactProof::Trie(proof) => {
+			trie_backend_validate_block::<B, E, PSC>(proof, blocks, &mut validation_data)
+		},
+		sp_state_machine::CompactProof::Nomt(proof) => nomt_validation::using(|| {
+			nomt_backend_validate_block::<B, E, PSC>(proof, blocks, &mut validation_data)
+		}),
 	}
 
 	if !validation_data.upward_message_signals.is_empty() {
@@ -413,275 +424,6 @@ fn trie_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config
 	}
 }
 
-struct NomtProofSizeProvider {
-	estimations: RefCell<Vec<u64>>,
-}
-
-impl sp_trie::ProofSizeProvider for NomtProofSizeProvider {
-	fn estimate_encoded_size(&self) -> usize {
-		// UNWRAP: estimate_encoded_size is expected to be called
-		// the same amout of times as the number of estimations present within the PoV.
-		let estimation_result = self.estimations.borrow_mut().pop().unwrap() as usize;
-		estimation_result
-	}
-}
-
-#[derive(Debug)]
-struct NomtValidationBackend {
-	reads: BTreeMap<Vec<u8>, ([u8; 32], Vec<u8>)>,
-	estimations: Vec<u64>,
-	proof: NomtVerifiedMultiProof,
-}
-
-impl NomtValidationBackend {
-	fn new(compact_proof: sp_state_machine::NomtCompactProof, root: [u8; 32]) -> Self {
-		let NomtCompactProof { proof, mut values, mut estimations } = compact_proof;
-		values.reverse();
-		estimations.reverse();
-
-		let verified_multi_proof =
-			nomt_core::proof::verify_multi_proof::<Blake3Hasher>(&proof, root).unwrap();
-
-		let mut reads = BTreeMap::<Vec<u8>, ([u8; 32], Vec<u8>)>::new();
-
-		// Iterating over all the proven paths, if the hashes match then we know that a read
-		// is associated with the relative key.
-		for (index, path_proof_terminal) in verified_multi_proof.iter_terminals().enumerate() {
-			match path_proof_terminal {
-				nomt_core::proof::PathProofTerminal::Leaf(nomt_core::trie::LeafData {
-					key_path,
-					value_hash,
-					..
-				}) => {
-					// NOTE: What are reads? During block execution what is accessed by the runtime
-					// through the `storage` and `raw_iter` is registered as a read.
-					// But what about things like `exists` or `storage_hash`, are they used by the
-					// runtime or are they only used by the client?
-					//
-					// For now they are not counted as reads.
-
-					if let Some(value) = values.last() {
-						if Blake3Hasher::hash_value(value) == *value_hash {
-							// TODO: update the code to return a proper error.
-							assert!(verified_multi_proof
-								.confirm_value_with_index(key_path, *value_hash, index)
-								.unwrap());
-							reads.insert(key_path.clone(), (*value_hash, values.pop().unwrap()));
-						}
-					}
-				},
-				// TODO: this is a rare case of collision between keys, handling it is avoided for
-				// now.
-				nomt_core::proof::PathProofTerminal::CollisionLeaf(_, _) => todo!(),
-				nomt_core::proof::PathProofTerminal::Terminator(trie_pos) => {
-					// TODO: update the code to return a proper error.
-					assert!(verified_multi_proof
-						.confirm_nonexistence_with_index(trie_pos.raw_path(), index)
-						.unwrap());
-				},
-			}
-		}
-
-		NomtValidationBackend { reads, proof: verified_multi_proof, estimations }
-	}
-
-	fn proof_size_provider(&self) -> NomtProofSizeProvider {
-		NomtProofSizeProvider { estimations: RefCell::new(self.estimations.clone()) }
-	}
-}
-
-struct NomtRawIter {
-	pairs: Vec<(Vec<u8>, Vec<u8>)>,
-}
-
-impl<H> sp_state_machine::StorageIterator<H> for NomtRawIter
-where
-	H: sp_core::Hasher,
-	H::Out: codec::Codec + Ord,
-{
-	type Backend = NomtValidationBackend;
-	type Error = sp_state_machine::DefaultError;
-
-	fn next_key(
-		&mut self,
-		backend: &Self::Backend,
-	) -> Option<core::result::Result<sp_state_machine::StorageKey, sp_state_machine::DefaultError>>
-	{
-		self.pairs.pop().map(|(key, _val)| Ok(key))
-	}
-
-	fn next_pair(
-		&mut self,
-		backend: &Self::Backend,
-	) -> Option<
-		core::result::Result<
-			(sp_state_machine::StorageKey, sp_state_machine::StorageValue),
-			sp_state_machine::DefaultError,
-		>,
-	> {
-		self.pairs.pop().map(|pair| Ok(pair))
-	}
-
-	fn was_complete(&self) -> bool {
-		self.pairs.is_empty()
-	}
-}
-
-impl<H> sp_state_machine::backend::Backend<H> for NomtValidationBackend
-where
-	H: sp_core::Hasher,
-	H::Out: codec::Codec + Ord,
-{
-	type Error = sp_state_machine::DefaultError;
-	type TrieBackendStorage = sp_state_machine::DummyTrieBackend;
-	type RawIter = NomtRawIter;
-
-	fn storage(&self, key: &[u8]) -> Result<Option<sp_state_machine::StorageValue>, Self::Error> {
-		Ok(self.reads.get(key).map(|(_value_hash, value)| value.clone()))
-	}
-
-	fn storage_hash(&self, key: &[u8]) -> Result<Option<H::Out>, Self::Error> {
-		Ok(self
-			.reads
-			.get(key)
-			.map(|(value_hash, _value)| *value_hash)
-			.map(|hash: [u8; 32]| sp_core::hash::convert_hash(&hash)))
-	}
-
-	fn child_storage(
-		&self,
-		child_info: &ChildInfo,
-		key: &[u8],
-	) -> Result<Option<Vec<u8>>, Self::Error> {
-		todo!()
-	}
-
-	fn child_storage_hash(
-		&self,
-		child_info: &ChildInfo,
-		key: &[u8],
-	) -> Result<Option<H::Out>, Self::Error> {
-		todo!()
-	}
-
-	fn closest_merkle_value(
-		&self,
-		key: &[u8],
-	) -> Result<Option<sp_trie::MerkleValue<H::Out>>, Self::Error> {
-		todo!()
-	}
-
-	fn child_closest_merkle_value(
-		&self,
-		child_info: &ChildInfo,
-		key: &[u8],
-	) -> Result<Option<sp_trie::MerkleValue<H::Out>>, Self::Error> {
-		todo!()
-	}
-
-	fn exists_storage(&self, key: &[u8]) -> Result<bool, Self::Error> {
-		Ok(self.reads.get(key).is_some())
-	}
-
-	fn exists_child_storage(
-		&self,
-		child_info: &ChildInfo,
-		key: &[u8],
-	) -> Result<bool, Self::Error> {
-		todo!()
-	}
-
-	fn next_storage_key(&self, key: &[u8]) -> Result<Option<Vec<u8>>, Self::Error> {
-		todo!()
-	}
-
-	fn next_child_storage_key(
-		&self,
-		child_info: &ChildInfo,
-		key: &[u8],
-	) -> Result<Option<Vec<u8>>, Self::Error> {
-		todo!()
-	}
-
-	fn storage_root<'a>(
-		&self,
-		delta: impl Iterator<Item = (&'a [u8], Option<&'a [u8]>)>,
-		state_version: StateVersion,
-	) -> (H::Out, sp_state_machine::BackendTransaction<H>) {
-		let root = nomt_core::proof::verify_multi_proof_update::<Blake3Hasher>(
-			&self.proof,
-			delta
-				.map(|(key, maybe_val)| {
-					(key.to_vec(), maybe_val.map(|val| Blake3Hasher::hash_value(val)))
-				})
-				.collect(),
-		)
-		.unwrap();
-		(sp_core::hash::convert_hash(&root), sp_state_machine::BackendTransaction::dummy())
-	}
-
-	fn child_storage_root<'a>(
-		&self,
-		child_info: &ChildInfo,
-		delta: impl Iterator<Item = (&'a [u8], Option<&'a [u8]>)>,
-		state_version: StateVersion,
-	) -> Option<(H::Out, bool, sp_state_machine::BackendTransaction<H>)> {
-		todo!()
-	}
-
-	fn raw_iter(&self, args: sp_state_machine::IterArgs) -> Result<Self::RawIter, Self::Error> {
-		let start = match (&args.prefix, &args.start_at) {
-			(Some(prefix), None) => prefix.to_vec(),
-			(None, Some(start_at)) => start_at.to_vec(),
-			(Some(prefix), Some(start_at)) => {
-				assert!(start_at.starts_with(prefix));
-				start_at.to_vec()
-			},
-			(None, None) => vec![0],
-		};
-
-		let end = if let Some(prefix) = &args.prefix {
-			let mut end = prefix.to_vec();
-			for byte in end.iter_mut().rev() {
-				*byte = byte.wrapping_add(1);
-				if *byte != 0 {
-					break;
-				}
-			}
-			Some(end)
-		} else {
-			None
-		};
-
-		let mut pairs: Vec<_> = match end {
-			Some(end) => self.reads.range(start.clone()..end.clone()),
-			None => self.reads.range(start.clone()..),
-		}
-		.into_iter()
-		.map(|(key, (_value_hash, value))| (key.clone(), value.clone()))
-		.collect();
-
-		{
-			match pairs.first().map(|(key, val)| key) {
-				Some(first_key) if args.start_at_exclusive && **first_key == start => {
-					let _ = pairs.remove(0);
-				},
-				_ => (),
-			}
-		}
-
-		Ok(NomtRawIter { pairs })
-	}
-
-	fn register_overlay_stats(&self, stats: &sp_state_machine::StateMachineStats) {
-		todo!()
-	}
-
-	fn usage_info(&self) -> sp_state_machine::UsageInfo {
-		todo!()
-	}
-}
-
 fn nomt_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config>(
 	compact_proof: sp_state_machine::NomtCompactProof,
 	mut blocks: Vec<B::LazyBlock>,
@@ -702,12 +444,13 @@ fn nomt_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config
 	B::Extrinsic: ExtrinsicCall,
 	<B::Extrinsic as ExtrinsicCall>::Call: IsSubType<crate::Call<PSC>>,
 {
+	assert_eq!(blocks.len(), 1, "NOMT validation requires exactly one block per candidate");
 	let block = blocks.pop().unwrap();
-	assert!(blocks.is_empty());
 
 	let mut parent_header = parent_header.clone();
 	let state_root: &[u8] = parent_header.state_root().as_ref();
-	let backend = NomtValidationBackend::new(compact_proof, state_root.try_into().unwrap());
+	let backend = NomtValidationBackend::new(compact_proof, state_root.try_into().unwrap())
+		.expect("Invalid NOMT execution proof");
 	let mut proof_size_provider = backend.proof_size_provider();
 	let mut overlay = OverlayedChanges::default();
 
@@ -720,6 +463,13 @@ fn nomt_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config
 		|| {
 			E::execute_block(block);
 		},
+	);
+	assert_eq!(
+		overlay
+			.storage_root(&backend, <PSC as frame_system::Config>::Version::get().state_version())
+			.0,
+		*parent_header.state_root(),
+		"NOMT execution root does not match candidate header",
 	);
 
 	run_with_externalities_and_recorder::<B, _, _>(
@@ -871,6 +621,13 @@ fn host_storage_root(version: StateVersion) -> Vec<u8> {
 }
 
 fn host_storage_clear_prefix(prefix: &[u8], limit: Option<u32>) -> KillStorageResult {
+	if nomt_validation::is_active() {
+		assert!(!prefix.is_empty() && prefix.len() <= 1024, "Unsupported NOMT prefix");
+		assert!(
+			!sp_core::storage::well_known_keys::starts_with_child_storage_key(prefix),
+			"Unsupported NOMT child prefix",
+		);
+	}
 	with_externalities(|ext| ext.clear_prefix(prefix, limit, None).into())
 }
 
@@ -896,7 +653,12 @@ fn host_storage_commit_transaction() {
 		.expect("No open transaction that can be committed.");
 }
 
+fn assert_child_storage_supported() {
+	assert!(!nomt_validation::is_active(), "NOMT validation does not support child storage");
+}
+
 fn host_default_child_storage_get(storage_key: &[u8], key: &[u8]) -> Option<Vec<u8>> {
+	assert_child_storage_supported();
 	let child_info = ChildInfo::new_default(storage_key);
 	with_externalities(|ext| ext.child_storage(&child_info, key))
 }
@@ -907,6 +669,7 @@ fn host_default_child_storage_read(
 	value_out: &mut [u8],
 	value_offset: u32,
 ) -> Option<u32> {
+	assert_child_storage_supported();
 	let child_info = ChildInfo::new_default(storage_key);
 	match with_externalities(|ext| ext.child_storage(&child_info, key)) {
 		Some(value) => {
@@ -921,6 +684,7 @@ fn host_default_child_storage_read(
 }
 
 fn host_default_child_storage_set(storage_key: &[u8], key: &[u8], value: &[u8]) {
+	assert_child_storage_supported();
 	let child_info = ChildInfo::new_default(storage_key);
 	with_externalities(|ext| {
 		ext.place_child_storage(&child_info, key.to_vec(), Some(value.to_vec()))
@@ -928,6 +692,7 @@ fn host_default_child_storage_set(storage_key: &[u8], key: &[u8], value: &[u8]) 
 }
 
 fn host_default_child_storage_clear(storage_key: &[u8], key: &[u8]) {
+	assert_child_storage_supported();
 	let child_info = ChildInfo::new_default(storage_key);
 	with_externalities(|ext| ext.place_child_storage(&child_info, key.to_vec(), None))
 }
@@ -936,11 +701,13 @@ fn host_default_child_storage_storage_kill(
 	storage_key: &[u8],
 	limit: Option<u32>,
 ) -> KillStorageResult {
+	assert_child_storage_supported();
 	let child_info = ChildInfo::new_default(storage_key);
 	with_externalities(|ext| ext.kill_child_storage(&child_info, limit, None).into())
 }
 
 fn host_default_child_storage_exists(storage_key: &[u8], key: &[u8]) -> bool {
+	assert_child_storage_supported();
 	let child_info = ChildInfo::new_default(storage_key);
 	with_externalities(|ext| ext.exists_child_storage(&child_info, key))
 }
@@ -950,16 +717,19 @@ fn host_default_child_storage_clear_prefix(
 	prefix: &[u8],
 	limit: Option<u32>,
 ) -> KillStorageResult {
+	assert_child_storage_supported();
 	let child_info = ChildInfo::new_default(storage_key);
 	with_externalities(|ext| ext.clear_child_prefix(&child_info, prefix, limit, None).into())
 }
 
 fn host_default_child_storage_root(storage_key: &[u8], version: StateVersion) -> Vec<u8> {
+	assert_child_storage_supported();
 	let child_info = ChildInfo::new_default(storage_key);
 	with_externalities(|ext| ext.child_storage_root(&child_info, version))
 }
 
 fn host_default_child_storage_next_key(storage_key: &[u8], key: &[u8]) -> Option<Vec<u8>> {
+	assert_child_storage_supported();
 	let child_info = ChildInfo::new_default(storage_key);
 	with_externalities(|ext| ext.next_child_storage_key(&child_info, key))
 }

@@ -70,6 +70,23 @@ pub type Service = PartialComponents<
 /// be able to perform chain operations.
 #[docify::export(component_instantiation)]
 pub fn new_partial(config: &Configuration) -> Result<Service, sc_service::Error> {
+	use sc_service::config::{BlocksPruning, DatabaseSource, SyncMode};
+	if !matches!(config.database, DatabaseSource::Nomt { .. }) {
+		return Err(sc_service::Error::Other("This parachain requires --database nomt".into()));
+	}
+	if !matches!(config.network.sync_mode, SyncMode::Full) {
+		return Err(sc_service::Error::Other("e-NOMT parachain requires --sync full".into()));
+	}
+	if !matches!(config.blocks_pruning, BlocksPruning::KeepAll) {
+		return Err(sc_service::Error::Other(
+			"e-NOMT parachain requires --blocks-pruning archive".into(),
+		));
+	}
+	if config.state_pruning.as_ref().is_some_and(|mode| mode.is_archive()) {
+		return Err(sc_service::Error::Other(
+			"Use constrained state pruning for e-NOMT, such as --state-pruning 256".into(),
+		));
+	}
 	let telemetry = config
 		.telemetry_endpoints
 		.clone()
@@ -223,9 +240,22 @@ fn start_consensus(
 		reinitialize: false,
 		max_pov_percentage: None,
 	};
-	let fut = aura::run::<Block, sp_consensus_aura::sr25519::AuthorityPair, _, _, _, _, _, _, _, _>(
-		params,
-	);
+	let export_pov = std::env::var_os("ENOMT_POV_EXPORT_DIR").map(std::path::PathBuf::from);
+	if let Some(path) = &export_pov {
+		std::fs::create_dir_all(path)?;
+	}
+	let fut = aura::run_with_export::<
+		Block,
+		sp_consensus_aura::sr25519::AuthorityPair,
+		_,
+		_,
+		_,
+		_,
+		_,
+		_,
+		_,
+		_,
+	>(aura::ParamsWithExport { params, export_pov });
 	task_manager.spawn_essential_handle().spawn("aura", None, fut);
 
 	Ok(())
@@ -239,6 +269,11 @@ pub async fn start_parachain_node(
 	collator_options: CollatorOptions,
 	hwbench: Option<sc_sysinfo::HwBench>,
 ) -> sc_service::error::Result<(TaskManager, Arc<ParachainClient>)> {
+	if matches!(polkadot_config.database, sc_service::config::DatabaseSource::Nomt { .. }) {
+		return Err(sc_service::Error::Other(
+			"The relay chain must use its standard trie database, not e-NOMT".into(),
+		));
+	}
 	let parachain_config = prepare_node_config(parachain_config);
 
 	let params = new_partial(&parachain_config)?;

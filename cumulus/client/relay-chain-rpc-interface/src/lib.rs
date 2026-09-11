@@ -44,7 +44,7 @@ mod metrics;
 mod reconnecting_ws_client;
 mod rpc_client;
 
-pub use rpc_client::{create_client_and_start_worker, RelayChainRpcClient};
+pub use rpc_client::{create_client_and_start_worker, RelayChainRpcClient, RelayReadProof};
 
 const TIMEOUT_IN_SECONDS: u64 = 6;
 
@@ -89,7 +89,7 @@ impl RelayChainInterface for RelayChainRpcInterface {
 				if let Some(hash) = self.rpc_client.chain_get_block_hash(Some(num)).await? {
 					hash
 				} else {
-					return Ok(None)
+					return Ok(None);
 				}
 			},
 		};
@@ -205,10 +205,15 @@ impl RelayChainInterface for RelayChainRpcInterface {
 		self.rpc_client
 			.state_get_read_proof(storage_keys, Some(relay_parent))
 			.await
-			.map(|read_proof| {
-				// TODO: adapt to sp_state_machine::StorageProof usage
-				todo!()
-				// StorageProof::new(read_proof.proof.into_iter().map(|bytes| bytes.to_vec()))
+			.and_then(|read_proof| {
+				if read_proof.at != relay_parent {
+					return Err(RelayChainError::GenericError(
+						"Relay proof block hash mismatch".into(),
+					));
+				}
+				Ok(StorageProof::Trie(sp_trie::StorageProof::new(
+					read_proof.proof.into_iter().map(|bytes| bytes.0),
+				)))
 			})
 	}
 
@@ -226,7 +231,7 @@ impl RelayChainInterface for RelayChainRpcInterface {
 		let mut head_stream = self.rpc_client.get_imported_heads_stream()?;
 
 		if self.rpc_client.chain_get_header(Some(wait_for_hash)).await?.is_some() {
-			return Ok(())
+			return Ok(());
 		}
 
 		let mut timeout = futures_timer::Delay::new(Duration::from_secs(TIMEOUT_IN_SECONDS)).fuse();
