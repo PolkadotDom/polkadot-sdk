@@ -166,35 +166,41 @@ where
 		child_key: Option<&ChildInfo>,
 		tx: &mpsc::Sender<QueryResult>,
 	) {
-		let QueryIter { ty, query_key, pagination_start_key } = query;
-
-		let maybe_storage = if let Some(child_key) = child_key {
-			self.client.child_storage_keys(
-				hash,
-				child_key.to_owned(),
-				Some(&query_key),
-				pagination_start_key.as_ref(),
-			)
-		} else {
-			self.client.storage_keys(hash, Some(&query_key), pagination_start_key.as_ref())
-		};
-
-		let keys_iter = match maybe_storage {
-			Ok(keys_iter) => keys_iter,
-			Err(error) => {
-				_ = tx.blocking_send(Err(error.to_string()));
-				return;
-			},
-		};
-
-		for key in keys_iter {
-			let result = match ty {
-				IterQueryType::Value => self.query_value(hash, &key, child_key),
-				IterQueryType::Hash => self.query_hash(hash, &key, child_key),
+		let QueryIter { ty, query_key, mut pagination_start_key } = query;
+		const PAGE_SIZE: usize = 128;
+		loop {
+			let maybe_storage = if let Some(child_key) = child_key {
+				self.client.child_storage_keys(
+					hash,
+					child_key.to_owned(),
+					Some(&query_key),
+					pagination_start_key.as_ref(),
+				)
+			} else {
+				self.client.storage_keys(hash, Some(&query_key), pagination_start_key.as_ref())
 			};
-
-			if tx.blocking_send(result).is_err() {
-				break;
+			// Release the state iterator before reading another state handle or waiting
+			// for a subscriber. Both can otherwise retain a NOMT read lock indefinitely.
+			let keys: Vec<_> = match maybe_storage {
+				Ok(iter) => iter.take(PAGE_SIZE).collect(),
+				Err(error) => {
+					_ = tx.blocking_send(Err(error.to_string()));
+					return;
+				},
+			};
+			let exhausted = keys.len() < PAGE_SIZE;
+			pagination_start_key = keys.last().cloned();
+			for key in keys {
+				let result = match ty {
+					IterQueryType::Value => self.query_value(hash, &key, child_key),
+					IterQueryType::Hash => self.query_hash(hash, &key, child_key),
+				};
+				if tx.blocking_send(result).is_err() {
+					return;
+				}
+			}
+			if exhausted {
+				return;
 			}
 		}
 	}
@@ -211,7 +217,16 @@ where
 			self.client.storage_keys(hash, None, None)
 		};
 
-		keys_iter.map_err(|err| err.to_string())
+		// Archive diffs hold two iterators and fetch values between their steps.
+		// Materialize a bounded key set so neither iterator retains a state read lock
+		// during those reads or subscriber backpressure. Refuse oversized diffs.
+		const MAX_DIFF_KEYS: usize = 1000;
+		let keys: Vec<_> =
+			keys_iter.map_err(|err| err.to_string())?.take(MAX_DIFF_KEYS + 1).collect();
+		if keys.len() > MAX_DIFF_KEYS {
+			return Err("Archive storage diff exceeds the 1000-key limit".into());
+		}
+		Ok(keys.into_iter())
 	}
 }
 

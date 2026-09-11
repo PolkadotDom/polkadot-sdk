@@ -8,16 +8,13 @@ homepage.workspace = true
 repository.workspace = true
 description = "Client backend that uses RocksDB database as storage."
 readme = "README.md"
+autobenches = false
 
 [lints]
 workspace = true
 
 [package.metadata.docs.rs]
 targets = ["x86_64-unknown-linux-gnu"]
-
-[[bench]]
-name = "state_access"
-harness = false
 
 [lib]
 bench = false
@@ -30,7 +27,7 @@ kvdb-memorydb = { workspace = true }
 kvdb-rocksdb = { optional = true, workspace = true }
 linked-hash-map = { workspace = true }
 log = { workspace = true, default-features = true }
-parity-db = { workspace = true }
+parity-db = { workspace = true, features = ["instrumentation"] }
 parking_lot = { workspace = true, default-features = true }
 prometheus-endpoint = { workspace = true, default-features = true }
 sc-client-api = { workspace = true, default-features = true }
@@ -48,8 +45,6 @@ nomt = { workspace = true }
 
 [dev-dependencies]
 array-bytes = { workspace = true, default-features = true }
-criterion = { workspace = true, default-features = true }
-kitchensink-runtime = { workspace = true }
 kvdb-rocksdb = { workspace = true }
 rand = { workspace = true, default-features = true }
 sp-tracing = { workspace = true, default-features = true }
@@ -60,7 +55,6 @@ tempfile = { workspace = true }
 default = []
 test-helpers = []
 runtime-benchmarks = [
-	"kitchensink-runtime/runtime-benchmarks",
 	"sp-runtime/runtime-benchmarks",
 ]
 rocksdb = ["kvdb-rocksdb"]

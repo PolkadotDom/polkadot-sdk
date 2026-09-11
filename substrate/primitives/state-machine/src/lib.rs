@@ -1696,12 +1696,24 @@ mod tests {
 	}
 
 	fn test_compact(remote_proof: StorageProof, remote_root: &sp_core::H256) -> StorageProof {
-		let compact_remote_proof =
-			remote_proof.into_compact_proof::<BlakeTwo256>(*remote_root).unwrap();
-		compact_remote_proof
-			.to_storage_proof::<BlakeTwo256>(Some(remote_root))
-			.unwrap()
-			.0
+		let CompactProof::Trie(compact_remote_proof) =
+			remote_proof.into_compact_proof::<BlakeTwo256>(*remote_root).unwrap()
+		else {
+			panic!("This test requires a legacy trie proof")
+		};
+		StorageProof::Trie(
+			compact_remote_proof
+				.to_storage_proof::<BlakeTwo256>(Some(remote_root))
+				.unwrap()
+				.0,
+		)
+	}
+
+	fn test_trie_proof(proof: &StorageProof) -> &sp_trie::StorageProof {
+		let StorageProof::Trie(proof) = proof else {
+			panic!("This test requires a legacy trie proof")
+		};
+		proof
 	}
 
 	#[test]
@@ -1831,7 +1843,7 @@ mod tests {
 									key.clone(),
 									Some(value.clone()),
 								));
-								break
+								break;
 							}
 						}
 					}
@@ -1846,9 +1858,12 @@ mod tests {
 			}
 
 			let storage_proof = backend.extract_proof().expect("Failed to extract proof");
-			let remote_proof = test_compact(storage_proof, &trie_root);
-			let proof_check =
-				create_proof_check_backend::<BlakeTwo256>(trie_root, remote_proof).unwrap();
+			let remote_proof = test_compact(StorageProof::Trie(storage_proof), &trie_root);
+			let proof_check = create_proof_check_backend::<BlakeTwo256>(
+				trie_root,
+				test_trie_proof(&remote_proof).clone(),
+			)
+			.unwrap();
 
 			for (child_info, key, expected) in queries {
 				assert_eq!(
@@ -1867,16 +1882,16 @@ mod tests {
 		let (proof, count) =
 			prove_range_read_with_size(remote_backend, None, None, 0, None).unwrap();
 		// Always contains at least some nodes.
-		assert_eq!(proof.to_memory_db::<BlakeTwo256>().drain().len(), 3);
+		assert_eq!(test_trie_proof(&proof).to_memory_db::<BlakeTwo256>().drain().len(), 3);
 		assert_eq!(count, 1);
-		assert_eq!(proof.encoded_size(), 443);
+		assert_eq!(test_trie_proof(&proof).encoded_size(), 443);
 
 		let remote_backend = trie_backend::tests::test_trie(state_version, None, None);
 		let (proof, count) =
 			prove_range_read_with_size(remote_backend, None, None, 800, Some(&[])).unwrap();
-		assert_eq!(proof.to_memory_db::<BlakeTwo256>().drain().len(), 9);
+		assert_eq!(test_trie_proof(&proof).to_memory_db::<BlakeTwo256>().drain().len(), 9);
 		assert_eq!(count, 85);
-		assert_eq!(proof.encoded_size(), 857);
+		assert_eq!(test_trie_proof(&proof).encoded_size(), 857);
 		let (results, completed) = read_range_proof_check::<BlakeTwo256>(
 			remote_root,
 			proof.clone(),
@@ -1898,9 +1913,9 @@ mod tests {
 		let remote_backend = trie_backend::tests::test_trie(state_version, None, None);
 		let (proof, count) =
 			prove_range_read_with_size(remote_backend, None, None, 50000, Some(&[])).unwrap();
-		assert_eq!(proof.to_memory_db::<BlakeTwo256>().drain().len(), 11);
+		assert_eq!(test_trie_proof(&proof).to_memory_db::<BlakeTwo256>().drain().len(), 11);
 		assert_eq!(count, 132);
-		assert_eq!(proof.encoded_size(), 990);
+		assert_eq!(test_trie_proof(&proof).encoded_size(), 990);
 
 		let (results, completed) =
 			read_range_proof_check::<BlakeTwo256>(remote_root, proof, None, None, None, None)
@@ -2011,7 +2026,7 @@ mod tests {
 			)
 			.unwrap();
 			// Always contains at least some nodes.
-			assert!(proof.to_memory_db::<BlakeTwo256>().drain().len() > 0);
+			assert!(test_trie_proof(&proof).to_memory_db::<BlakeTwo256>().drain().len() > 0);
 			assert!(count < 3); // when doing child we include parent and first child key.
 
 			let (result, completed_depth) = read_range_proof_check_with_child::<BlakeTwo256>(
@@ -2022,7 +2037,7 @@ mod tests {
 			.unwrap();
 
 			if completed_depth == 0 {
-				break
+				break;
 			}
 			assert!(result.update_last_key(completed_depth, &mut start_at));
 		}
@@ -2076,7 +2091,7 @@ mod tests {
 			state_version,
 		);
 		let mut remote_storage = remote_backend.backend_storage().clone();
-		remote_storage.consolidate(transaction);
+		remote_storage.consolidate(transaction.trie_transaction());
 		let remote_backend = TrieBackendBuilder::new(remote_storage, remote_root).build();
 		let remote_proof = prove_child_read(remote_backend, &child_info1, &[b"key1"]).unwrap();
 		let size = remote_proof.encoded_size();
@@ -2111,7 +2126,7 @@ mod tests {
 			overlay.drain_storage_changes(&backend, state_version).unwrap().transaction
 		};
 		let mut duplicate = false;
-		for (k, (value, rc)) in transaction.drain().iter() {
+		for (k, (value, rc)) in transaction.trie_transaction().drain().iter() {
 			// look for a key inserted twice: transaction rc is 2
 			if *rc == 2 {
 				duplicate = true;

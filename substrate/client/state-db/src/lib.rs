@@ -82,7 +82,6 @@ pub trait Hash:
 	+ PartialEq
 	+ Clone
 	+ Default
-	+ AsMut<[u8]>
 	+ fmt::Debug
 	+ Codec
 	+ std::hash::Hash
@@ -97,7 +96,6 @@ impl<
 			+ PartialEq
 			+ Clone
 			+ Default
-			+ AsMut<[u8]>
 			+ fmt::Debug
 			+ Codec
 			+ std::hash::Hash
@@ -320,11 +318,12 @@ impl<BlockHash: Hash, Key: Hash, D: MetaDb> StateDb<BlockHash, Key, D> {
 				requested_mode.unwrap_or_default()
 			},
 
-			(false, None, _) =>
+			(false, None, _) => {
 				return Err(StateDbError::Metadata(
 					"An existing StateDb does not have PRUNING_MODE stored in its meta-data".into(),
 				)
-				.into()),
+				.into())
+			},
 
 			(false, Some(stored), None) => stored,
 
@@ -360,20 +359,25 @@ impl<BlockHash: Hash, Key: Hash, D: MetaDb> StateDb<BlockHash, Key, D> {
 		requested_mode: Option<PruningMode>,
 		meta_db: &D,
 		nomt: std::sync::Arc<nomt::Nomt<nomt::hasher::Blake3Hasher>>,
-	) -> StateDb<BlockHash, Key, D> {
+	) -> Result<StateDb<BlockHash, Key, D>, Error<D::Error>> {
 		let pruning_mode = match requested_mode.unwrap_or_default() {
-			PruningMode::ArchiveAll => unimplemented!("Not Addressed by nomt PoC"),
-			PruningMode::ArchiveCanonical => unimplemented!(),
+			PruningMode::ArchiveAll | PruningMode::ArchiveCanonical => {
+				return Err(StateDbError::Metadata(
+					"NOMT requires constrained state pruning".into(),
+				)
+				.into())
+			},
 			pruning_mode => pruning_mode,
 		};
 
-		StateDb {
+		Ok(StateDb {
 			nomt: true,
-			// TODO: handle unwrap
-			db: RwLock::new(InnerStateDb::Nomt(
-				nomt_state_db::StateDb::new(pruning_mode, meta_db, nomt).unwrap(),
-			)),
-		}
+			db: RwLock::new(InnerStateDb::Nomt(nomt_state_db::StateDb::new(
+				pruning_mode,
+				meta_db,
+				&nomt,
+			)?)),
+		})
 	}
 
 	pub fn pruning_mode(&self) -> PruningMode {
@@ -419,11 +423,24 @@ impl<BlockHash: Hash, Key: Hash, D: MetaDb> StateDb<BlockHash, Key, D> {
 		&self,
 		hash: &BlockHash,
 	) -> Result<CommitChanges<Key>, Error<D::Error>> {
+		let guard = self.canonicalization_guard();
+		self.canonicalize_block_with_guard(hash, guard)
+	}
+
+	/// Canonicalize with an already acquired snapshot guard. The client also
+	/// obtains exclusive access to NOMT before calling this method.
+	pub fn canonicalize_block_with_guard(
+		&self,
+		hash: &BlockHash,
+		guard: Option<parking_lot::ArcMutexGuard<parking_lot::RawMutex, ()>>,
+	) -> Result<CommitChanges<Key>, Error<D::Error>> {
 		match *self.db.write() {
-			InnerStateDb::Trie(ref mut trie_state_db) =>
-				Ok(CommitChanges::Kvdb(trie_state_db.canonicalize_block(hash)?)),
+			InnerStateDb::Trie(ref mut trie_state_db) => {
+				Ok(CommitChanges::Kvdb(trie_state_db.canonicalize_block(hash)?))
+			},
 			InnerStateDb::Nomt(ref mut nomt_state_db) => {
-				let (nomt_changes, db_changes) = nomt_state_db.canonicalize_block(hash)?;
+				let (nomt_changes, db_changes) = nomt_state_db
+					.canonicalize_block(hash, guard.expect("NOMT has a canonicalization lock"))?;
 				Ok(CommitChanges::Nomt { nomt_changes, db_changes })
 			},
 		}
@@ -435,24 +452,18 @@ impl<BlockHash: Hash, Key: Hash, D: MetaDb> StateDb<BlockHash, Key, D> {
 	where
 		F: Fn() -> bool,
 	{
-		if self.nomt {
-			return Ok(());
-		}
-
+		let _guard = self.canonicalization_guard();
 		match *self.db.write() {
 			InnerStateDb::Trie(ref mut trie_state_db) => trie_state_db.pin(hash, number, hint),
-			_ => unreachable!(),
+			InnerStateDb::Nomt(ref mut db) => db.pin(hash, number),
 		}
 	}
 
 	/// Allows pruning of specified block.
 	pub fn unpin(&self, hash: &BlockHash) {
-		if self.nomt {
-			return;
-		}
 		match *self.db.write() {
 			InnerStateDb::Trie(ref mut trie_state_db) => trie_state_db.unpin(hash),
-			_ => unreachable!(),
+			InnerStateDb::Nomt(ref mut db) => db.unpin(hash),
 		}
 	}
 
@@ -480,7 +491,9 @@ impl<BlockHash: Hash, Key: Hash, D: MetaDb> StateDb<BlockHash, Key, D> {
 		Q: std::hash::Hash + Eq,
 	{
 		if self.nomt {
-			return unimplemented!();
+			return Err(
+				StateDbError::Metadata("Trie-node reads are unavailable on NOMT".into()).into()
+			);
 		}
 		match *self.db.read() {
 			InnerStateDb::Trie(ref trie_state_db) => trie_state_db.get(key, db),
@@ -492,24 +505,18 @@ impl<BlockHash: Hash, Key: Hash, D: MetaDb> StateDb<BlockHash, Key, D> {
 	/// Returns a database commit or `None` if not possible.
 	/// For archive an empty commit set is returned.
 	pub fn revert_one(&self) -> Option<CommitSet<Key>> {
-		if self.nomt {
-			return unimplemented!();
-		}
 		match *self.db.write() {
 			InnerStateDb::Trie(ref mut trie_state_db) => trie_state_db.revert_one(),
-			_ => unreachable!(),
+			InnerStateDb::Nomt(ref mut db) => db.revert_one(),
 		}
 	}
 
 	/// Remove specified non-canonical block.
 	/// Returns a database commit or `None` if not possible.
 	pub fn remove(&self, hash: &BlockHash) -> Option<CommitSet<Key>> {
-		if self.nomt {
-			return unimplemented!();
-		}
 		match *self.db.write() {
 			InnerStateDb::Trie(ref mut trie_state_db) => trie_state_db.remove(hash),
-			_ => unreachable!(),
+			InnerStateDb::Nomt(ref mut db) => db.remove(hash),
 		}
 	}
 
@@ -539,13 +546,27 @@ impl<BlockHash: Hash, Key: Hash, D: MetaDb> StateDb<BlockHash, Key, D> {
 					db,
 				)?;
 			},
-			InnerStateDb::Nomt(ref mut nomt_state_db) => {
-				todo!()
-				//*nomt_state_db = nomt_state_db::StateDb::new(nomt_state_db.mode.clone());
+			InnerStateDb::Nomt(_) => {
+				return Err(StateDbError::Metadata(
+					"Use reset_nomt to reset an e-NOMT backend".into(),
+				)
+				.into())
 			},
 		};
 
 		Ok(())
+	}
+
+	/// Rebuild uncommitted overlays from durable metadata after an import failure.
+	pub fn reset_nomt(
+		&self,
+		db: &D,
+		nomt: &nomt::Nomt<nomt::hasher::Blake3Hasher>,
+	) -> Result<(), Error<D::Error>> {
+		match *self.db.write() {
+			InnerStateDb::Nomt(ref mut state) => state.reset(db, nomt),
+			_ => Err(StateDbError::Metadata("Not a NOMT backend".into()).into()),
+		}
 	}
 
 	pub fn overlays(
@@ -559,10 +580,19 @@ impl<BlockHash: Hash, Key: Hash, D: MetaDb> StateDb<BlockHash, Key, D> {
 	}
 
 	pub fn wait_for_canonicalization(&self) {
-		match *self.db.read() {
-			InnerStateDb::Nomt(ref nomt_state_db) => nomt_state_db.wait_for_canonicalization(),
-			_ => unimplemented!(),
-		}
+		let _guard = self.canonicalization_guard();
+	}
+
+	/// Serialize a database/overlay snapshot with canonicalization. Never wait for
+	/// this lock while holding the state-db lock or a NOMT database read guard.
+	pub fn canonicalization_guard(
+		&self,
+	) -> Option<parking_lot::ArcMutexGuard<parking_lot::RawMutex, ()>> {
+		let lock = match &*self.db.read() {
+			InnerStateDb::Nomt(state) => Some(state.canonicalization_lock.clone()),
+			_ => None,
+		};
+		lock.map(|lock| lock.lock_arc())
 	}
 }
 
@@ -600,10 +630,12 @@ fn choose_pruning_mode(
 ) -> Result<PruningMode, StateDbError> {
 	match (stored, requested) {
 		(PruningMode::ArchiveAll, PruningMode::ArchiveAll) => Ok(PruningMode::ArchiveAll),
-		(PruningMode::ArchiveCanonical, PruningMode::ArchiveCanonical) =>
-			Ok(PruningMode::ArchiveCanonical),
-		(PruningMode::Constrained(_), PruningMode::Constrained(requested)) =>
-			Ok(PruningMode::Constrained(requested)),
+		(PruningMode::ArchiveCanonical, PruningMode::ArchiveCanonical) => {
+			Ok(PruningMode::ArchiveCanonical)
+		},
+		(PruningMode::Constrained(_), PruningMode::Constrained(requested)) => {
+			Ok(PruningMode::Constrained(requested))
+		},
 		(stored, requested) => Err(StateDbError::IncompatiblePruningModes { requested, stored }),
 	}
 }
@@ -612,14 +644,21 @@ fn choose_pruning_mode(
 mod tests {
 	use crate::{
 		test::{make_changeset, make_db, TestDb},
-		Constraints, Error, IsPruned, PruningMode, StateDb, StateDbError,
+		Changes, CommitChanges, Constraints, Error, IsPruned, PruningMode, StateDb, StateDbError,
 	};
 	use sp_core::H256;
+
+	fn commit_trie(db: &mut TestDb, changes: CommitChanges<H256>) {
+		match changes {
+			CommitChanges::Kvdb(commit) => db.commit(&commit),
+			CommitChanges::Nomt { .. } => panic!("Trie test returned NOMT changes"),
+		}
+	}
 
 	fn make_test_db(settings: PruningMode) -> (TestDb, StateDb<H256, H256, TestDb>) {
 		let mut db = make_db(&[91, 921, 922, 93, 94]);
 		let (state_db_init, state_db) =
-			StateDb::open(db.clone(), Some(settings), false, true).unwrap();
+			StateDb::open_trie_state_db(db.clone(), Some(settings), false, true).unwrap();
 		db.commit(&state_db_init);
 
 		db.commit(
@@ -628,7 +667,7 @@ mod tests {
 					&H256::from_low_u64_be(1),
 					1,
 					&H256::from_low_u64_be(0),
-					make_changeset(&[1], &[91]),
+					Changes::Kvdb(make_changeset(&[1], &[91])),
 				)
 				.unwrap(),
 		);
@@ -638,7 +677,7 @@ mod tests {
 					&H256::from_low_u64_be(21),
 					2,
 					&H256::from_low_u64_be(1),
-					make_changeset(&[21], &[921, 1]),
+					Changes::Kvdb(make_changeset(&[21], &[921, 1])),
 				)
 				.unwrap(),
 		);
@@ -648,7 +687,7 @@ mod tests {
 					&H256::from_low_u64_be(22),
 					2,
 					&H256::from_low_u64_be(1),
-					make_changeset(&[22], &[922]),
+					Changes::Kvdb(make_changeset(&[22], &[922])),
 				)
 				.unwrap(),
 		);
@@ -658,23 +697,23 @@ mod tests {
 					&H256::from_low_u64_be(3),
 					3,
 					&H256::from_low_u64_be(21),
-					make_changeset(&[3], &[93]),
+					Changes::Kvdb(make_changeset(&[3], &[93])),
 				)
 				.unwrap(),
 		);
-		db.commit(&state_db.canonicalize_block(&H256::from_low_u64_be(1)).unwrap());
+		commit_trie(&mut db, state_db.canonicalize_block(&H256::from_low_u64_be(1)).unwrap());
 		db.commit(
 			&state_db
 				.insert_block(
 					&H256::from_low_u64_be(4),
 					4,
 					&H256::from_low_u64_be(3),
-					make_changeset(&[4], &[94]),
+					Changes::Kvdb(make_changeset(&[4], &[94])),
 				)
 				.unwrap(),
 		);
-		db.commit(&state_db.canonicalize_block(&H256::from_low_u64_be(21)).unwrap());
-		db.commit(&state_db.canonicalize_block(&H256::from_low_u64_be(3)).unwrap());
+		commit_trie(&mut db, state_db.canonicalize_block(&H256::from_low_u64_be(21)).unwrap());
+		commit_trie(&mut db, state_db.canonicalize_block(&H256::from_low_u64_be(3)).unwrap());
 
 		(db, state_db)
 	}
@@ -704,7 +743,7 @@ mod tests {
 						&H256::from_low_u64_be(*i),
 						*i,
 						&H256::from_low_u64_be(*i - 1),
-						make_changeset(&[], &[]),
+						Changes::Kvdb(make_changeset(&[], &[])),
 					)
 					.unwrap(),
 			);
@@ -720,9 +759,9 @@ mod tests {
 		assert_eq!(state_db.is_pruned(&H256::from_low_u64_be(4), 4), IsPruned::MaybePruned);
 
 		// commit block 4 and 5 to db, and import a new block will prune both block 4 and 5
-		db.commit(&c1);
-		db.commit(&c2);
-		db.commit(&state_db.canonicalize_block(&H256::from_low_u64_be(6)).unwrap());
+		commit_trie(&mut db, c1);
+		commit_trie(&mut db, c2);
+		commit_trie(&mut db, state_db.canonicalize_block(&H256::from_low_u64_be(6)).unwrap());
 		assert_eq!(state_db.is_pruned(&H256::from_low_u64_be(4), 4), IsPruned::Pruned);
 		assert_eq!(state_db.is_pruned(&H256::from_low_u64_be(5), 5), IsPruned::Pruned);
 	}
@@ -757,7 +796,8 @@ mod tests {
 	fn detects_incompatible_mode() {
 		let mut db = make_db(&[]);
 		let (state_db_init, state_db) =
-			StateDb::open(db.clone(), Some(PruningMode::ArchiveAll), false, true).unwrap();
+			StateDb::open_trie_state_db(db.clone(), Some(PruningMode::ArchiveAll), false, true)
+				.unwrap();
 		db.commit(&state_db_init);
 		db.commit(
 			&state_db
@@ -765,13 +805,13 @@ mod tests {
 					&H256::from_low_u64_be(0),
 					0,
 					&H256::from_low_u64_be(0),
-					make_changeset(&[], &[]),
+					Changes::Kvdb(make_changeset(&[], &[])),
 				)
 				.unwrap(),
 		);
 		let new_mode = PruningMode::Constrained(Constraints { max_blocks: Some(2) });
 		let state_db_open_result: Result<(_, StateDb<H256, H256, TestDb>), _> =
-			StateDb::open(db.clone(), Some(new_mode), false, false);
+			StateDb::open_trie_state_db(db.clone(), Some(new_mode), false, false);
 		assert!(state_db_open_result.is_err());
 	}
 
@@ -781,14 +821,22 @@ mod tests {
 		expected_effective_mode_when_reopened: Result<PruningMode, ()>,
 	) {
 		let mut db = make_db(&[]);
-		let (state_db_init, state_db) =
-			StateDb::<H256, H256, TestDb>::open(db.clone(), mode_when_created, false, true)
-				.unwrap();
+		let (state_db_init, state_db) = StateDb::<H256, H256, TestDb>::open_trie_state_db(
+			db.clone(),
+			mode_when_created,
+			false,
+			true,
+		)
+		.unwrap();
 		db.commit(&state_db_init);
 		std::mem::drop(state_db);
 
-		let state_db_reopen_result =
-			StateDb::<H256, H256, TestDb>::open(db.clone(), mode_when_reopened, false, false);
+		let state_db_reopen_result = StateDb::<H256, H256, TestDb>::open_trie_state_db(
+			db.clone(),
+			mode_when_reopened,
+			false,
+			false,
+		);
 		if let Ok(expected_mode) = expected_effective_mode_when_reopened {
 			let (state_db_init, state_db_reopened) = state_db_reopen_result.unwrap();
 			db.commit(&state_db_init);

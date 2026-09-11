@@ -176,6 +176,7 @@ pub type TrieBackendTransaction<H> = PrefixedMemoryDB<H>;
 
 /// Nomt Backend Transaction type.
 #[cfg(feature = "std")]
+#[derive(Clone)]
 pub struct NomtBackendTransaction {
 	/// Nomt Overlay which contains the db transaction.
 	pub transaction: NomtOverlay,
@@ -211,10 +212,13 @@ impl<H: Hasher> core::clone::Clone for BackendTransaction<H> {
 impl<H: Hasher> core::clone::Clone for InnerBackendTransaction<H> {
 	fn clone(&self) -> Self {
 		match self {
-			InnerBackendTransaction::Trie(trie_transaction) =>
-				InnerBackendTransaction::Trie(trie_transaction.clone()),
+			InnerBackendTransaction::Trie(trie_transaction) => {
+				InnerBackendTransaction::Trie(trie_transaction.clone())
+			},
 			#[cfg(feature = "std")]
-			InnerBackendTransaction::Nomt(_) => unimplemented!(),
+			InnerBackendTransaction::Nomt(nomt_transaction) => {
+				InnerBackendTransaction::Nomt(nomt_transaction.clone())
+			},
 		}
 	}
 }
@@ -449,7 +453,7 @@ pub trait Backend<H: Hasher>: core::fmt::Debug {
 			let Some((child_root, empty, child_txs)) =
 				self.child_storage_root(child_info, child_delta, state_version)
 			else {
-				continue
+				continue;
 			};
 			let prefixed_storage_key = child_info.prefixed_storage_key();
 			txs.consolidate(child_txs);

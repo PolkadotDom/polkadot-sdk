@@ -1,0 +1,35 @@
+[package]
+name = "sc-client-db-benchmarks"
+version = "0.1.0"
+authors.workspace = true
+edition.workspace = true
+license = "GPL-3.0-or-later WITH Classpath-exception-2.0"
+publish = false
+description = "State access benchmarks for the client database backend."
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "state_access"
+path = "../benches/state_access.rs"
+harness = false
+
+[dev-dependencies]
+criterion = { workspace = true, default-features = true }
+kitchensink-runtime = { workspace = true }
+rand = { workspace = true, default-features = true }
+sc-client-api = { workspace = true, default-features = true }
+sc-client-db = { workspace = true, default-features = true }
+sp-core = { workspace = true, default-features = true }
+sp-runtime = { workspace = true, default-features = true }
+sp-tracing = { workspace = true, default-features = true }
+tempfile = { workspace = true }
+
+[features]
+default = []
+runtime-benchmarks = [
+	"kitchensink-runtime/runtime-benchmarks",
+	"sc-client-db/runtime-benchmarks",
+	"sp-runtime/runtime-benchmarks",
+]

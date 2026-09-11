@@ -1030,10 +1030,10 @@ pub mod tests {
 	) {
 		let (new_root, mut tx) = test_trie(state_version, cache, recorder)
 			.storage_root(iter::once((&b"new-key"[..], Some(&b"new-value"[..]))), state_version);
-		assert!(!tx.drain().is_empty());
+		assert!(!tx.trie_transaction().drain().is_empty());
 		assert!(
-			new_root !=
-				test_trie(state_version, None, None)
+			new_root
+				!= test_trie(state_version, None, None)
 					.storage_root(iter::empty(), state_version)
 					.0
 		);
@@ -1136,7 +1136,7 @@ pub mod tests {
 		let (proving_root, mut proving_mdb) =
 			proving_backend.storage_root(std::iter::empty(), state_version);
 		assert_eq!(trie_root, proving_root);
-		assert_eq!(trie_mdb.drain(), proving_mdb.drain());
+		assert_eq!(trie_mdb.trie_transaction().drain(), proving_mdb.trie_transaction().drain());
 	}
 
 	#[test]
@@ -1373,8 +1373,10 @@ pub mod tests {
 			)
 			.0;
 
-		let child_1_root =
-			in_memory.child_storage_root(child_info_1, std::iter::empty(), state_version).0;
+		let child_1_root = in_memory
+			.child_storage_root(child_info_1, std::iter::empty(), state_version)
+			.unwrap()
+			.0;
 		let trie = in_memory.as_trie_backend();
 		let nodes = {
 			let backend = TrieBackendBuilder::wrap(trie).with_recorder(Default::default()).build();

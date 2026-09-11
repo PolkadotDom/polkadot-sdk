@@ -203,32 +203,38 @@ fn open_database_at<Block: BlockT>(
 	let opened_dbs = match &db_source {
 		// NOMT will contiune to use ParityDb to handle everything that is not within the STATE.
 		DatabaseSource::Nomt { paritydb_path, nomt_path } => {
-			let parity_db = open_parity_db::<Block>(paritydb_path, db_type, create)?;
+			let parity_db = crate::parity_db::open_nomt(paritydb_path, db_type, create)?;
 
 			// Define the options used to open NOMT
 			let mut opts = nomt::Options::new();
 			opts.path(nomt_path);
 
-			opts.hashtable_buckets(5_000_000);
+			// A modest local-chain capacity (1 GiB of trie pages). The prototype's
+			// 20 GiB preallocation and 3 GiB caches per node overwhelm dev hosts.
+			opts.hashtable_buckets(262_144);
 
-			opts.commit_concurrency(8);
+			opts.commit_concurrency(4);
 			opts.page_cache_upper_levels(3);
-			opts.page_cache_size(2048);
-			opts.leaf_cache_size(1024);
+			opts.page_cache_size(128);
+			opts.leaf_cache_size(128);
 
 			// Open nomt database.
 			let nomt_db = Arc::new(
 				Nomt::<Blake3Hasher>::open(opts)
 					.map_err(|e| OpenDbError::Internal(format!("{e}")))?,
 			);
+			crate::nomt_recovery::recover(&*parity_db, &nomt_db)
+				.map_err(|e| OpenDbError::Internal(e.to_string()))?;
 			OpenDb::NOMT(parity_db, nomt_db)
 		},
-		DatabaseSource::ParityDb { path } =>
-			open_parity_db::<Block>(path, db_type, create).map(|db| OpenDb::KVDB(db))?,
+		DatabaseSource::ParityDb { path } => {
+			open_parity_db::<Block>(path, db_type, create).map(|db| OpenDb::KVDB(db))?
+		},
 		#[cfg(feature = "rocksdb")]
-		DatabaseSource::RocksDb { path, cache_size } =>
+		DatabaseSource::RocksDb { path, cache_size } => {
 			open_kvdb_rocksdb::<Block>(path, db_type, create, *cache_size)
-				.map(|db| OpenDb::KVDB(db))?,
+				.map(|db| OpenDb::KVDB(db))?
+		},
 		DatabaseSource::Custom { db, require_create_flag } => {
 			if *require_create_flag && !create {
 				return Err(OpenDbError::DoesNotExist);
@@ -239,9 +245,10 @@ fn open_database_at<Block: BlockT>(
 			// check if rocksdb exists first, if not, open paritydb
 			match open_kvdb_rocksdb::<Block>(rocksdb_path, db_type, false, *cache_size) {
 				Ok(db) => OpenDb::KVDB(db),
-				Err(OpenDbError::NotEnabled(_)) | Err(OpenDbError::DoesNotExist) =>
+				Err(OpenDbError::NotEnabled(_)) | Err(OpenDbError::DoesNotExist) => {
 					open_parity_db::<Block>(paritydb_path, db_type, create)
-						.map(|db| OpenDb::KVDB(db))?,
+						.map(|db| OpenDb::KVDB(db))?
+				},
 				Err(as_is) => return Err(as_is),
 			}
 		},
@@ -415,13 +422,14 @@ pub fn check_database_type(
 	db_type: DatabaseType,
 ) -> Result<(), OpenDbError> {
 	match db.get(COLUMN_META, meta_keys::TYPE) {
-		Some(stored_type) =>
+		Some(stored_type) => {
 			if db_type.as_str().as_bytes() != &*stored_type {
 				return Err(OpenDbError::UnexpectedDbType {
 					expected: db_type,
 					found: stored_type.to_owned(),
 				});
-			},
+			}
+		},
 		None => {
 			let mut transaction = Transaction::new();
 			transaction.set(COLUMN_META, meta_keys::TYPE, db_type.as_str().as_bytes());
@@ -443,8 +451,8 @@ fn maybe_migrate_to_type_subdir<Block: BlockT>(
 		// Do we have to migrate to a database-type-based subdirectory layout:
 		// See if there's a file identifying a rocksdb or paritydb folder in the parent dir and
 		// the target path ends in a role specific directory
-		if (basedir.join("db_version").exists() || basedir.join("metadata").exists()) &&
-			(p.ends_with(DatabaseType::Full.as_str()))
+		if (basedir.join("db_version").exists() || basedir.join("metadata").exists())
+			&& (p.ends_with(DatabaseType::Full.as_str()))
 		{
 			// Try to open the database to check if the current `DatabaseType` matches the type of
 			// database stored in the target directory and close the database on success.
@@ -531,7 +539,7 @@ where
 {
 	let genesis_hash: Block::Hash = match read_genesis_hash(db)? {
 		Some(genesis_hash) => genesis_hash,
-		None =>
+		None => {
 			return Ok(Meta {
 				best_hash: Default::default(),
 				best_number: Zero::zero(),
@@ -540,7 +548,8 @@ where
 				genesis_hash: Default::default(),
 				finalized_state: None,
 				block_gap: None,
-			}),
+			})
+		},
 	};
 
 	let load_meta_block = |desc, key| -> Result<_, sp_blockchain::Error> {
@@ -590,10 +599,11 @@ where
 			BLOCK_GAP_CURRENT_VERSION => db
 				.get(COLUMN_META, meta_keys::BLOCK_GAP)
 				.and_then(|d| Decode::decode(&mut d.as_slice()).ok()),
-			v =>
+			v => {
 				return Err(sp_blockchain::Error::Backend(format!(
 					"Unsupported block gap DB version: {v}"
-				))),
+				)))
+			},
 		},
 	};
 	debug!(target: "db", "block_gap={:?}", block_gap);
@@ -616,8 +626,9 @@ pub fn read_genesis_hash<Hash: Decode>(
 	match db.get(COLUMN_META, meta_keys::GENESIS_HASH) {
 		Some(h) => match Decode::decode(&mut &h[..]) {
 			Ok(h) => Ok(Some(h)),
-			Err(err) =>
-				Err(sp_blockchain::Error::Backend(format!("Error decoding genesis hash: {}", err))),
+			Err(err) => {
+				Err(sp_blockchain::Error::Backend(format!("Error decoding genesis hash: {}", err)))
+			},
 		},
 		None => Ok(None),
 	}

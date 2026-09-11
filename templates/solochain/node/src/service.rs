@@ -4,7 +4,7 @@ use futures::FutureExt;
 use sc_client_api::{Backend, BlockBackend};
 use sc_consensus_aura::{ImportQueueParams, SlotProportion, StartAuraParams};
 use sc_consensus_grandpa::SharedVoterState;
-use sc_service::{error::Error as ServiceError, Configuration, TaskManager, WarpSyncConfig};
+use sc_service::{error::Error as ServiceError, Configuration, TaskManager};
 use sc_telemetry::{Telemetry, TelemetryWorker};
 use sc_transaction_pool_api::OffchainTransactionPoolFactory;
 use solochain_template_runtime::{self, apis::RuntimeApi, opaque::Block};
@@ -37,6 +37,25 @@ pub type Service = sc_service::PartialComponents<
 >;
 
 pub fn new_partial(config: &Configuration) -> Result<Service, ServiceError> {
+	if !matches!(config.blocks_pruning, sc_service::config::BlocksPruning::KeepAll) {
+		return Err(ServiceError::Other(
+			"e-NOMT solochain requires --blocks-pruning archive for verified replay".into(),
+		));
+	}
+	// Native e-NOMT roots are a chain rule, not an interchangeable local KV backend.
+	if !matches!(config.database, sc_service::config::DatabaseSource::Nomt { .. }) {
+		return Err(ServiceError::Other("This solochain requires --database nomt".into()));
+	}
+	if !matches!(config.network.sync_mode, sc_service::config::SyncMode::Full) {
+		return Err(ServiceError::Other(
+			"e-NOMT solochain requires --sync full (verified block replay)".into(),
+		));
+	}
+	if config.state_pruning.as_ref().is_some_and(|mode| mode.is_archive()) {
+		return Err(ServiceError::Other(
+			"e-NOMT does not support archive state; use --state-pruning 256".into(),
+		));
+	}
 	let telemetry = config
 		.telemetry_endpoints
 		.clone()
@@ -163,12 +182,6 @@ pub fn new_full<
 		);
 	net_config.add_notification_protocol(grandpa_protocol_config);
 
-	let warp_sync = Arc::new(sc_consensus_grandpa::warp_proof::NetworkProvider::new(
-		backend.clone(),
-		grandpa_link.shared_authority_set().clone(),
-		Vec::default(),
-	));
-
 	let (network, system_rpc_tx, tx_handler_controller, sync_service) =
 		sc_service::build_network(sc_service::BuildNetworkParams {
 			config: &config,
@@ -178,7 +191,7 @@ pub fn new_full<
 			spawn_handle: task_manager.spawn_handle(),
 			import_queue,
 			block_announce_validator_builder: None,
-			warp_sync_config: Some(WarpSyncConfig::WithProvider(warp_sync)),
+			warp_sync_config: None,
 			block_relay: None,
 			metrics,
 		})?;

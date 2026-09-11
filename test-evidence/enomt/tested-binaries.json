@@ -1,0 +1,18 @@
+[
+  {
+    "Path": "D:\\CodexBuilds\\enomt-solo\\target\\debug\\solochain-template-node",
+    "Hash": "41B13C56B33C33050E791B2467D7C80293B9C2E20264B01194F369AB8BCC835C"
+  },
+  {
+    "Path": "D:\\CodexBuilds\\enomt-solo\\target\\debug\\enomt-solo-tx",
+    "Hash": "7950F05EC3CB9A7A2E8871C6A07E8741D017D81545B0F465EEFFBFEAE2DF171B"
+  },
+  {
+    "Path": "D:\\CodexBuilds\\enomt-solo\\target\\debug\\enomt-solo-proof",
+    "Hash": "6B2F508E1C13E1CBDB2776C8703BA658B41CE164193158C5479BD203FE6352AF"
+  },
+  {
+    "Path": "D:\\CodexBuilds\\enomt-solo\\target\\debug\\enomt-solo-block",
+    "Hash": "2146FC7BEA83A468B17D650D3C8F9F56C34801AA54A30A49A6937FAD175DB734"
+  }
+]

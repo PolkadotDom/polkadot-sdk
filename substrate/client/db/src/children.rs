@@ -103,7 +103,9 @@ mod tests {
 		children2.push(1_6);
 		write_children(&mut tx, 0, PREFIX, 1_2, children2);
 
-		db.commit(tx.clone()).unwrap();
+		assert!(tx.nomt_changes.is_none());
+		db.commit(Transaction { kvdb_changes: tx.kvdb_changes.clone(), nomt_changes: None })
+			.unwrap();
 
 		let r1: Vec<u32> = read_children(&*db, 0, PREFIX, 1_1).expect("(1) Getting r1 failed");
 		let r2: Vec<u32> = read_children(&*db, 0, PREFIX, 1_2).expect("(1) Getting r2 failed");

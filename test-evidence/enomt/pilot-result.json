@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "transfer_block": "0xb62bfd9237c95e9dd73d5e95d80628ba2b8f315ebba5b015c583b0b4168bbae0",
+  "balance_delta": 1000000000000,
+  "state_root": "0x009ef4520f5a020c7f212452fa48f688318b788e9dd414de425bfd80e0b10941",
+  "additional_checks": {
+    "invalid_signature": "{'code': 1010, 'message': 'Invalid Transaction', 'data': 'Transaction has a bad signature'}",
+    "spent_nonce": "{'code': 1010, 'message': 'Invalid Transaction', 'data': 'Transaction is outdated'}",
+    "old_state_pruned": "{'code': 4003, 'message': 'Client error: State Database error: Trying to canonicalize invalid block'}",
+    "best": 57,
+    "finalized": 55
+  },
+  "clean_restart": {
+    "passed": true,
+    "finalized": 74,
+    "hash": "0xc58a126e991b31d30c63abb059c9a66a36020dd9e530a1e517e0ee0733ba9cec"
+  },
+  "forced_restart": {
+    "passed": true,
+    "finalized": 80,
+    "preserved_hash": "0xc58a126e991b31d30c63abb059c9a66a36020dd9e530a1e517e0ee0733ba9cec"
+  }
+}
