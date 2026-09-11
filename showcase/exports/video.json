@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "fully_decoded_without_errors": true,
+  "metadata": {
+    "ffmpeg_version": "7.1-essentials_build-www.gyan.dev built with gcc 14.2.0 (Rev1, Built by MSYS2 project)",
+    "codec": "h264",
+    "pix_fmt": "yuv420p(tv, bt470bg/unknown/unknown, progressive)",
+    "fps": 30.0,
+    "source_size": [
+      1600,
+      900
+    ],
+    "size": [
+      1600,
+      900
+    ],
+    "rotate": 0,
+    "duration": 41.93
+  },
+  "bytes": 2161038,
+  "sha256": "f5a139fb4b3547635fac63cc4b2799dc677febc5ae167eef56da5d10e36c61ed"
+}

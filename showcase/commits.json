@@ -1,0 +1,9 @@
+{
+  "note": "Implementation commits. The database core and nomt trees are identical in the two database commits. Historical binaries predate these commits; exact source and executable hashes are retained in evidence/build-provenance.json.",
+  "repositories": [
+    {"label": "Parachain SDK", "branch": "enomt-parachain", "commit": "279ee0fe756bd4b37e1d5decde226c6caf2d29a7"},
+    {"label": "Parachain e-NOMT", "branch": "enomt-parachain", "commit": "6741d55c2989fefc1d22ec76ef1d3a7c10be2908"},
+    {"label": "Standalone SDK", "branch": "enomt-secure-solo", "commit": "615b1474490d29c4d201762a69691c60ca31b480"},
+    {"label": "Standalone e-NOMT", "branch": "enomt-secure-solo", "commit": "d62b9677894140149a2334b7e31bb6613b729bbd"}
+  ]
+}

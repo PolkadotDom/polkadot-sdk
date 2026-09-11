@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "checks": [
+    "collator and follower agree on relay-finalized header",
+    "NOMT nodes agree on genesis",
+    "recipient receives exact amount",
+    "follower independently agrees on recipient state",
+    "signed nonce committed",
+    "exact finalized transaction replay rejected",
+    "different payload with spent nonce rejected",
+    "forged signature rejected",
+    "state proof uses NOMT witness",
+    "offline proof authenticates balance against relay-finalized root",
+    "offline proof authenticates absent key",
+    "offline verifier rejects forged account value",
+    "offline verifier rejects unwitnessed absence",
+    "offline verifier rejects wrong root"
+  ],
+  "transaction_hash": "0xefbdbbb57e2958b7975262ee7351fdb483ac0527c13e12ec10bec1233419697b",
+  "transfer_block": "0x6afefa45ddae1823e3bbb4ad46c8164b44c3e4e41fd01266da8777a55fcb94b7",
+  "finalized_inclusion": {
+    "relay_finalized_hash": "0xa6bdc4123fb317559ddee6e7ad4471a2b703ee92a8a48608f313ab772922ab1d",
+    "relay_finalized_number": 30,
+    "parachain_hash": "0x6afefa45ddae1823e3bbb4ad46c8164b44c3e4e41fd01266da8777a55fcb94b7",
+    "parachain_number": 8
+  }
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>e-NOMT — Relay-finalized</title>
+  <meta name="description" content="A working e-NOMT parachain on a stock Polkadot relay. Inspect the qualification evidence, live local network, and recovery results.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="masthead"><a class="wordmark" href="./" aria-label="e-NOMT showcase home"><span class="mark">e</span>NOMT<span class="slash">/</span><span class="subbrand">POLKADOT</span></a><span class="edition">ENGINEERING DEMONSTRATION <span class="edition-dot">●</span> 11 SEP 2026</span></header>
+  <article id="stage" class="stage" aria-label="Qualification showcase">
+    <div class="stage-top"><span class="eyebrow">PARACHAIN 1000 <span> / </span> RECORDED QUALIFICATION</span><span class="verified"><span>✓</span> EVIDENCE VERIFIED</span></div>
+    <section class="scene active" id="network" aria-labelledby="network-title">
+      <div class="hero"><div><h1 id="network-title">e-NOMT.<br><span>Relay-finalized.</span></h1><p class="lede">A new state database. A working parachain.<br>Validated by an unmodified Polkadot relay.</p></div><div class="hero-aside"><span class="big-zero">0<span>relay patches</span></span><span class="small-rule">Stock Polkadot stable2512<br>Secure Validator Mode</span></div></div>
+      <div class="architecture" aria-label="Two stock relay validators validate the e-NOMT parachain using its registered Wasm; a collator and full follower maintain independent e-NOMT state.">
+        <div class="node-group"><div class="group-label">STOCK RELAY CHAIN <span>02 NODES</span></div><div class="node-row"><div class="node"><span class="node-dot"></span><b>Alice</b><small>Validator</small></div><div class="node"><span class="node-dot"></span><b>Bob</b><small>Validator</small></div></div><div class="node-note">Standard trie · stock PVF workers</div></div>
+        <div class="bridge"><span>REGISTERED WASM</span><div class="flow">────────<b>→</b></div><strong>e-NOMT proof verifier</strong><small>Backing → inclusion → finality</small></div>
+        <div class="node-group para-group"><div class="group-label">e-NOMT PARACHAIN <span>02 NODES</span></div><div class="node-row"><div class="node"><span class="node-dot pink"></span><b>Collator</b><small>Authors blocks</small></div><div class="node"><span class="node-dot pink"></span><b>Follower</b><small>Executes independently</small></div></div><div class="node-note">Separate e-NOMT state databases</div></div>
+      </div>
+      <div class="metrics"><div><strong data-value="tests">27</strong><span>focused tests passed</span></div><div><strong>8<span>/8</span></strong><span>tampered candidates rejected</span></div><div><strong>2<span>/2</span></strong><span>recovery scenarios passed</span></div><div><strong class="checkmark">✓</strong><span>signed transfer finalized</span></div></div>
+    </section>
+    <section class="scene" id="finality" aria-labelledby="finality-title" hidden>
+      <div class="hero"><div><h2 id="finality-title">A transfer.<br><span>Finalized.</span></h2><p class="lede">Signed on the parachain. Committed by the relay.<br>The follower independently agrees on the resulting state.</p></div><span class="scene-number">01 / 03</span></div>
+      <div class="receipt"><div class="receipt-step"><span class="step-label">SIGNED TRANSFER</span><strong>Alice <span>→</span> Bob</strong><small>Exact balance increase + spent nonce checked</small></div><span class="receipt-arrow">→</span><div class="receipt-step"><span class="step-label">PARACHAIN BLOCK</span><strong>#<span id="transfer-height">8</span></strong><small>e-NOMT state commitment</small></div><span class="receipt-arrow">→</span><div class="receipt-step"><span class="step-label">RELAY FINALITY</span><strong>#<span id="relay-height">30</span></strong><small>Both relay validators agree</small></div></div>
+      <div class="proof-row"><div><span class="tick">✓</span><b>Membership + absence</b><p>Verified against the finalized state root</p></div><div><span class="tick">✓</span><b>Replay + forgery rejection</b><p>Spent nonce and invalid signatures rejected</p></div></div>
+      <div class="hash-line"><span>TRANSACTION</span><code id="transaction-hash">Loading evidence…</code></div>
+    </section>
+    <section class="scene" id="adversarial" aria-labelledby="adversarial-title" hidden>
+      <div class="hero"><div><h2 id="adversarial-title">Bad proofs<br><span>don’t pass.</span></h2><p class="lede">The registered validation Wasm accepts the real candidate.<br>Eight tampered versions fail validation.</p></div><div class="hero-aside"><span class="big-zero">8<span>of 8 rejected</span></span><span class="small-rule">Wasm execution traps<br>No timeout-based passes</span></div></div>
+      <div class="rejections" id="rejections"></div>
+      <div class="test-foot"><span class="tick">✓</span> Valid candidate + returned head + canonical reconstruction accepted <span class="muted">/ Production PVF engine replay</span></div>
+    </section>
+    <section class="scene" id="recovery" aria-labelledby="recovery-title" hidden>
+      <div class="hero"><div><h2 id="recovery-title">Kill. Recover.<br><span>Finalize.</span></h2><p class="lede">Both parachain nodes restart from their existing databases.<br>New blocks reach relay finality after recovery.</p></div><span class="scene-number">03 / 03</span></div>
+      <div class="recovery-grid"><div class="recovery-case"><span class="step-label">01 / CLEAN SHUTDOWN</span><div class="recovery-route"><span>Restart</span><b>→</b><strong>#20</strong></div><p>New relay-finalized parachain block</p><span class="pass-tag">PASSED</span></div><div class="recovery-case"><span class="step-label">02 / FORCED CRASH · SIGKILL</span><div class="recovery-route"><span>Recover</span><b>→</b><strong>#25</strong></div><p>New relay-finalized parachain block</p><span class="pass-tag">PASSED</span></div></div>
+      <div class="preserved"><span>PRESERVED</span><b>Balances</b><b>Spent nonce</b><b>Finalized hashes</b><b>Follower agreement</b></div><p class="recovery-note">Finality must advance beyond both nodes’ pre-restart best heights. State retention: 8 blocks.</p>
+    </section>
+    <section class="scene" id="live" aria-labelledby="live-title" hidden>
+      <div class="hero"><div><h2 id="live-title">Live network.<br><span>Shared finality.</span></h2><p class="lede">Four running nodes. One agreed relay-finalized head.<br>Current read-only observations from the local network.</p></div><div class="hero-aside"><span class="step-label">RPC OBSERVATION</span><span id="stage-live-status" class="live-signal">Connecting…</span></div></div>
+      <div id="stage-live-nodes" class="live-nodes"></div>
+      <div class="live-anchor"><div><span class="step-label">RELAY-FINALIZED PARACHAIN</span><strong id="stage-live-height">—</strong></div><div><span class="step-label">AGREED RELAY ANCHOR</span><strong id="stage-relay-height">—</strong></div><div class="live-observed"><span class="step-label">OBSERVED AT</span><time id="stage-live-time">Waiting for RPC</time></div></div>
+      <div class="hash-line"><span>PARACHAIN HASH</span><code id="stage-live-hash">—</code></div>
+    </section>
+    <footer class="stage-footer"><span><b>LOCAL DEVELOPMENT NETWORK</b> · Restricted runtime · Public test keys</span><span>Source + reproducible evidence <b>↗</b></span></footer>
+  </article>
+  <nav class="scene-tabs" aria-label="Showcase sections"><button data-scene="network" aria-pressed="true">Overview</button><button data-scene="finality" aria-pressed="false">01 · Finality</button><button data-scene="adversarial" aria-pressed="false">02 · Proof rejection</button><button data-scene="recovery" aria-pressed="false">03 · Recovery</button><button data-scene="live" aria-pressed="false">Live network</button><a href="exports/enomt-showcase.png" download>Download image ↓</a><a href="exports/enomt-showcase.mp4" download>Download video ↓</a></nav>
+  <section class="live-section" aria-labelledby="live-heading"><div class="section-heading"><div><span class="eyebrow">OBSERVE THE NETWORK</span><h2 id="live-heading">Live, when connected.</h2></div><span id="live-status" class="live-status">Checking local RPC…</span></div><p class="section-description">Read-only observations from the local four-node network. Historical qualification above remains unchanged.</p><div id="live-nodes" class="live-nodes"></div><div class="live-summary"><span id="live-finality">Connecting…</span><time id="live-time"></time></div><p class="live-explainer">A recent RPC response establishes availability. Advancing heights establish progress. If the local network is unavailable, this panel shows no live claims.</p></section>
+  <section class="evidence-section" aria-labelledby="evidence-heading"><div class="section-heading"><div><span class="eyebrow">INSPECT, DON’T JUST TAKE OUR WORD</span><h2 id="evidence-heading">The receipts.</h2></div><a href="evidence.json">Evidence manifest ↗</a></div><div class="evidence-links" id="evidence-links"></div><details><summary>Scope and trust assumptions</summary><p>Fresh, restricted development runtime: balances and remarks with fixed Aura authorities. No XCM, session rotation, arbitrary upgrades, child storage or nonempty prefix operations. Parachain nodes use a trusted local relay RPC endpoint. No independent security audit or production performance benchmark is claimed. This demonstrates compatibility with the tested stock stable2512 relay.</p></details><div class="source-commits" id="source-commits"></div></section>
+  <footer class="page-footer">e-NOMT / State authenticated. Execution verified. <span>Qualification: 11 September 2026</span></footer>
+</main>
+<script src="app.js"></script>
+</body></html>

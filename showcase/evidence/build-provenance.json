@@ -1,0 +1,70 @@
+{
+  "created_utc": "2026-09-11T13:04:42Z",
+  "qualification_source_state": "Baseline commits plus changed-file hashes at qualification; these are not a later showcase commit.",
+  "repositories": [
+    {
+      "name": "sdk",
+      "baseline_commit": "dcfefd6871d76be5337d94b49dd26673cf3653a6",
+      "changed_files_sha256": {
+        "Cargo.lock": "85a2ceec9f288875a32c60a193eb6868e0a0138f7da669c88cbb633ef508cc30",
+        "Cargo.toml": "858efe0b0db9f17794278fa56b58f6f143107f55b72befec3790c2cf388218b0",
+        "ENOMT_PARACHAIN.md": "9ec5c7ee8004cf92d64d195a11010624eca2d2a27a942a0950e33ccea60c2e3e",
+        "cumulus/client/parachain-inherent/src/mock.rs": "9add824597fed87191d57239a2a1425f32e107025b503c078e7cb647e2616bb1",
+        "cumulus/client/relay-chain-rpc-interface/Cargo.toml": "9cc31aa55098bacd4f27a4e2d5ec182c8070eaa39ce0978a8e00dae1f9464707",
+        "cumulus/client/relay-chain-rpc-interface/src/lib.rs": "74a2487c255cfacc64e5fc46ec27b6a439b7122a643ef793a53998f2929c2e61",
+        "cumulus/client/relay-chain-rpc-interface/src/rpc_client.rs": "c200aab19dcf3e2c2e207563fda3bb6c41428f5c577b6584bde1d84e6af28e0a",
+        "cumulus/pallets/parachain-system/src/validate_block/implementation.rs": "467e33c43af896fcf067e202cea42d44e365c47f9433c79ec2b5504c8966e33c",
+        "cumulus/pallets/parachain-system/src/validate_block/mod.rs": "85d77e8cd4a085e35a0c525fedc774abcd1b449e4bc131556f00b91732ea9af7",
+        "cumulus/pallets/parachain-system/src/validate_block/nomt_backend.rs": "d406898a66914a724a551a375d9fbba260ef6f08d1cb2b3f0c0721fbea84aa00",
+        "cumulus/pallets/parachain-system/src/validate_block/nomt_backend/tests.rs": "9491f36a8e3765d05288448cd4bae715f9050b5860e78268aca5c6c2b6918f7d",
+        "cumulus/test/relay-sproof-builder/src/lib.rs": "729fbeeb8491d1f7c0de1ba52f862c0e2c57e4f61e46bd7535bea849ecf43638",
+        "polkadot/node/core/pvf/Cargo.toml": "fd176187719ef2070824b31a455c4ea19ec9b59fe56a318d5ac715f68ceb5866",
+        "scripts/enomt-parachain/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+        "scripts/enomt-parachain/README.md": "19325f95ef1b4901e4dbc20ebfd7c18507e98fc40958fcc14cc272f257ae58eb",
+        "scripts/enomt-parachain/build.sh": "38864493cadc2b6556022882d622613ddd51a8bbbb1a732e02cc4c05c6ffa363",
+        "scripts/enomt-parachain/generate-network.py": "71dec4aed01f1eb20c009640c6d1f40186b77723a69ccd00bceee31d0ecc55b9",
+        "scripts/enomt-parachain/launch.sh": "6289defe6400bbc4bbc0f88fbd942191c1951dc11ea04cf29a1497ad8cf1a383",
+        "scripts/enomt-parachain/record-build.py": "54b2422813601a5ce95b9f74aadfd6e0a03f2dfde99b72989498e9d24cad0f80",
+        "scripts/enomt-parachain/restart-network.py": "d9e958b86372b6f65d3f7382e306375cdd1d46112d013bf04766e9ef31285a6c",
+        "scripts/enomt-parachain/setup-tools.py": "fa8355a2624fbd14864caf2a545e5d8dd93a527140ce390393b675a4e14a35db",
+        "scripts/enomt-parachain/stop-network.py": "4258a6a8a7ec8d7fb3a69058cae7490a371a1abcd69de1063818bd13a407d5d9",
+        "scripts/enomt-parachain/verify-cli.py": "b381c3fed39bf5cc290f51d382e1e0ff767443c500deb86816bb5d9e7781ddb4",
+        "scripts/enomt-parachain/verify-network.py": "fae6130222e54d160807b69e60aad679362116b364add5234c378b7fb4c3aabd",
+        "scripts/enomt-parachain/verify-sandbox.py": "a24ab06a0bcdbcb5c69e9622a7efa6328ed403cbb7c7e85a917c8fa38522974c",
+        "substrate/client/block-builder/src/lib.rs": "92364042ffb1915ff0a0dbd7124521786403d948d91e69081e17ebaf8835e76c",
+        "substrate/primitives/state-machine/src/backend.rs": "80e9ea1d481a35cd5a2f9d7281776db2abc69fe11b2c656487ad9572dbf583e9",
+        "substrate/primitives/state-machine/src/lib.rs": "81a9aa0aaf8790db5460c410b41d5a79dcac33c1a0fa25dbf37211612eca2b48",
+        "substrate/primitives/state-machine/src/state_backend.rs": "09efa90c8648eefbcf2d5c0ca8b3b21e752bae3a36811579badefaf6a9a05a6c",
+        "templates/parachain/node/src/bin/enomt-para-tx.rs": "93ee235fe287edda557d6cf013826114908849145a93cad106d2361e0055f8f0",
+        "templates/parachain/node/src/command.rs": "69f6c0d04895b91e0d34f77d97a786bf4dd84d5d7d6a40ac8019edffcb0c8ce3",
+        "templates/parachain/node/src/service.rs": "386c1d313099e0f20802ba0f237c0bccb148c4e2470b72629efc771b7e42e50e",
+        "templates/parachain/runtime/Cargo.toml": "684f84ae9c3b05f956ab319db4e705d75788af8cfc93561e5a89240a720a1341",
+        "templates/parachain/runtime/src/apis.rs": "bab0015d3a07f6a1ee2cf57590333b21e26aa045fd442d9e21a3d5babac9818f",
+        "templates/parachain/runtime/src/benchmarks.rs": "6022ba9712c2c1b3cbf278e0de35ab84a3d0f1fb84cd13051f42c22c868f4785",
+        "templates/parachain/runtime/src/configs/mod.rs": "d948997060a5ed51b59f6a67556902b3abacff0a2fdd694631da7d6cca8629b2",
+        "templates/parachain/runtime/src/genesis_config_presets.rs": "8b3d3e08e40f7f1c3cdcaa5a113a7121e11419a9273eeb9df2efc18e25ab1a07",
+        "templates/parachain/runtime/src/lib.rs": "baa56cb93364eb0d13a092c78a8e336686032560e0b46cd4d4b2aba602eacb87",
+        "tools/enomt-pvf-backend-tests/Cargo.toml": "3a0a4f4107287afac4ae82f734bde6f822c3468f6ed1948a3655341d84f42a2a",
+        "tools/enomt-pvf-backend-tests/src/lib.rs": "b782aa047afa7932c7b6c7dc04d5f8224b9c09eda07b4406b83a5162ae7c82ae",
+        "tools/enomt-pvf-check/Cargo.toml": "f0c765728cce0c73896b105e7cb9739095e0954f6a13f83d9b6cf6d01b49798c",
+        "tools/enomt-pvf-check/src/main.rs": "f8238b7d28790bc0523ba72cae0496e83fbb035f0c04a81ea97ac1dd8b7b0987"
+      }
+    },
+    {
+      "name": "database",
+      "baseline_commit": "6741d55c2989fefc1d22ec76ef1d3a7c10be2908",
+      "changed_files_sha256": {}
+    }
+  ],
+  "binaries_sha256": {
+    "zombienet": "07f793dfabd012d7908581f9ff558e9a59a8eaf0d2a283a3831ce2fad0c8bbee",
+    "polkadot": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50",
+    "polkadot-prepare-worker": "b063212ae35bae1d641709a69c27084a300e0c91607a59624b0987e67e4955da",
+    "polkadot-execute-worker": "d31e2e20cfc3b7e6ef27c1ebfc331864b52b57324bc5aadf636bb367eef65a65",
+    "parachain-template-node": "7e835f22e4ce7cbf098644504a2e99f894c4fac755bbf955a26bcb1a1d90fccd",
+    "enomt-para-tx": "befeaba7bb81f629567afcc8df8f73eeca3b0b40c34d9d961580fb532a82a6df",
+    "enomt-pvf-check": "a4c8106f2894895b9643639dbc5327dc9f1d1349ebf3e5a929b7d55dd000ac89",
+    "enomt-para-proof": "2c960f001c18ee820db64ceb3debc4410a292ee8099754d1adfb91878c1d428b"
+  },
+  "cargo_lock_sha256": "85a2ceec9f288875a32c60a193eb6868e0a0138f7da669c88cbb633ef508cc30"
+}

@@ -1,0 +1,8 @@
+We've got an e-NOMT parachain running on a stock Polkadot relay. No relay patch.
+
+✓ Relay-finalized transfer
+✓ 27 focused tests
+✓ 8 tampered candidates rejected
+✓ SIGKILL → recovery → new finalized blocks
+
+Local devnet. Source + reproducible evidence ready.

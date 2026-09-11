@@ -1,0 +1,3 @@
+# Evidence hashes cover exact bytes, including line endings, on every platform.
+evidence.json -text
+evidence/* -text

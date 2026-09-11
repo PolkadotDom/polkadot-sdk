@@ -1,0 +1,62 @@
+{
+  "kind": "one-time read-only observation",
+  "started_utc": "2026-09-11T16:22:44Z",
+  "observed_at_utc": "2026-09-11T16:22:44Z",
+  "not_a_continuous_monitor": true,
+  "nodes": [
+    {
+      "role": "relay-validator-1",
+      "reachable": true,
+      "peers": 1,
+      "syncing": false,
+      "best_height": 2069,
+      "finalized_height": 2066,
+      "finalized_hash": "0x3c0bbe97062e8feba39317351f9d6d23b4240e1ed2bb5e2e151dfcc42a7d2fcf",
+      "finalized_state_root": "0x9ba272be33a1bc647a2111033e3c82c6581b24dde57221e20d1cd2a495a7bf9d",
+      "genesis_hash": "0x608aca950f511df894e34ba2472a2ec417bacfb54193d83b6af6d447d3709f31"
+    },
+    {
+      "role": "relay-validator-2",
+      "reachable": true,
+      "peers": 1,
+      "syncing": false,
+      "best_height": 2069,
+      "finalized_height": 2066,
+      "finalized_hash": "0x3c0bbe97062e8feba39317351f9d6d23b4240e1ed2bb5e2e151dfcc42a7d2fcf",
+      "finalized_state_root": "0x9ba272be33a1bc647a2111033e3c82c6581b24dde57221e20d1cd2a495a7bf9d",
+      "genesis_hash": "0x608aca950f511df894e34ba2472a2ec417bacfb54193d83b6af6d447d3709f31"
+    },
+    {
+      "role": "collator",
+      "reachable": true,
+      "peers": 1,
+      "syncing": false,
+      "best_height": 975,
+      "finalized_height": 973,
+      "finalized_hash": "0x75696f466e5b2641caa13d9ce203892602b24293291dbbf4086f981db8b98bc1",
+      "finalized_state_root": "0x377b2a75be5c2d516b10b5ed09cae681b64960ffeaaa6f2d722f5bfc1a2febcb",
+      "genesis_hash": "0x57f547d917dfe7bc66ea08136b5cd7119f6e7daebfdebd96f277d211177a313c"
+    },
+    {
+      "role": "follower",
+      "reachable": true,
+      "peers": 1,
+      "syncing": false,
+      "best_height": 975,
+      "finalized_height": 973,
+      "finalized_hash": "0x75696f466e5b2641caa13d9ce203892602b24293291dbbf4086f981db8b98bc1",
+      "finalized_state_root": "0x377b2a75be5c2d516b10b5ed09cae681b64960ffeaaa6f2d722f5bfc1a2febcb",
+      "genesis_hash": "0x57f547d917dfe7bc66ea08136b5cd7119f6e7daebfdebd96f277d211177a313c"
+    }
+  ],
+  "status": "observed healthy and agreeing",
+  "relay_finalized_parachain": {
+    "relay_height": 2066,
+    "relay_hash": "0x3c0bbe97062e8feba39317351f9d6d23b4240e1ed2bb5e2e151dfcc42a7d2fcf",
+    "parachain_height": 973,
+    "parachain_hash": "0x75696f466e5b2641caa13d9ce203892602b24293291dbbf4086f981db8b98bc1",
+    "state_root": "0x377b2a75be5c2d516b10b5ed09cae681b64960ffeaaa6f2d722f5bfc1a2febcb",
+    "relay_validators_agree": true,
+    "collator_and_follower_agree": true
+  }
+}

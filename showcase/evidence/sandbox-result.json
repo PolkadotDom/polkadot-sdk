@@ -1,0 +1,29 @@
+{
+  "all_capabilities_passed": true,
+  "checks": [
+    {
+      "check": "--check-can-enable-landlock",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "--check-can-enable-seccomp",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "--check-can-unshare-user-namespace-and-change-root",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "--check-can-do-secure-clone",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

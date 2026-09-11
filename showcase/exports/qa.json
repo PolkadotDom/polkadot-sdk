@@ -1,0 +1,306 @@
+{
+  "passed": true,
+  "checked_at": "2026-09-11T16:39:58.696Z",
+  "assertions": [
+    "all evidence file hashes verified in browser",
+    "five showcase sections operable",
+    "nine evidence links available",
+    "private source paths denied",
+    "RPC writes denied",
+    "five mobile views fit without horizontal overflow",
+    "offline state clears live values",
+    "no browser runtime errors",
+    "live recording shows finalized parachain height advancing"
+  ],
+  "live_observation": {
+    "available": true,
+    "observed_utc": "2026-09-11T16:39:03Z",
+    "nodes": [
+      {
+        "best": 2232,
+        "finalized": 2230,
+        "peers": 1,
+        "syncing": false
+      },
+      {
+        "best": 2232,
+        "finalized": 2230,
+        "peers": 1,
+        "syncing": false
+      },
+      {
+        "best": 1023,
+        "finalized": 1021,
+        "peers": 1,
+        "syncing": false
+      },
+      {
+        "best": 1023,
+        "finalized": 1021,
+        "peers": 1,
+        "syncing": false
+      }
+    ],
+    "relay_finalized_parachain": {
+      "number": 1021,
+      "hash": "0xde22355bbd824657620f46140094ec1fe53669f6b2b55dd9ecc3f101fc970c49",
+      "relay_number": 2230,
+      "relay_hash": "0x5b428a3d3036384f539607b70be7ef497773385452f48d24efee39a65b3acbce"
+    }
+  },
+  "video_observations": [
+    {
+      "available": true,
+      "observed_utc": "2026-09-11T16:39:13Z",
+      "nodes": [
+        {
+          "best": 2234,
+          "finalized": 2231,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 2234,
+          "finalized": 2231,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1024,
+          "finalized": 1022,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1023,
+          "finalized": 1022,
+          "peers": 1,
+          "syncing": false
+        }
+      ],
+      "relay_finalized_parachain": {
+        "number": 1022,
+        "hash": "0x5eb42f77195bfa803c53d9a600c83faaf7f3874ab2ed807e30ec634fa67b2d3b",
+        "relay_number": 2231,
+        "relay_hash": "0x8ce1f086c7cab46f110537144c7648f350cd3cb22622ae2096e7cac556eafca7"
+      }
+    },
+    {
+      "available": true,
+      "observed_utc": "2026-09-11T16:39:18Z",
+      "nodes": [
+        {
+          "best": 2235,
+          "finalized": 2232,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 2235,
+          "finalized": 2232,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1024,
+          "finalized": 1022,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1024,
+          "finalized": 1022,
+          "peers": 1,
+          "syncing": false
+        }
+      ],
+      "relay_finalized_parachain": {
+        "number": 1022,
+        "hash": "0x5eb42f77195bfa803c53d9a600c83faaf7f3874ab2ed807e30ec634fa67b2d3b",
+        "relay_number": 2232,
+        "relay_hash": "0x13919d022db21c5fe1cc057d89acf7e51f51ef45cc2cafdaf1d15de1228bb8a6"
+      }
+    },
+    {
+      "available": true,
+      "observed_utc": "2026-09-11T16:39:28Z",
+      "nodes": [
+        {
+          "best": 2236,
+          "finalized": 2234,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 2236,
+          "finalized": 2234,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1025,
+          "finalized": 1023,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1025,
+          "finalized": 1023,
+          "peers": 1,
+          "syncing": false
+        }
+      ],
+      "relay_finalized_parachain": {
+        "number": 1023,
+        "hash": "0x93eed876ad0e2f96e9278163aa067be94ca379445ef3a3c6242ade6b4c7ebe8f",
+        "relay_number": 2234,
+        "relay_hash": "0x88ecf7a298f0dafe79fbfb3fd1e0e6b7ed86e32f2caf5b60079ed393f01afc1b"
+      }
+    },
+    {
+      "available": true,
+      "observed_utc": "2026-09-11T16:39:33Z",
+      "nodes": [
+        {
+          "best": 2237,
+          "finalized": 2234,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 2237,
+          "finalized": 2234,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1025,
+          "finalized": 1023,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1025,
+          "finalized": 1023,
+          "peers": 1,
+          "syncing": false
+        }
+      ],
+      "relay_finalized_parachain": {
+        "number": 1023,
+        "hash": "0x93eed876ad0e2f96e9278163aa067be94ca379445ef3a3c6242ade6b4c7ebe8f",
+        "relay_number": 2234,
+        "relay_hash": "0x88ecf7a298f0dafe79fbfb3fd1e0e6b7ed86e32f2caf5b60079ed393f01afc1b"
+      }
+    },
+    {
+      "available": true,
+      "observed_utc": "2026-09-11T16:39:38Z",
+      "nodes": [
+        {
+          "best": 2238,
+          "finalized": 2236,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 2238,
+          "finalized": 2236,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1025,
+          "finalized": 1024,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1025,
+          "finalized": 1024,
+          "peers": 1,
+          "syncing": false
+        }
+      ],
+      "relay_finalized_parachain": {
+        "number": 1024,
+        "hash": "0xf9a05045df05aef4edc2e12405fca0536c72220d6fb2766feed382b5000ab518",
+        "relay_number": 2236,
+        "relay_hash": "0xf04f03e31755f894afdebd0a7eb61362b8c6265e689248d589009adb9ce5df97"
+      }
+    },
+    {
+      "available": true,
+      "observed_utc": "2026-09-11T16:39:43Z",
+      "nodes": [
+        {
+          "best": 2239,
+          "finalized": 2236,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 2239,
+          "finalized": 2236,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1025,
+          "finalized": 1024,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1025,
+          "finalized": 1024,
+          "peers": 1,
+          "syncing": false
+        }
+      ],
+      "relay_finalized_parachain": {
+        "number": 1024,
+        "hash": "0xf9a05045df05aef4edc2e12405fca0536c72220d6fb2766feed382b5000ab518",
+        "relay_number": 2236,
+        "relay_hash": "0xf04f03e31755f894afdebd0a7eb61362b8c6265e689248d589009adb9ce5df97"
+      }
+    },
+    {
+      "available": true,
+      "observed_utc": "2026-09-11T16:39:48Z",
+      "nodes": [
+        {
+          "best": 2240,
+          "finalized": 2237,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 2240,
+          "finalized": 2237,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1025,
+          "finalized": 1024,
+          "peers": 1,
+          "syncing": false
+        },
+        {
+          "best": 1025,
+          "finalized": 1024,
+          "peers": 1,
+          "syncing": false
+        }
+      ],
+      "relay_finalized_parachain": {
+        "number": 1024,
+        "hash": "0xf9a05045df05aef4edc2e12405fca0536c72220d6fb2766feed382b5000ab518",
+        "relay_number": 2237,
+        "relay_hash": "0xc78361ee1feb8708893bc296f8d369af626adeee09f8261442a89fb0f6062cde"
+      }
+    }
+  ],
+  "video_kind": "Browser recording: historical qualification followed by actual live read-only RPC observations; no simulated counters"
+}

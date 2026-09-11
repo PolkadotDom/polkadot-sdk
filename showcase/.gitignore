@@ -1,0 +1,6 @@
+.render-deps/
+__pycache__/
+exports/*.webm
+exports/raw/
+*.log
+!evidence/*.log

@@ -1,0 +1,427 @@
+{
+  "schema_version": 1,
+  "title": "e-NOMT parachain qualification",
+  "generated_utc": "2026-09-11T16:22:44Z",
+  "qualification": {
+    "kind": "historical completed qualification",
+    "run_id": "qualified-02",
+    "date": "2026-09-11",
+    "passed": true,
+    "network_scope": "local development network",
+    "parachain_id": 1000,
+    "topology": {
+      "stock_relay_validators": 2,
+      "enomt_collators": 1,
+      "independent_enomt_followers": 1
+    },
+    "relay": {
+      "release": "polkadot-stable2512",
+      "source_changes_required": false,
+      "secure_validator_mode_count": 2,
+      "worker_sandbox_checks_passed": 4,
+      "source": "evidence/secure-mode.json"
+    },
+    "state": {
+      "parachain_state_database": "e-NOMT",
+      "block_metadata_database": "ParityDB",
+      "state_commitment_hash": "Blake3",
+      "header_hash": "Blake2-256"
+    },
+    "tests": {
+      "focused_passed": 27,
+      "failed": 0,
+      "suites": [
+        {
+          "name": "Native state backend",
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0,
+          "source": "evidence/parachain-state-backend-tests.log"
+        },
+        {
+          "name": "PVF validation backend",
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0,
+          "source": "evidence/parachain-pvf-backend-tests.log"
+        },
+        {
+          "name": "Stock relay RPC wire format",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "source": "evidence/parachain-relay-rpc-tests.log"
+        }
+      ],
+      "scope_note": "27 focused parachain tests; prior standalone results are not added to this total."
+    },
+    "network": {
+      "passed": true,
+      "checks": [
+        "collator and follower agree on relay-finalized header",
+        "NOMT nodes agree on genesis",
+        "recipient receives exact amount",
+        "follower independently agrees on recipient state",
+        "signed nonce committed",
+        "exact finalized transaction replay rejected",
+        "different payload with spent nonce rejected",
+        "forged signature rejected",
+        "state proof uses NOMT witness",
+        "offline proof authenticates balance against relay-finalized root",
+        "offline proof authenticates absent key",
+        "offline verifier rejects forged account value",
+        "offline verifier rejects unwitnessed absence",
+        "offline verifier rejects wrong root"
+      ],
+      "transaction_hash": "0xefbdbbb57e2958b7975262ee7351fdb483ac0527c13e12ec10bec1233419697b",
+      "transfer_block": "0x6afefa45ddae1823e3bbb4ad46c8164b44c3e4e41fd01266da8777a55fcb94b7",
+      "finalized_inclusion": {
+        "relay_finalized_hash": "0xa6bdc4123fb317559ddee6e7ad4471a2b703ee92a8a48608f313ab772922ab1d",
+        "relay_finalized_number": 30,
+        "parachain_hash": "0x6afefa45ddae1823e3bbb4ad46c8164b44c3e4e41fd01266da8777a55fcb94b7",
+        "parachain_number": 8
+      }
+    },
+    "pvf": {
+      "valid_candidate_accepted": true,
+      "returned_head_matches": true,
+      "canonical_reconstruction_accepted": true,
+      "malformed_cases_rejected": 8,
+      "candidate_hash": "0x5d525d87eb624fb6d647df4916b2a2b68d320026aa517703f2caaca1d5cf2814",
+      "candidate_number": 2,
+      "negative_cases": [
+        "omitted present value",
+        "false absence",
+        "forged value",
+        "unsupported proof version",
+        "wrong parent state root with valid linkage and Aura seal",
+        "wrong relay storage root",
+        "forged post-state root with valid Aura seal",
+        "truncated witness"
+      ],
+      "execution": "production SDK PVF engine through in-process testing facade; stock external workers separately exercised by live qualification",
+      "source": "evidence/pvf-replay.json"
+    },
+    "restarts": [
+      {
+        "passed": true,
+        "mode": "clean shutdown",
+        "node_count": 2,
+        "before": {
+          "relay_finalized_hash": "0x45990aa380be0e146a8dc1e8025d6ab78cf2ae2bc80db3980132d40f0a1de06b",
+          "relay_finalized_number": 57,
+          "parachain_hash": "0x17352d1372344eb1f83f70db3dc4f9087d6349fb248a02e1633952848561a6e8",
+          "parachain_number": 17,
+          "state_root": "0x1565de7b06b00d5cffc6be184fc20d7777be5d1df2c9300d85c025963ba33cae"
+        },
+        "after": {
+          "relay_finalized_hash": "0xd30f608bb6882714369d41dbc18d9d49abb51b459ee0c5ad238e2db6ce0aa240",
+          "relay_finalized_number": 64,
+          "parachain_hash": "0x6399ff02cb919121d7e4b54eeeb5c7565b46796b2d16525321babedd9bb51933",
+          "parachain_number": 20,
+          "state_root": "0x22468b50f0dd400d65dc2470c03ec9c633c6eb9ed501c4fc9404eecc4a6b0753"
+        },
+        "pre_restart_best_heights": [
+          19,
+          18
+        ],
+        "minimum_new_height": 20,
+        "account_state_bytes_unchanged": true,
+        "checks": [
+          "existing databases reused",
+          "relay finalized beyond both previous best heads",
+          "balances and spent nonce preserved",
+          "previous finalized headers and hashes preserved",
+          "independent follower state agreement"
+        ]
+      },
+      {
+        "passed": true,
+        "mode": "SIGKILL",
+        "node_count": 2,
+        "before": {
+          "relay_finalized_hash": "0xb650c64aa72927e6e2c46f83e207092868f6118dd925e734593ff2b4325bb374",
+          "relay_finalized_number": 69,
+          "parachain_hash": "0x221eb3cd69c4435bb4fd10775ab565c449f12600aac4db011f3187eaf5b8b340",
+          "parachain_number": 22,
+          "state_root": "0x1fd9f457f0ab18b466bceea63abfe4ca0a5bedf723d23868033bcc26beb4b4bd"
+        },
+        "after": {
+          "relay_finalized_hash": "0x14229c89cd5dbf5ed78f4cafa0460d1b8e4aadbaa25445bef91c90ab6bb41801",
+          "relay_finalized_number": 76,
+          "parachain_hash": "0x9b9805fdc36ed4f43d5370d34ec41b2aa46569ee440ea1732dd4391bd560e548",
+          "parachain_number": 25,
+          "state_root": "0x20a572fe949e87eebc00cf74925b0654d4ad9688bc1a58e84ff0e4968880ea6b"
+        },
+        "pre_restart_best_heights": [
+          24,
+          24
+        ],
+        "minimum_new_height": 25,
+        "account_state_bytes_unchanged": true,
+        "checks": [
+          "existing databases reused",
+          "relay finalized beyond both previous best heads",
+          "balances and spent nonce preserved",
+          "previous finalized headers and hashes preserved",
+          "independent follower state agreement"
+        ]
+      }
+    ],
+    "cli_invalid_configurations_rejected": 4
+  },
+  "runtime_limits": {
+    "supported": [
+      "signed balance transfers",
+      "remarks",
+      "fixed-authority Aura consensus"
+    ],
+    "unsupported": [
+      "XCM",
+      "incoming DMP/HRMP messages",
+      "session rotation",
+      "arbitrary runtime upgrades",
+      "Sudo",
+      "child storage",
+      "indexed event topics",
+      "nonempty prefix operations",
+      "global prefix iteration",
+      "migration from existing trie state"
+    ],
+    "proof_version": 1,
+    "max_encoded_proof_bytes": 5242880,
+    "max_proof_entries": 4096,
+    "max_terminal_paths": 4096,
+    "max_decoder_allocation_bytes": 16777216,
+    "max_bisection_nesting": 128,
+    "stored_key_bytes": {
+      "minimum": 1,
+      "maximum": 1024
+    },
+    "max_blocks_per_candidate": 1,
+    "unincluded_segment_capacity": 1,
+    "processing_velocity": 1,
+    "sync": "full",
+    "state_retention_blocks_in_qualification": 8,
+    "block_bodies": "archive",
+    "storage_weight_reclamation": false,
+    "supported_range_exception": "Authenticated entirely empty nonempty prefixes only."
+  },
+  "hashes": {
+    "transaction": "0xefbdbbb57e2958b7975262ee7351fdb483ac0527c13e12ec10bec1233419697b",
+    "transfer_block": "0x6afefa45ddae1823e3bbb4ad46c8164b44c3e4e41fd01266da8777a55fcb94b7",
+    "candidate": "0x5d525d87eb624fb6d647df4916b2a2b68d320026aa517703f2caaca1d5cf2814",
+    "runtime_wasm_blake2_256": "0xa2dbc66c702c40598787a16abc40489b447ca5ef141fcea6ea9aceadfc62a177",
+    "runtime_wasm_sha256": "70a5496db245daff7bbe66e42747b57efb75f40a6956a9c3f99636dac983d7db",
+    "runtime_wasm_bytes": 3033331,
+    "exported_pov_blake2_256": "0xa3045b1292f84542cdf15444713a712b77b94c91fce9c3fa010ffae19783846e",
+    "relay_binary_sha256": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50"
+  },
+  "live_snapshot": {
+    "kind": "one-time read-only observation",
+    "started_utc": "2026-09-11T16:22:44Z",
+    "observed_at_utc": "2026-09-11T16:22:44Z",
+    "not_a_continuous_monitor": true,
+    "nodes": [
+      {
+        "role": "relay-validator-1",
+        "reachable": true,
+        "peers": 1,
+        "syncing": false,
+        "best_height": 2069,
+        "finalized_height": 2066,
+        "finalized_hash": "0x3c0bbe97062e8feba39317351f9d6d23b4240e1ed2bb5e2e151dfcc42a7d2fcf",
+        "finalized_state_root": "0x9ba272be33a1bc647a2111033e3c82c6581b24dde57221e20d1cd2a495a7bf9d",
+        "genesis_hash": "0x608aca950f511df894e34ba2472a2ec417bacfb54193d83b6af6d447d3709f31"
+      },
+      {
+        "role": "relay-validator-2",
+        "reachable": true,
+        "peers": 1,
+        "syncing": false,
+        "best_height": 2069,
+        "finalized_height": 2066,
+        "finalized_hash": "0x3c0bbe97062e8feba39317351f9d6d23b4240e1ed2bb5e2e151dfcc42a7d2fcf",
+        "finalized_state_root": "0x9ba272be33a1bc647a2111033e3c82c6581b24dde57221e20d1cd2a495a7bf9d",
+        "genesis_hash": "0x608aca950f511df894e34ba2472a2ec417bacfb54193d83b6af6d447d3709f31"
+      },
+      {
+        "role": "collator",
+        "reachable": true,
+        "peers": 1,
+        "syncing": false,
+        "best_height": 975,
+        "finalized_height": 973,
+        "finalized_hash": "0x75696f466e5b2641caa13d9ce203892602b24293291dbbf4086f981db8b98bc1",
+        "finalized_state_root": "0x377b2a75be5c2d516b10b5ed09cae681b64960ffeaaa6f2d722f5bfc1a2febcb",
+        "genesis_hash": "0x57f547d917dfe7bc66ea08136b5cd7119f6e7daebfdebd96f277d211177a313c"
+      },
+      {
+        "role": "follower",
+        "reachable": true,
+        "peers": 1,
+        "syncing": false,
+        "best_height": 975,
+        "finalized_height": 973,
+        "finalized_hash": "0x75696f466e5b2641caa13d9ce203892602b24293291dbbf4086f981db8b98bc1",
+        "finalized_state_root": "0x377b2a75be5c2d516b10b5ed09cae681b64960ffeaaa6f2d722f5bfc1a2febcb",
+        "genesis_hash": "0x57f547d917dfe7bc66ea08136b5cd7119f6e7daebfdebd96f277d211177a313c"
+      }
+    ],
+    "status": "observed healthy and agreeing",
+    "relay_finalized_parachain": {
+      "relay_height": 2066,
+      "relay_hash": "0x3c0bbe97062e8feba39317351f9d6d23b4240e1ed2bb5e2e151dfcc42a7d2fcf",
+      "parachain_height": 973,
+      "parachain_hash": "0x75696f466e5b2641caa13d9ce203892602b24293291dbbf4086f981db8b98bc1",
+      "state_root": "0x377b2a75be5c2d516b10b5ed09cae681b64960ffeaaa6f2d722f5bfc1a2febcb",
+      "relay_validators_agree": true,
+      "collator_and_follower_agree": true
+    }
+  },
+  "caveats": [
+    "Restricted fresh local development chain with fixed development authorities; not a public Polkadot mainnet deployment.",
+    "Parachain nodes use trusted local external relay RPC; the follower independently executes parachain blocks but is not a relay-finality light client.",
+    "Database/runtime weights need production benchmarking; no performance or throughput claim is established.",
+    "Integration and adversarial tests are not an independent security audit.",
+    "Historical qualification results remain historical; the live snapshot is timestamped and may become stale."
+  ],
+  "sources": [
+    {
+      "file": "evidence/network-result.json",
+      "sha256": "8d7430335e1679290d4962e3602d67e0ab5ff90fe721bbc56ef4679078c77220",
+      "source_file": "research/enomt/parachain-qualification/network-result.json",
+      "source_sha256": "8d7430335e1679290d4962e3602d67e0ab5ff90fe721bbc56ef4679078c77220",
+      "derived": false
+    },
+    {
+      "file": "evidence/sandbox-result.json",
+      "sha256": "3fc969a44b2ecb060178558c5544df0745314f7640fdde4fe6bc4daafee4aca8",
+      "source_file": "research/enomt/parachain-qualification/sandbox-result.json",
+      "source_sha256": "3fc969a44b2ecb060178558c5544df0745314f7640fdde4fe6bc4daafee4aca8",
+      "derived": false
+    },
+    {
+      "file": "evidence/cli-result.json",
+      "sha256": "600ede4fad56385daceeabf0ba9f233bc2c753702a88d23e3dfe3421a96fd204",
+      "source_file": "research/enomt/parachain-qualification/cli-result.json",
+      "source_sha256": "600ede4fad56385daceeabf0ba9f233bc2c753702a88d23e3dfe3421a96fd204",
+      "derived": false
+    },
+    {
+      "file": "evidence/tools-manifest.json",
+      "sha256": "6e8599b070ef8781de5e5c2644d8e1ecec4dbfcc15bf5df248f878864f0922fa",
+      "source_file": "research/enomt/parachain-qualification/tools-manifest.json",
+      "source_sha256": "6e8599b070ef8781de5e5c2644d8e1ecec4dbfcc15bf5df248f878864f0922fa",
+      "derived": false
+    },
+    {
+      "file": "evidence/pvf-replay.json",
+      "sha256": "2d588dcad158b4439b5d96bcee6dd2010fea0162cd10e9ae570127187b2d73c2",
+      "source_file": "research/enomt/parachain-qualification/pvf-replay.json",
+      "source_sha256": "b0e21db005a3ee5622554d71725c8e96aa0a3e4fbb103ea8a473a66889f25d62",
+      "derived": true,
+      "transformation": "Removed absolute source path and full Wasm backtraces; retained outcome, exact hashes and checks. Validation-stage labels summarize source-code/backtrace review."
+    },
+    {
+      "file": "evidence/pvf-replay.log",
+      "sha256": "49b73e3f36bf0d0ec6416c7c607b30a1dc6d7d1a191dd09123b2bdbe080a597e",
+      "source_file": "research/enomt/parachain-qualification/pvf-replay.log",
+      "source_sha256": "d66d591b33e11454cb12f40617d7ee92c468e6861c566e18dfd977e5bfad2162",
+      "derived": true,
+      "transformation": "Kept PASS lines only; removed local output path."
+    },
+    {
+      "file": "evidence/restart-clean.json",
+      "sha256": "851fdf9efeb307d8d3b4494e90b25d3dd150c22145224497f7a734e59adc198f",
+      "source_file": "research/enomt/parachain-qualification/restart-clean.json",
+      "source_sha256": "f4e67f41f36dfb679b7d3351b70284d09b984a69637084cfb0b15ea117ed4cf8",
+      "derived": true,
+      "transformation": "Whitelisted finality/root evidence and checked unchanged account bytes. Removed process identities, paths, ports, raw accounts and header digest signatures. Named checks correspond to successful restart harness assertions."
+    },
+    {
+      "file": "evidence/restart-kill.json",
+      "sha256": "ec31f1dcda7f4b4eb7248a1bdb91dc350cbe767e19cc667112b0240ec5ad81e9",
+      "source_file": "research/enomt/parachain-qualification/restart-kill.json",
+      "source_sha256": "29708b58655daaf5b0610d70071d202ab24246dbb245abff5e642449c1320adc",
+      "derived": true,
+      "transformation": "Whitelisted finality/root evidence and checked unchanged account bytes. Removed process identities, paths, ports, raw accounts and header digest signatures. Named checks correspond to successful restart harness assertions."
+    },
+    {
+      "file": "evidence/secure-mode.json",
+      "sha256": "888a9859c82ce0d2edbc8cccdc157f3d061ae80baa4b088c49fd09aee3260355",
+      "source_file": "research/enomt/parachain-qualification/secure-mode.json",
+      "source_sha256": "bc250e9b71c64fadcdebd99d3996f6c6bca2cd34000d5ae3d777d36d3acffee6",
+      "derived": true,
+      "transformation": "Derived mode checks from both recorded validator arguments and startup logs; removed all arguments, private node keys, process identifiers, paths and node names."
+    },
+    {
+      "file": "evidence/build-provenance.json",
+      "sha256": "c3b8cc8d2a0a81679a77ae8aae46dbf8dd0a817345984e44ba3ab2b6ed12d1f9",
+      "source_file": "research/enomt/parachain-qualification/build-manifest.json",
+      "source_sha256": "83cb8f435715f454ef319c870de3482e15515b13cf03a9665455cf62abb2bb40",
+      "derived": true,
+      "transformation": "Removed local platform/toolchain details, repository directories and branch labels; retained baseline revisions, exact changed-file hashes and binary/lockfile hashes."
+    },
+    {
+      "file": "evidence/parachain-state-backend-tests.log",
+      "sha256": "da50542ea1a3c0cc1c0c8193c05f777ef1b68fc67f31a18585e16acdac2194b6",
+      "source_file": "research/enomt/parachain-state-backend-tests.log",
+      "source_sha256": "0a0bf8978f4e2e4ee6e58510c9a4329cbb7f28b8b2bfde4f2dc9c22da2c7de5a",
+      "derived": true,
+      "transformation": "Kept successful test names and final result lines only; compiler output and local paths omitted."
+    },
+    {
+      "file": "evidence/parachain-pvf-backend-tests.log",
+      "sha256": "92c14a30eb4eab569185e9299f9d8b0ae8c138af95a5fd8a94a1cfd4dd44b2a1",
+      "source_file": "research/enomt/parachain-pvf-backend-tests.log",
+      "source_sha256": "5da9d9487c897312212e415c20936a535a493f8d081e0b20794ce320b9846d2a",
+      "derived": true,
+      "transformation": "Kept successful test names and final result lines only; compiler output and local paths omitted."
+    },
+    {
+      "file": "evidence/parachain-relay-rpc-tests.log",
+      "sha256": "a60d1d1fba8bea5af7039de9c85e7b5c855eade2e45bd0cfcf6d6ff60ca3980c",
+      "source_file": "research/enomt/parachain-relay-rpc-tests.log",
+      "source_sha256": "4630088c093c6e0834d416dd4a7c8845b8ea33797261f1f3726ae103f0f5e347",
+      "derived": true,
+      "transformation": "Kept successful test names and final result lines only; compiler output and local paths omitted."
+    },
+    {
+      "file": "evidence/live-snapshot.json",
+      "sha256": "33bd6e879cd8dcdc49e138f968dd1ef733162083dbdff286e9a08c9d71d535d3",
+      "source_kind": "Fresh local read-only JSON-RPC observation",
+      "derived": true,
+      "transformation": "Stored role labels, health, public chain hashes and common finalized anchor; omitted endpoints, process information and header digest identities. This does not independently verify relay consensus."
+    },
+    {
+      "file": "evidence/runtime-contract.json",
+      "sha256": "4261d72a983335bc42b50a772a9c8458d9fce24c3a881b82323d695c8d306f04",
+      "source_files": [
+        {
+          "file": "enomt-para-sdk/ENOMT_PARACHAIN.md",
+          "sha256": "9ec5c7ee8004cf92d64d195a11010624eca2d2a27a942a0950e33ccea60c2e3e"
+        },
+        {
+          "file": "research/enomt/parachain-proof-protocol.md",
+          "sha256": "1f2becd684db38b050cf03fb1345a0a344898817f4cb1c220106c18422e1c576"
+        }
+      ],
+      "derived": true,
+      "transformation": "Public operational/proof limits summarized from the implementation runbook and protocol specification."
+    }
+  ],
+  "privacy": {
+    "public_safe_projection": true,
+    "excluded": [
+      "process arguments",
+      "private node keys",
+      "account identities",
+      "environment variables",
+      "absolute system paths",
+      "network endpoints",
+      "process identifiers"
+    ],
+    "derived_copies_are_labeled": true
+  }
+}

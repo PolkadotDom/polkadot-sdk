@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "candidate_hash": "0x5d525d87eb624fb6d647df4916b2a2b68d320026aa517703f2caaca1d5cf2814",
+  "candidate_number": 2,
+  "checks": [
+    "actual exported candidate validates",
+    "validated head equals exported head",
+    "canonical reconstruction validates"
+  ],
+  "runtime_wasm_blake2_256": "0xa2dbc66c702c40598787a16abc40489b447ca5ef141fcea6ea9aceadfc62a177",
+  "exported_pov_blake2_256": "0xa3045b1292f84542cdf15444713a712b77b94c91fce9c3fa010ffae19783846e",
+  "candidate_source_file": "candidate-2.pov",
+  "rejections": [
+    {
+      "case": "omitted present value",
+      "outcome": "Wasm execution trap",
+      "validation_stage_review": "storage read rejects missing authenticated bytes"
+    },
+    {
+      "case": "false absence",
+      "outcome": "Wasm execution trap",
+      "validation_stage_review": "parent proof/value authentication"
+    },
+    {
+      "case": "forged value",
+      "outcome": "Wasm execution trap",
+      "validation_stage_review": "parent proof/value authentication"
+    },
+    {
+      "case": "unsupported proof version",
+      "outcome": "Wasm execution trap",
+      "validation_stage_review": "proof decoding"
+    },
+    {
+      "case": "wrong parent state root with valid linkage and Aura seal",
+      "outcome": "Wasm execution trap",
+      "validation_stage_review": "parent root authentication"
+    },
+    {
+      "case": "wrong relay storage root",
+      "outcome": "Wasm execution trap",
+      "validation_stage_review": "relay validation-data binding"
+    },
+    {
+      "case": "forged post-state root with valid Aura seal",
+      "outcome": "Wasm execution trap",
+      "validation_stage_review": "executed block state-root check"
+    },
+    {
+      "case": "truncated witness",
+      "outcome": "Wasm execution trap",
+      "validation_stage_review": "proof decoding"
+    }
+  ]
+}

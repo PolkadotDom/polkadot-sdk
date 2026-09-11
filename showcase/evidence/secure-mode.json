@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "relay_binary_sha256": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50",
+  "validator_count": 2,
+  "insecure_validator_flag_absent": true,
+  "secure_mode_log_confirmations": [
+    {
+      "validator": "relay-validator-1",
+      "source_line": 47,
+      "message": "Running in Secure Validator Mode."
+    },
+    {
+      "validator": "relay-validator-2",
+      "source_line": 47,
+      "message": "Running in Secure Validator Mode."
+    }
+  ]
+}

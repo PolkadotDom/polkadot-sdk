@@ -1,0 +1,40 @@
+{
+  "runtime_limits": {
+    "supported": [
+      "signed balance transfers",
+      "remarks",
+      "fixed-authority Aura consensus"
+    ],
+    "unsupported": [
+      "XCM",
+      "incoming DMP/HRMP messages",
+      "session rotation",
+      "arbitrary runtime upgrades",
+      "Sudo",
+      "child storage",
+      "indexed event topics",
+      "nonempty prefix operations",
+      "global prefix iteration",
+      "migration from existing trie state"
+    ],
+    "proof_version": 1,
+    "max_encoded_proof_bytes": 5242880,
+    "max_proof_entries": 4096,
+    "max_terminal_paths": 4096,
+    "max_decoder_allocation_bytes": 16777216,
+    "max_bisection_nesting": 128,
+    "stored_key_bytes": {
+      "minimum": 1,
+      "maximum": 1024
+    },
+    "max_blocks_per_candidate": 1,
+    "unincluded_segment_capacity": 1,
+    "processing_velocity": 1,
+    "sync": "full",
+    "state_retention_blocks_in_qualification": 8,
+    "block_bodies": "archive",
+    "storage_weight_reclamation": false,
+    "supported_range_exception": "Authenticated entirely empty nonempty prefixes only."
+  },
+  "scope": "Implemented restricted runtime; qualification is a local development chain."
+}

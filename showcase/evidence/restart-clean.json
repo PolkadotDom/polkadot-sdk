@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "mode": "clean shutdown",
+  "node_count": 2,
+  "before": {
+    "relay_finalized_hash": "0x45990aa380be0e146a8dc1e8025d6ab78cf2ae2bc80db3980132d40f0a1de06b",
+    "relay_finalized_number": 57,
+    "parachain_hash": "0x17352d1372344eb1f83f70db3dc4f9087d6349fb248a02e1633952848561a6e8",
+    "parachain_number": 17,
+    "state_root": "0x1565de7b06b00d5cffc6be184fc20d7777be5d1df2c9300d85c025963ba33cae"
+  },
+  "after": {
+    "relay_finalized_hash": "0xd30f608bb6882714369d41dbc18d9d49abb51b459ee0c5ad238e2db6ce0aa240",
+    "relay_finalized_number": 64,
+    "parachain_hash": "0x6399ff02cb919121d7e4b54eeeb5c7565b46796b2d16525321babedd9bb51933",
+    "parachain_number": 20,
+    "state_root": "0x22468b50f0dd400d65dc2470c03ec9c633c6eb9ed501c4fc9404eecc4a6b0753"
+  },
+  "pre_restart_best_heights": [
+    19,
+    18
+  ],
+  "minimum_new_height": 20,
+  "account_state_bytes_unchanged": true,
+  "checks": [
+    "existing databases reused",
+    "relay finalized beyond both previous best heads",
+    "balances and spent nonce preserved",
+    "previous finalized headers and hashes preserved",
+    "independent follower state agreement"
+  ]
+}
