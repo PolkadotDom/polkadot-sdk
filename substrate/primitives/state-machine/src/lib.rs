@@ -1894,7 +1894,7 @@ mod tests {
 		};
 		StorageProof::Trie(
 			compact_remote_proof
-				.to_storage_proof::<BlakeTwo256>(Some(remote_root))
+				.to_storage_proof::<BlakeTwo256>(remote_root)
 				.unwrap()
 				.0,
 		)

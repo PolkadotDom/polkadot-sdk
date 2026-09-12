@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "command": "python3 -B scripts/enomt-parachain/test-evidence-binding.py",
+  "tests_passed": 8,
+  "log_sha256": "7d8773e95d2ab54ed81ea5b224f49be233ca4ebab9025580c9096306de72bf87",
+  "syntax_and_help_passed": true,
+  "scope": "Synthetic RPC/files only; no live network or Cargo."
+}

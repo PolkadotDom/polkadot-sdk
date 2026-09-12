@@ -47,7 +47,7 @@ def height(port, finalized=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", default=os.environ.get("CARGO_TARGET_DIR", "/mnt/d/CodexBuilds/enomt-solo/target"))
+    parser.add_argument("--target", default=os.environ.get("CARGO_TARGET_DIR") or str(Path.home() / ".cache/enomt-sdk/target"))
     parser.add_argument("--out", default=f"/mnt/d/CodexBuilds/enomt-solo/runs/{time.strftime('%Y%m%d-%H%M%S')}")
     args = parser.parse_args()
     out = Path(args.out)

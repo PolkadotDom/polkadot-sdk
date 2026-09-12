@@ -9,9 +9,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let args: Vec<String> = std::env::args().collect();
 	if args.get(1).is_some_and(|s| s == "relay-head-key") {
 		let id = 1000u32.to_le_bytes();
-		let mut key = sp_core::hashing::twox_128(b"Paras").to_vec();
-		key.extend_from_slice(&sp_core::hashing::twox_128(b"Heads"));
-		key.extend_from_slice(&sp_core::hashing::twox_64(&id));
+		let mut key = sp_crypto_hashing::twox_128(b"Paras").to_vec();
+		key.extend_from_slice(&sp_crypto_hashing::twox_128(b"Heads"));
+		key.extend_from_slice(&sp_crypto_hashing::twox_64(&id));
 		key.extend_from_slice(&id);
 		print!("0x");
 		for byte in key {
@@ -26,9 +26,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		} else {
 			Sr25519Keyring::Alice.to_account_id()
 		};
-		let mut key = sp_core::hashing::twox_128(b"System").to_vec();
-		key.extend_from_slice(&sp_core::hashing::twox_128(b"Account"));
-		key.extend_from_slice(&sp_core::hashing::blake2_128(account.as_ref()));
+		let mut key = sp_crypto_hashing::twox_128(b"System").to_vec();
+		key.extend_from_slice(&sp_crypto_hashing::twox_128(b"Account"));
+		key.extend_from_slice(&sp_crypto_hashing::blake2_128(account.as_ref()));
 		key.extend_from_slice(account.as_ref());
 		print!("0x");
 		for byte in key {

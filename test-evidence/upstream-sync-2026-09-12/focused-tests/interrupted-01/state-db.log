@@ -1,0 +1,161 @@
+   Compiling toml_datetime v0.6.8
+   Compiling parity-scale-codec v3.7.5
+   Compiling generic-array v0.14.7
+   Compiling toml_edit v0.21.0
+   Compiling smallvec v1.15.0
+   Compiling num-traits v0.2.19
+   Compiling digest v0.9.0
+   Compiling libsecp256k1-core v0.3.0
+   Compiling serde v1.0.228
+   Compiling parking_lot_core v0.9.8
+   Compiling futures-sink v0.3.31
+   Compiling futures-core v0.3.31
+   Compiling futures-channel v0.3.31
+   Compiling proc-macro-crate v3.1.0
+   Compiling libsecp256k1-gen-ecmult v0.3.0
+   Compiling libsecp256k1-gen-genmult v0.3.0
+   Compiling Inflector v0.11.4
+   Compiling ss58-registry v1.43.0
+   Compiling futures-util v0.3.31
+   Compiling parity-scale-codec-derive v3.7.5
+   Compiling scale-info-derive v2.11.6
+   Compiling jam-codec-derive v0.1.0
+   Compiling scale-info v2.11.6
+   Compiling libsecp256k1 v0.7.1
+   Compiling integer-sqrt v0.1.5
+   Compiling parking_lot v0.12.3
+   Compiling foldhash v0.1.5
+   Compiling hashbrown v0.15.3
+   Compiling impl-num-traits v0.2.0
+   Compiling jam-codec v0.1.0
+   Compiling nomt-core v1.0.0-preview (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-db/core)
+   Compiling sp-storage v19.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/storage)
+   Compiling impl-codec v0.7.1
+   Compiling futures-executor v0.3.31
+   Compiling dashmap v5.5.3
+   Compiling tracing-core v0.1.36
+   Compiling sp-externalities v0.25.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/externalities)
+   Compiling bounded-collections v0.3.2
+   Compiling tracing v0.1.44
+   Compiling nomt v1.0.0-preview (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-db/nomt)
+   Compiling sp-crypto-hashing v0.1.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/crypto/hashing)
+   Compiling ed25519-zebra v4.1.0
+   Compiling futures v0.3.31
+   Compiling primitive-types v0.13.1
+   Compiling kvdb v0.13.0
+   Compiling sp-core v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/core)
+   Compiling sp-database v10.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/database)
+warning: unused imports: `Condvar`, `Mutex`, and `RwLock`
+  --> substrate/primitives/database/src/lib.rs:25:34
+   |
+25 | use parking_lot::{ArcMutexGuard, Condvar, Mutex, RawMutex, RwLock};
+   |                                  ^^^^^^^  ^^^^^            ^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `sp-database` (lib) generated 1 warning (run `cargo fix --lib -p sp-database` to apply 1 suggestion)
+   Compiling sc-state-db v0.30.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/state-db)
+warning: unused imports: `PRUNING_MODE_ARCHIVE_CANON`, `PRUNING_MODE_ARCHIVE`, `PRUNING_MODE_CONSTRAINED`, `PRUNING_MODE`, `choose_pruning_mode`, and `fetch_stored_pruning_mode`
+ --> substrate/client/state-db/src/trie_state_db.rs:2:2
+  |
+2 |     choose_pruning_mode, fetch_stored_pruning_mode,
+  |     ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+6 |     StateDbError, LOG_TARGET, LOG_TARGET_PIN, PRUNING_MODE, PRUNING_MODE_ARCHIVE,
+  |                                               ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^
+7 |     PRUNING_MODE_ARCHIVE_CANON, PRUNING_MODE_CONSTRAINED,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `log::trace`
+  --> substrate/client/state-db/src/lib.rs:52:5
+   |
+52 | use log::trace;
+   |     ^^^^^^^^^^
+
+warning: unused import: `noncanonical::NonCanonicalOverlay`
+  --> substrate/client/state-db/src/lib.rs:53:5
+   |
+53 | use noncanonical::NonCanonicalOverlay;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `HaveBlock` and `RefWindow`
+  --> substrate/client/state-db/src/lib.rs:55:15
+   |
+55 | use pruning::{HaveBlock, RefWindow};
+   |               ^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `HashMap` and `hash_map::Entry`
+  --> substrate/client/state-db/src/lib.rs:57:16
+   |
+57 |     collections::{hash_map::Entry, HashMap},
+   |                   ^^^^^^^^^^^^^^^  ^^^^^^^
+
+warning: method `wait_for_canonicalization` is never used
+   --> substrate/client/state-db/src/nomt_state_db.rs:544:9
+    |
+240 | impl<BlockHash: Hash, Key: Hash> StateDb<BlockHash, Key> {
+    | -------------------------------------------------------- method in this implementation
+...
+544 |     pub fn wait_for_canonicalization(&self) {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `sc-state-db` (lib test) generated 6 warnings (run `cargo fix --lib -p sc-state-db --tests` to apply 5 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 39.88s
+     Running unittests src/lib.rs (/mnt/enomt-upstream-build/sdk-target/debug/deps/sc_state_db-440985d080ecab22)
+
+running 48 tests
+test nomt_state_db::tests::canonicalization_is_checked_before_mutation_and_removes_descendants ... ok
+test nomt_state_db::tests::remove_and_revert_keep_the_journal_consistent ... ok
+test nomt_state_db::tests::restart_rejects_a_journal_root_mismatch ... ok
+test nomt_state_db::tests::rejects_invalid_parent_height_and_bounds_siblings ... ok
+test noncanonical::tests::canonicalize_empty_panics - should panic ... ok
+test noncanonical::tests::canonicalize_unknown_panics - should panic ... ok
+test noncanonical::tests::complex_tree ... ok
+test noncanonical::tests::created_from_empty_db ... ok
+test noncanonical::tests::index_reuse ... ok
+test noncanonical::tests::insert_ahead_panics - should panic ... ok
+test noncanonical::tests::insert_and_canonicalize ... ok
+test noncanonical::tests::insert_behind_panics - should panic ... ok
+test noncanonical::tests::insert_canonicalize_one ... ok
+test noncanonical::tests::insert_canonicalize_two ... ok
+test noncanonical::tests::insert_existing_fails ... ok
+test noncanonical::tests::insert_revert ... ok
+test noncanonical::tests::insert_same_key ... ok
+test noncanonical::tests::insert_unknown_parent_panics - should panic ... ok
+test noncanonical::tests::keeps_pinned ... ok
+test noncanonical::tests::keeps_pinned_ref_count ... ok
+test noncanonical::tests::pin_keeps_parent ... ok
+test noncanonical::tests::pins_canonicalized ... ok
+test noncanonical::tests::remove_works ... ok
+test noncanonical::tests::restore_from_journal ... ok
+test noncanonical::tests::restore_from_journal_after_canonicalize ... ok
+test noncanonical::tests::restore_from_journal_after_canonicalize_no_first ... ok
+test pruning::tests::created_from_empty_db ... ok
+test pruning::tests::db_backed_queue ... ok
+test pruning::tests::get_block_from_queue ... ok
+test pruning::tests::init_db_backed_queue ... ok
+test nomt_state_db::tests::restart_retains_ancestry_for_both_siblings ... ok
+test pruning::tests::prune_empty ... ok
+test pruning::tests::prune_one ... ok
+test pruning::tests::load_block_from_db ... ok
+test pruning::tests::prune_two ... ok
+test pruning::tests::prune_two_pending ... ok
+test pruning::tests::reinserted_ignores ... ok
+test pruning::tests::reinserted_survive_pending ... ok
+test pruning::tests::reinserted_survives ... ok
+test pruning::tests::store_correct_state_after_warp_syncing ... ok
+test tests::block_record_unavailable ... ok
+test tests::canonical_archive_keeps_canonical ... ok
+test tests::detects_incompatible_mode ... ok
+test tests::full_archive_keeps_everything ... ok
+test tests::prune_window_0 ... ok
+test tests::prune_window_1 ... ok
+test tests::prune_window_2 ... ok
+test tests::pruning_mode_compatibility ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+

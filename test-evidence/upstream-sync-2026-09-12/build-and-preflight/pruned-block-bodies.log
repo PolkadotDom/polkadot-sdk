@@ -1,0 +1,9 @@
+2026-09-12 11:01:00 e-NOMT Parachain    
+2026-09-12 11:01:00 ✌️  version 0.0.0-2a6cf7c3c2a    
+2026-09-12 11:01:00 ❤️  by Parity Technologies <admin@parity.io>, 2020-2026    
+2026-09-12 11:01:00 📋 Chain specification: Local Testnet    
+2026-09-12 11:01:00 🏷  Node name: sick-tree-1341    
+2026-09-12 11:01:00 👤 Role: FULL    
+2026-09-12 11:01:00 💾 Database: Nomt at /tmp/substrateJdWpPI/chains/local_testnet/dbs/full/nomt    
+Error: Service(Other("e-NOMT parachain requires --blocks-pruning archive"))
+2026-09-12 11:01:00 Is collating: no    

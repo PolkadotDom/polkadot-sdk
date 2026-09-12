@@ -1,0 +1,17 @@
+
+running 6 tests
+test nomt_recovery::tests::abrupt_exit_worker ... ok
+test children::tests::children_write_read_remove ... ok
+
+running 1 test
+
+running 1 test
+
+running 1 test
+test nomt_recovery::tests::recovery_after_process_exit_without_database_destructors ... ok
+test nomt_recovery::tests::recovery_rejects_unknown_state_without_publishing_metadata ... ok
+test tests::delete_only_when_negative_rc ... ok
+test nomt_recovery::tests::recover_each_cross_store_commit_boundary ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 131 filtered out; finished in 1.11s
+

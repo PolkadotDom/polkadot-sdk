@@ -1,0 +1,676 @@
+2026-09-12 11:02:28 e-NOMT Parachain    
+2026-09-12 11:02:28 ✌️  version 0.0.0-2a6cf7c3c2a    
+2026-09-12 11:02:28 ❤️  by Parity Technologies <admin@parity.io>, 2020-2026    
+2026-09-12 11:02:28 📋 Chain specification: Local Testnet    
+2026-09-12 11:02:28 🏷  Node name: alice-1    
+2026-09-12 11:02:28 👤 Role: AUTHORITY    
+2026-09-12 11:02:28 💾 Database: Nomt at /mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice-1/data/chains/local_testnet/dbs/full/nomt    
+CLI parameter `--execution` has no effect anymore and will be removed in the future!
+2026-09-12 11:02:28 Is collating: yes    
+2026-09-12 11:03:23 [Parachain] 🔨 Initializing Genesis block/state (state: 0x3547…927f, header-hash: 0x95e3…62d2)    
+2026-09-12 11:03:30 [Parachain] Creating transaction pool txpool_type=ForkAware ready=Limit { count: 8192, total_bytes: 20971520 } future=Limit { count: 819, total_bytes: 2097152 }
+2026-09-12 11:03:30 [Parachain] Trying to connect to next external relaychain node. attempt=0 index=0 url="ws://127.0.0.1:9945/"
+2026-09-12 11:03:30 [Relaychain] 〽️ Prometheus exporter started at 127.0.0.1:40373    
+2026-09-12 11:03:31 [Relaychain] failed to install ring CryptoProvider for rustls, another provider might be installed: CryptoProvider { cipher_suites: [TLS13_AES_256_GCM_SHA384, TLS13_AES_128_GCM_SHA256, TLS13_CHACHA20_POLY1305_SHA256, TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256], kx_groups: [X25519, secp256r1, secp384r1], signature_verification_algorithms: WebPkiSupportedAlgorithms { all: [ .. ], mapping: [ECDSA_NISTP384_SHA384, ECDSA_NISTP256_SHA256, ED25519, RSA_PSS_SHA512, RSA_PSS_SHA384, RSA_PSS_SHA256, RSA_PKCS1_SHA512, RSA_PKCS1_SHA384, RSA_PKCS1_SHA256] }, secure_random: Ring, key_provider: Ring }    
+2026-09-12 11:03:31 [Relaychain] Local node identity is: 12D3KooWNJGE7bK9PaBb8C3zyJousCgC7MYNGumk4hEog3d6sUMJ    
+2026-09-12 11:03:31 [Relaychain] Running litep2p network backend    
+2026-09-12 11:03:31 [Relaychain] Failed to load AddrCache from file, using empty instead: Failed to encode or decode AddrCache.    
+2026-09-12 11:03:31 [Relaychain] Loaded persisted AddrCache with 0 authority ids.    
+2026-09-12 11:03:31 [Relaychain] Successfully persisted AddrCache on disk    
+2026-09-12 11:03:32 [Relaychain] 🔍 Discovered new external address for our node: /ip4/127.0.0.1/tcp/40097/ws/p2p/12D3KooWNJGE7bK9PaBb8C3zyJousCgC7MYNGumk4hEog3d6sUMJ    
+2026-09-12 11:03:34 [Relaychain] Received finalized block via RPC: #5 (0xf7a4…311f -> 0x87bf…1dcb)
+2026-09-12 11:03:34 [Parachain] Gap sync body policy: All    
+2026-09-12 11:03:34 [Parachain] 🏷  Local node identity is: 12D3KooWHhaSXEhWFi3LibWRNgF9PezoqB9Xeae4fS3dxCowJEg3    
+2026-09-12 11:03:34 [Parachain] Running libp2p network backend    
+2026-09-12 11:03:34 [Parachain] local_peer_id=12D3KooWHhaSXEhWFi3LibWRNgF9PezoqB9Xeae4fS3dxCowJEg3
+2026-09-12 11:03:34 [Parachain] 💻 Operating system: linux    
+2026-09-12 11:03:34 [Parachain] 💻 CPU architecture: x86_64    
+2026-09-12 11:03:34 [Parachain] 💻 Target environment: gnu    
+2026-09-12 11:03:34 [Parachain] 💻 CPU: Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz    
+2026-09-12 11:03:34 [Parachain] 💻 CPU cores: 4    
+2026-09-12 11:03:34 [Parachain] 💻 Memory: 15975MB    
+2026-09-12 11:03:34 [Parachain] 💻 Kernel: 6.18.33.2-microsoft-standard-WSL2    
+2026-09-12 11:03:34 [Parachain] 💻 Linux distribution: Ubuntu 22.04.1 LTS    
+2026-09-12 11:03:34 [Parachain] 💻 Virtual machine: yes    
+2026-09-12 11:03:34 [Parachain] 📦 Highest known block at #0    
+2026-09-12 11:03:34 [Parachain] 〽️ Prometheus exporter started at 127.0.0.1:40721    
+2026-09-12 11:03:34 [Parachain] Running JSON-RPC server: addr=127.0.0.1:9950,[::1]:9950    
+2026-09-12 11:03:35 [Parachain] Failed to trigger bootstrap: No known peers.
+2026-09-12 11:03:36 [Relaychain] Received imported block via RPC: #8 (0x7779…a39d -> 0xebe6…3a92)
+2026-09-12 11:03:38 [Relaychain] Received finalized block via RPC: #6 (0x87bf…1dcb -> 0x94c7…7d30)
+2026-09-12 11:03:39 [Parachain] 💤 Idle (1 peers), best: #0 (0x95e3…62d2), finalized #0 (0x95e3…62d2), ⬇ 0.9kiB/s ⬆ 0.9kiB/s    
+2026-09-12 11:03:42 [Relaychain] Received imported block via RPC: #9 (0xebe6…3a92 -> 0xb470…6be0)
+2026-09-12 11:03:44 [Parachain] 💤 Idle (1 peers), best: #0 (0x95e3…62d2), finalized #0 (0x95e3…62d2), ⬇ 53 B/s ⬆ 53 B/s    
+2026-09-12 11:03:46 [Relaychain] Received finalized block via RPC: #7 (0x94c7…7d30 -> 0x7779…a39d)
+2026-09-12 11:03:48 [Relaychain] Received imported block via RPC: #10 (0xb470…6be0 -> 0x46e3…74ea)
+2026-09-12 11:03:49 [Parachain] 💤 Idle (1 peers), best: #0 (0x95e3…62d2), finalized #0 (0x95e3…62d2), ⬇ 23 B/s ⬆ 30 B/s    
+2026-09-12 11:03:50 [Relaychain] Received finalized block via RPC: #8 (0x7779…a39d -> 0xebe6…3a92)
+2026-09-12 11:03:54 [Relaychain] Received imported block via RPC: #11 (0x46e3…74ea -> 0x535c…0bdb)
+2026-09-12 11:03:54 [Parachain] 💤 Idle (1 peers), best: #0 (0x95e3…62d2), finalized #0 (0x95e3…62d2), ⬇ 43 B/s ⬆ 36 B/s    
+2026-09-12 11:03:55 [Parachain] 🙌 Starting consensus session on top of parent 0x95e32a5c01e3600f34b20ee505a5c5588f30c6275aa4b70942859c24692762d2 (#0)    
+2026-09-12 11:03:58 [Relaychain] Received finalized block via RPC: #9 (0xebe6…3a92 -> 0xb470…6be0)
+2026-09-12 11:03:58 [Parachain] 🎁 Prepared block for proposing at 1 (2882 ms) hash: 0x64f32226e2b4e91aa032cbeb8636fff505dd67af5d28b49a5d3541d17c73da1e; parent_hash: 0x95e3…62d2; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:03:58 [Parachain] 🔖 Pre-sealed block for proposal at 1. Hash now 0x3e34addfc978fb45c9671e8b365fb754b7a679b8346ff869edf5f5dafe3bd4f8, previously 0x64f32226e2b4e91aa032cbeb8636fff505dd67af5d28b49a5d3541d17c73da1e.
+2026-09-12 11:03:58 [Parachain] 🏆 Imported #1 (0x95e3…62d2 → 0x3e34…d4f8)    
+2026-09-12 11:03:59 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.2802734375 storage_proof_kb=3.3916015625
+2026-09-12 11:03:59 [Parachain] Compressed PoV size: 5.08203125kb
+2026-09-12 11:03:59 [Parachain] 💤 Idle (1 peers), best: #1 (0x3e34…d4f8), finalized #0 (0x95e3…62d2), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:04:00 [Relaychain] Received imported block via RPC: #12 (0x535c…0bdb -> 0x6dc8…b681)
+2026-09-12 11:04:02 [Relaychain] Received finalized block via RPC: #10 (0xb470…6be0 -> 0x46e3…74ea)
+2026-09-12 11:04:04 [Parachain] 💤 Idle (1 peers), best: #1 (0x3e34…d4f8), finalized #0 (0x95e3…62d2), ⬇ 0 ⬆ 0    
+2026-09-12 11:04:06 [Relaychain] Received imported block via RPC: #13 (0x6dc8…b681 -> 0x9d88…3feb)
+2026-09-12 11:04:06 [Parachain] Update at relay chain block #13 (0x9d88…3feb) - backed: #1 (0x3e34…d4f8)    
+2026-09-12 11:04:06 [Parachain] Parachain bootnode discovery on the relay chain DHT succeeded    
+2026-09-12 11:04:09 [Parachain] 💤 Idle (1 peers), best: #1 (0x3e34…d4f8), finalized #0 (0x95e3…62d2), ⬇ 66 B/s ⬆ 66 B/s    
+2026-09-12 11:04:10 [Relaychain] Received finalized block via RPC: #11 (0x46e3…74ea -> 0x535c…0bdb)
+2026-09-12 11:04:12 [Relaychain] Received imported block via RPC: #14 (0x9d88…3feb -> 0x8d4c…a677)
+2026-09-12 11:04:12 [Parachain] Update at relay chain block #14 (0x8d4c…a677) - included: #1 (0x3e34…d4f8)    
+2026-09-12 11:04:13 [Parachain] 🙌 Starting consensus session on top of parent 0x3e34addfc978fb45c9671e8b365fb754b7a679b8346ff869edf5f5dafe3bd4f8 (#1)    
+2026-09-12 11:04:14 [Relaychain] Received finalized block via RPC: #12 (0x535c…0bdb -> 0x6dc8…b681)
+2026-09-12 11:04:14 [Parachain] 💤 Idle (1 peers), best: #1 (0x3e34…d4f8), finalized #0 (0x95e3…62d2), ⬇ 0 ⬆ 0    
+2026-09-12 11:04:18 [Relaychain] Received imported block via RPC: #15 (0x8d4c…a677 -> 0x81fd…7d9a)
+2026-09-12 11:04:18 [Parachain] 🎁 Prepared block for proposing at 2 (4804 ms) hash: 0xb6f9023fe4abcc1c8a9678bfa8b5c551f5a5157474056275c8dba78a85aa365b; parent_hash: 0x3e34…d4f8; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:04:18 [Parachain] 🔖 Pre-sealed block for proposal at 2. Hash now 0x080d9dd34ef331535050ad317fb51adfb86cd930ca57184ecc89b2dd902c6b7b, previously 0xb6f9023fe4abcc1c8a9678bfa8b5c551f5a5157474056275c8dba78a85aa365b.
+2026-09-12 11:04:18 [Parachain] 🏆 Imported #2 (0x3e34…d4f8 → 0x080d…6b7b)    
+2026-09-12 11:04:19 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=8.6328125
+2026-09-12 11:04:19 [Parachain] Compressed PoV size: 7.322265625kb
+2026-09-12 11:04:19 [Parachain] 💤 Idle (1 peers), best: #2 (0x080d…6b7b), finalized #0 (0x95e3…62d2), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:04:22 [Relaychain] Received finalized block via RPC: #13 (0x6dc8…b681 -> 0x9d88…3feb)
+2026-09-12 11:04:24 [Relaychain] Received imported block via RPC: #16 (0x81fd…7d9a -> 0x8759…d126)
+2026-09-12 11:04:24 [Parachain] Update at relay chain block #16 (0x8759…d126) - backed: #2 (0x080d…6b7b)    
+2026-09-12 11:04:24 [Parachain] 💤 Idle (1 peers), best: #2 (0x080d…6b7b), finalized #0 (0x95e3…62d2), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:04:26 [Relaychain] Received finalized block via RPC: #14 (0x9d88…3feb -> 0x8d4c…a677)
+2026-09-12 11:04:29 [Parachain] 💤 Idle (1 peers), best: #2 (0x080d…6b7b), finalized #1 (0x3e34…d4f8), ⬇ 0 ⬆ 0    
+2026-09-12 11:04:30 [Relaychain] Received imported block via RPC: #17 (0x8759…d126 -> 0x74f5…9112)
+2026-09-12 11:04:30 [Parachain] Update at relay chain block #17 (0x74f5…9112) - included: #2 (0x080d…6b7b)    
+2026-09-12 11:04:32 [Parachain] 🙌 Starting consensus session on top of parent 0x080d9dd34ef331535050ad317fb51adfb86cd930ca57184ecc89b2dd902c6b7b (#2)    
+2026-09-12 11:04:34 [Relaychain] Received finalized block via RPC: #15 (0x8d4c…a677 -> 0x81fd…7d9a)
+2026-09-12 11:04:34 [Parachain] 💤 Idle (1 peers), best: #2 (0x080d…6b7b), finalized #1 (0x3e34…d4f8), ⬇ 0 ⬆ 0    
+2026-09-12 11:04:36 [Relaychain] Received imported block via RPC: #18 (0x74f5…9112 -> 0x0dde…3378)
+2026-09-12 11:04:36 [Parachain] 🎁 Prepared block for proposing at 3 (4842 ms) hash: 0x7fc3f0beb66b790db3622778f67eed62941a1aec7171107f1708f892ff39cb69; parent_hash: 0x080d…6b7b; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:04:36 [Parachain] 🔖 Pre-sealed block for proposal at 3. Hash now 0x1a22b233a541d691c27de103973d78c0b425852b62369a8ef9f7ccaa7a345b37, previously 0x7fc3f0beb66b790db3622778f67eed62941a1aec7171107f1708f892ff39cb69.
+2026-09-12 11:04:36 [Parachain] 🏆 Imported #3 (0x080d…6b7b → 0x1a22…5b37)    
+2026-09-12 11:04:37 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.04296875
+2026-09-12 11:04:37 [Parachain] Compressed PoV size: 7.4033203125kb
+2026-09-12 11:04:38 [Relaychain] Received finalized block via RPC: #16 (0x81fd…7d9a -> 0x8759…d126)
+2026-09-12 11:04:39 [Parachain] 💤 Idle (1 peers), best: #3 (0x1a22…5b37), finalized #1 (0x3e34…d4f8), ⬇ 98 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:04:42 [Relaychain] Received imported block via RPC: #19 (0x0dde…3378 -> 0x1fb0…604d)
+2026-09-12 11:04:42 [Parachain] Update at relay chain block #19 (0x1fb0…604d) - backed: #3 (0x1a22…5b37)    
+2026-09-12 11:04:42 [Relaychain] Received imported block via RPC: #19 (0x0dde…3378 -> 0x4bc0…1325)
+2026-09-12 11:04:42 [Parachain] Update at relay chain block #19 (0x4bc0…1325) - backed: #3 (0x1a22…5b37)    
+2026-09-12 11:04:44 [Parachain] 💤 Idle (1 peers), best: #3 (0x1a22…5b37), finalized #1 (0x3e34…d4f8), ⬇ 0 ⬆ 0    
+2026-09-12 11:04:46 [Relaychain] Received finalized block via RPC: #17 (0x8759…d126 -> 0x74f5…9112)
+2026-09-12 11:04:48 [Relaychain] Received imported block via RPC: #20 (0x1fb0…604d -> 0x4f55…fd22)
+2026-09-12 11:04:48 [Parachain] Update at relay chain block #20 (0x4f55…fd22) - included: #3 (0x1a22…5b37)    
+2026-09-12 11:04:49 [Parachain] 🙌 Starting consensus session on top of parent 0x1a22b233a541d691c27de103973d78c0b425852b62369a8ef9f7ccaa7a345b37 (#3)    
+2026-09-12 11:04:49 [Parachain] 💤 Idle (1 peers), best: #3 (0x1a22…5b37), finalized #2 (0x080d…6b7b), ⬇ 0 ⬆ 0    
+2026-09-12 11:04:50 [Relaychain] Received finalized block via RPC: #18 (0x74f5…9112 -> 0x0dde…3378)
+2026-09-12 11:04:53 [Parachain] 🎁 Prepared block for proposing at 4 (3901 ms) hash: 0x0c15ad82dcc54cc15376c40ac97ed60de9b78ba3ea98e4dad74b6936cadec7b4; parent_hash: 0x1a22…5b37; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:04:53 [Parachain] 🔖 Pre-sealed block for proposal at 4. Hash now 0x56e2c9bf42bdccac05b02eefb797f469953da3b481cb1243f352169641b6aab0, previously 0x0c15ad82dcc54cc15376c40ac97ed60de9b78ba3ea98e4dad74b6936cadec7b4.
+2026-09-12 11:04:53 [Parachain] 🏆 Imported #4 (0x1a22…5b37 → 0x56e2…aab0)    
+2026-09-12 11:04:54 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.107421875
+2026-09-12 11:04:54 [Parachain] Compressed PoV size: 7.4765625kb
+2026-09-12 11:04:54 [Relaychain] Received imported block via RPC: #21 (0x4f55…fd22 -> 0x03c1…ed17)
+2026-09-12 11:04:54 [Parachain] 💤 Idle (1 peers), best: #4 (0x56e2…aab0), finalized #2 (0x080d…6b7b), ⬇ 45 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:04:55 [Parachain] 🙌 Starting consensus session on top of parent 0x1a22b233a541d691c27de103973d78c0b425852b62369a8ef9f7ccaa7a345b37 (#3)    
+2026-09-12 11:04:58 [Relaychain] Received finalized block via RPC: #19 (0x0dde…3378 -> 0x1fb0…604d)
+2026-09-12 11:04:59 [Parachain] 🎁 Prepared block for proposing at 4 (3910 ms) hash: 0x587c67301d73baac8fed4590162d364de704646a8a1f142ae5eb36c671450d0f; parent_hash: 0x1a22…5b37; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:04:59 [Parachain] 🔖 Pre-sealed block for proposal at 4. Hash now 0x7cbba001218febf479aba8d8e1e824b3bdf9259bb5706ae72985135818f722cb, previously 0x587c67301d73baac8fed4590162d364de704646a8a1f142ae5eb36c671450d0f.
+2026-09-12 11:04:59 [Parachain] 🆕 Imported #4 (0x1a22…5b37 → 0x7cbb…22cb)    
+2026-09-12 11:04:59 [Parachain] 💤 Idle (1 peers), best: #4 (0x56e2…aab0), finalized #2 (0x080d…6b7b), ⬇ 0 ⬆ 0    
+2026-09-12 11:05:00 [Relaychain] Received imported block via RPC: #22 (0x03c1…ed17 -> 0xbf26…16c7)
+2026-09-12 11:05:00 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.107421875
+2026-09-12 11:05:00 [Parachain] Compressed PoV size: 7.8525390625kb
+2026-09-12 11:05:02 [Relaychain] Received finalized block via RPC: #20 (0x1fb0…604d -> 0x4f55…fd22)
+2026-09-12 11:05:04 [Parachain] 💤 Idle (1 peers), best: #4 (0x56e2…aab0), finalized #3 (0x1a22…5b37), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:05:06 [Relaychain] Received imported block via RPC: #23 (0xbf26…16c7 -> 0x16fa…27a1)
+2026-09-12 11:05:06 [Parachain] Update at relay chain block #23 (0x16fa…27a1) - backed: #4 (0x7cbb…22cb)    
+2026-09-12 11:05:09 [Parachain] 💤 Idle (1 peers), best: #4 (0x56e2…aab0), finalized #3 (0x1a22…5b37), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:05:10 [Relaychain] Received finalized block via RPC: #21 (0x4f55…fd22 -> 0x03c1…ed17)
+2026-09-12 11:05:12 [Relaychain] Received imported block via RPC: #24 (0x16fa…27a1 -> 0x0cd2…6764)
+2026-09-12 11:05:12 [Parachain] Update at relay chain block #24 (0x0cd2…6764) - included: #4 (0x7cbb…22cb)    
+2026-09-12 11:05:12 [Parachain] ♻️  Reorg on #4,0x56e2…aab0 to #4,0x7cbb…22cb, common ancestor #3,0x1a22…5b37    
+2026-09-12 11:05:14 [Relaychain] Received finalized block via RPC: #22 (0x03c1…ed17 -> 0xbf26…16c7)
+2026-09-12 11:05:14 [Parachain] 💤 Idle (1 peers), best: #4 (0x7cbb…22cb), finalized #3 (0x1a22…5b37), ⬇ 0 ⬆ 0    
+2026-09-12 11:05:18 [Relaychain] Received imported block via RPC: #25 (0x0cd2…6764 -> 0xd471…ddf1)
+2026-09-12 11:05:19 [Parachain] 🙌 Starting consensus session on top of parent 0x7cbba001218febf479aba8d8e1e824b3bdf9259bb5706ae72985135818f722cb (#4)    
+2026-09-12 11:05:19 [Parachain] 💤 Idle (1 peers), best: #4 (0x7cbb…22cb), finalized #3 (0x1a22…5b37), ⬇ 0 ⬆ 0    
+2026-09-12 11:05:22 [Relaychain] Received finalized block via RPC: #23 (0xbf26…16c7 -> 0x16fa…27a1)
+2026-09-12 11:05:24 [Parachain] 🎁 Prepared block for proposing at 5 (4508 ms) hash: 0x131765156a932676b5dd7e488914437f0ebbef858a1b6928524a8a59547565c7; parent_hash: 0x7cbb…22cb; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:05:24 [Parachain] 🔖 Pre-sealed block for proposal at 5. Hash now 0xbaddae254a66bc0372187d8b9bb0c6d0edf988706ff076c54606f9fb184ef9a6, previously 0x131765156a932676b5dd7e488914437f0ebbef858a1b6928524a8a59547565c7.
+2026-09-12 11:05:24 [Relaychain] Received imported block via RPC: #26 (0xd471…ddf1 -> 0x0c20…4cff)
+2026-09-12 11:05:24 [Relaychain] Received imported block via RPC: #26 (0xd471…ddf1 -> 0x2c5b…9a3d)
+2026-09-12 11:05:24 [Parachain] 🏆 Imported #5 (0x7cbb…22cb → 0xbadd…f9a6)    
+2026-09-12 11:05:24 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.03515625
+2026-09-12 11:05:24 [Parachain] Compressed PoV size: 7.5126953125kb
+2026-09-12 11:05:24 [Parachain] 💤 Idle (1 peers), best: #5 (0xbadd…f9a6), finalized #3 (0x1a22…5b37), ⬇ 45 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:05:26 [Relaychain] Received finalized block via RPC: #24 (0x16fa…27a1 -> 0x0cd2…6764)
+2026-09-12 11:05:29 [Parachain] 💤 Idle (1 peers), best: #5 (0xbadd…f9a6), finalized #4 (0x7cbb…22cb), ⬇ 0 ⬆ 29 B/s    
+2026-09-12 11:05:30 [Relaychain] Received imported block via RPC: #27 (0x0c20…4cff -> 0xc6e0…9c59)
+2026-09-12 11:05:30 [Parachain] Update at relay chain block #27 (0xc6e0…9c59) - backed: #5 (0xbadd…f9a6)    
+2026-09-12 11:05:34 [Relaychain] Received finalized block via RPC: #25 (0x0cd2…6764 -> 0xd471…ddf1)
+2026-09-12 11:05:34 [Parachain] 💤 Idle (1 peers), best: #5 (0xbadd…f9a6), finalized #4 (0x7cbb…22cb), ⬇ 0 ⬆ 0    
+2026-09-12 11:05:36 [Relaychain] Received imported block via RPC: #28 (0xc6e0…9c59 -> 0x6a29…c22d)
+2026-09-12 11:05:36 [Parachain] Update at relay chain block #28 (0x6a29…c22d) - included: #5 (0xbadd…f9a6)    
+2026-09-12 11:05:37 [Parachain] 🙌 Starting consensus session on top of parent 0xbaddae254a66bc0372187d8b9bb0c6d0edf988706ff076c54606f9fb184ef9a6 (#5)    
+2026-09-12 11:05:38 [Relaychain] Received finalized block via RPC: #26 (0xd471…ddf1 -> 0x0c20…4cff)
+2026-09-12 11:05:39 [Parachain] 💤 Idle (1 peers), best: #5 (0xbadd…f9a6), finalized #4 (0x7cbb…22cb), ⬇ 66 B/s ⬆ 66 B/s    
+2026-09-12 11:05:41 [Parachain] 🎁 Prepared block for proposing at 6 (4363 ms) hash: 0x3707dd38afd031244bbbcd70019c37794c63b432385591cd9a66ca9731ee689a; parent_hash: 0xbadd…f9a6; end: NoMoreTransactions; extrinsics_count: 3    
+2026-09-12 11:05:41 [Parachain] 🔖 Pre-sealed block for proposal at 6. Hash now 0xcc0c8e2d730ed7d20984990d619106559c5bdf9bc4017b69d239d556af9cc1b4, previously 0x3707dd38afd031244bbbcd70019c37794c63b432385591cd9a66ca9731ee689a.
+2026-09-12 11:05:41 [Parachain] 🏆 Imported #6 (0xbadd…f9a6 → 0xcc0c…c1b4)    
+2026-09-12 11:05:42 [Relaychain] Received imported block via RPC: #29 (0x6a29…c22d -> 0x7a93…d780)
+2026-09-12 11:05:42 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.7978515625 storage_proof_kb=10.11328125
+2026-09-12 11:05:42 [Parachain] Compressed PoV size: 8.0498046875kb
+2026-09-12 11:05:44 [Parachain] 💤 Idle (1 peers), best: #6 (0xcc0c…c1b4), finalized #4 (0x7cbb…22cb), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:05:46 [Relaychain] Received finalized block via RPC: #27 (0x0c20…4cff -> 0xc6e0…9c59)
+2026-09-12 11:05:48 [Relaychain] Received imported block via RPC: #30 (0x7a93…d780 -> 0x650e…3e42)
+2026-09-12 11:05:48 [Parachain] Update at relay chain block #30 (0x650e…3e42) - backed: #6 (0xcc0c…c1b4)    
+2026-09-12 11:05:49 [Parachain] 💤 Idle (1 peers), best: #6 (0xcc0c…c1b4), finalized #4 (0x7cbb…22cb), ⬇ 0 ⬆ 0    
+2026-09-12 11:05:50 [Relaychain] Received finalized block via RPC: #28 (0xc6e0…9c59 -> 0x6a29…c22d)
+2026-09-12 11:05:54 [Relaychain] Received imported block via RPC: #31 (0x650e…3e42 -> 0x5e9a…a94a)
+2026-09-12 11:05:54 [Parachain] Update at relay chain block #31 (0x5e9a…a94a) - included: #6 (0xcc0c…c1b4)    
+2026-09-12 11:05:54 [Relaychain] Received imported block via RPC: #31 (0x650e…3e42 -> 0x21d3…774d)
+2026-09-12 11:05:54 [Parachain] Update at relay chain block #31 (0x21d3…774d) - included: #6 (0xcc0c…c1b4)    
+2026-09-12 11:05:55 [Parachain] 💤 Idle (1 peers), best: #6 (0xcc0c…c1b4), finalized #5 (0xbadd…f9a6), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:05:55 [Parachain] 🙌 Starting consensus session on top of parent 0xcc0c8e2d730ed7d20984990d619106559c5bdf9bc4017b69d239d556af9cc1b4 (#6)    
+2026-09-12 11:05:58 [Relaychain] Received finalized block via RPC: #29 (0x6a29…c22d -> 0x7a93…d780)
+2026-09-12 11:05:59 [Parachain] 🎁 Prepared block for proposing at 7 (4030 ms) hash: 0xc59c8b1670f638557b859d0b200764f7910ecbc9abe91c37bc33fb3778204df3; parent_hash: 0xcc0c…c1b4; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:05:59 [Parachain] 🔖 Pre-sealed block for proposal at 7. Hash now 0x05fac4fd265436d0a957cb576a14e792c16db11c324e9604ab5cd8dc35b741ce, previously 0xc59c8b1670f638557b859d0b200764f7910ecbc9abe91c37bc33fb3778204df3.
+2026-09-12 11:05:59 [Parachain] 🏆 Imported #7 (0xcc0c…c1b4 → 0x05fa…41ce)    
+2026-09-12 11:06:00 [Parachain] 💤 Idle (1 peers), best: #7 (0x05fa…41ce), finalized #5 (0xbadd…f9a6), ⬇ 0 ⬆ 0    
+2026-09-12 11:06:00 [Relaychain] Received imported block via RPC: #32 (0x5e9a…a94a -> 0xeeba…ef7c)
+2026-09-12 11:06:00 [Relaychain] Received imported block via RPC: #32 (0x5e9a…a94a -> 0x5636…1dbf)
+2026-09-12 11:06:00 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.4267578125
+2026-09-12 11:06:00 [Parachain] Compressed PoV size: 8.0263671875kb
+2026-09-12 11:06:02 [Parachain] 🙌 Starting consensus session on top of parent 0xcc0c8e2d730ed7d20984990d619106559c5bdf9bc4017b69d239d556af9cc1b4 (#6)    
+2026-09-12 11:06:02 [Relaychain] Received finalized block via RPC: #30 (0x7a93…d780 -> 0x650e…3e42)
+2026-09-12 11:06:05 [Parachain] 💤 Idle (1 peers), best: #7 (0x05fa…41ce), finalized #5 (0xbadd…f9a6), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:06:06 [Relaychain] Received imported block via RPC: #33 (0x5636…1dbf -> 0xb04d…03ab)
+2026-09-12 11:06:06 [Parachain] Update at relay chain block #33 (0xb04d…03ab) - backed: #7 (0x05fa…41ce)    
+2026-09-12 11:06:07 [Parachain] 🎁 Prepared block for proposing at 7 (4756 ms) hash: 0x7032f9ef7c4c027af8c29250beb1e6c34134a121ca15806d99b3e042da85fa89; parent_hash: 0xcc0c…c1b4; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:06:07 [Parachain] 🔖 Pre-sealed block for proposal at 7. Hash now 0x118a0453ab816b1ded79d341181f0aa845c1ecafadaae15eadaf4210fa621613, previously 0x7032f9ef7c4c027af8c29250beb1e6c34134a121ca15806d99b3e042da85fa89.
+2026-09-12 11:06:07 [Parachain] 🆕 Imported #7 (0xcc0c…c1b4 → 0x118a…1613)    
+2026-09-12 11:06:07 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.4267578125
+2026-09-12 11:06:07 [Parachain] Compressed PoV size: 8kb
+2026-09-12 11:06:10 [Parachain] 💤 Idle (1 peers), best: #7 (0x05fa…41ce), finalized #5 (0xbadd…f9a6), ⬇ 45 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:06:10 [Relaychain] Received finalized block via RPC: #31 (0x650e…3e42 -> 0x5e9a…a94a)
+2026-09-12 11:06:12 [Relaychain] Received imported block via RPC: #34 (0xb04d…03ab -> 0x0686…a934)
+2026-09-12 11:06:12 [Parachain] Update at relay chain block #34 (0x0686…a934) - included: #7 (0x05fa…41ce)    
+2026-09-12 11:06:13 [Parachain] 🙌 Starting consensus session on top of parent 0x05fac4fd265436d0a957cb576a14e792c16db11c324e9604ab5cd8dc35b741ce (#7)    
+2026-09-12 11:06:14 [Relaychain] Received finalized block via RPC: #32 (0x5e9a…a94a -> 0x5636…1dbf)
+2026-09-12 11:06:15 [Parachain] 💤 Idle (1 peers), best: #7 (0x05fa…41ce), finalized #6 (0xcc0c…c1b4), ⬇ 0 ⬆ 0    
+2026-09-12 11:06:18 [Relaychain] Received imported block via RPC: #35 (0x0686…a934 -> 0xc3b5…0388)
+2026-09-12 11:06:18 [Relaychain] Received imported block via RPC: #35 (0x0686…a934 -> 0x2507…d4ce)
+2026-09-12 11:06:18 [Parachain] 🎁 Prepared block for proposing at 8 (4178 ms) hash: 0x0eb25995f411c40473feb33fc65f57db83a04b50196f00af4b5221dd8bcfba44; parent_hash: 0x05fa…41ce; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:06:18 [Parachain] 🔖 Pre-sealed block for proposal at 8. Hash now 0x752cf9d833d996eaa60305a1a578175fac7939ca854dbcd8afbd61fe6e27dff8, previously 0x0eb25995f411c40473feb33fc65f57db83a04b50196f00af4b5221dd8bcfba44.
+2026-09-12 11:06:18 [Parachain] 🏆 Imported #8 (0x05fa…41ce → 0x752c…dff8)    
+2026-09-12 11:06:18 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.0751953125
+2026-09-12 11:06:18 [Parachain] Compressed PoV size: 7.57421875kb
+2026-09-12 11:06:20 [Parachain] 💤 Idle (1 peers), best: #8 (0x752c…dff8), finalized #6 (0xcc0c…c1b4), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:06:23 [Relaychain] Received finalized block via RPC: #33 (0x5636…1dbf -> 0xb04d…03ab)
+2026-09-12 11:06:24 [Relaychain] Received imported block via RPC: #36 (0xc3b5…0388 -> 0x15ec…9b84)
+2026-09-12 11:06:24 [Parachain] Update at relay chain block #36 (0x15ec…9b84) - backed: #8 (0x752c…dff8)    
+2026-09-12 11:06:25 [Parachain] 💤 Idle (1 peers), best: #8 (0x752c…dff8), finalized #6 (0xcc0c…c1b4), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:06:27 [Relaychain] Received finalized block via RPC: #34 (0xb04d…03ab -> 0x0686…a934)
+2026-09-12 11:06:30 [Parachain] 💤 Idle (1 peers), best: #8 (0x752c…dff8), finalized #7 (0x05fa…41ce), ⬇ 0 ⬆ 0    
+2026-09-12 11:06:30 [Relaychain] Received imported block via RPC: #37 (0x15ec…9b84 -> 0x791e…d6c8)
+2026-09-12 11:06:30 [Parachain] Update at relay chain block #37 (0x791e…d6c8) - included: #8 (0x752c…dff8)    
+2026-09-12 11:06:31 [Parachain] 🙌 Starting consensus session on top of parent 0x752cf9d833d996eaa60305a1a578175fac7939ca854dbcd8afbd61fe6e27dff8 (#8)    
+2026-09-12 11:06:35 [Parachain] 💤 Idle (1 peers), best: #8 (0x752c…dff8), finalized #7 (0x05fa…41ce), ⬇ 0 ⬆ 0    
+2026-09-12 11:06:35 [Relaychain] Received finalized block via RPC: #35 (0x0686…a934 -> 0xc3b5…0388)
+2026-09-12 11:06:35 [Parachain] 🎁 Prepared block for proposing at 9 (3935 ms) hash: 0xa84600df85c2532501699b5fbf11bd25624285360f5b638f8069db371aef256e; parent_hash: 0x752c…dff8; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:06:35 [Parachain] 🔖 Pre-sealed block for proposal at 9. Hash now 0x670959b432fc5ad00c770ebec5dc8f4dff5f92daefcce84ba439e538c6f75303, previously 0xa84600df85c2532501699b5fbf11bd25624285360f5b638f8069db371aef256e.
+2026-09-12 11:06:35 [Parachain] 🏆 Imported #9 (0x752c…dff8 → 0x6709…5303)    
+2026-09-12 11:06:36 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.0751953125
+2026-09-12 11:06:36 [Parachain] Compressed PoV size: 7.50390625kb
+2026-09-12 11:06:36 [Relaychain] Received imported block via RPC: #38 (0x791e…d6c8 -> 0x3294…8a78)
+2026-09-12 11:06:39 [Relaychain] Received finalized block via RPC: #36 (0xc3b5…0388 -> 0x15ec…9b84)
+2026-09-12 11:06:40 [Parachain] 💤 Idle (1 peers), best: #9 (0x6709…5303), finalized #7 (0x05fa…41ce), ⬇ 98 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:06:42 [Relaychain] Received imported block via RPC: #39 (0x3294…8a78 -> 0x3dd7…dbfb)
+2026-09-12 11:06:42 [Parachain] Update at relay chain block #39 (0x3dd7…dbfb) - backed: #9 (0x6709…5303)    
+2026-09-12 11:06:45 [Parachain] 💤 Idle (1 peers), best: #9 (0x6709…5303), finalized #7 (0x05fa…41ce), ⬇ 0 ⬆ 0    
+2026-09-12 11:06:47 [Relaychain] Received finalized block via RPC: #37 (0x15ec…9b84 -> 0x791e…d6c8)
+2026-09-12 11:06:48 [Relaychain] Received imported block via RPC: #40 (0x3dd7…dbfb -> 0xe5d8…e2f9)
+2026-09-12 11:06:48 [Parachain] Update at relay chain block #40 (0xe5d8…e2f9) - included: #9 (0x6709…5303)    
+2026-09-12 11:06:49 [Parachain] 🙌 Starting consensus session on top of parent 0x670959b432fc5ad00c770ebec5dc8f4dff5f92daefcce84ba439e538c6f75303 (#9)    
+2026-09-12 11:06:50 [Parachain] 💤 Idle (1 peers), best: #9 (0x6709…5303), finalized #8 (0x752c…dff8), ⬇ 0 ⬆ 0    
+2026-09-12 11:06:51 [Relaychain] Received finalized block via RPC: #38 (0x791e…d6c8 -> 0x3294…8a78)
+2026-09-12 11:06:53 [Parachain] 🎁 Prepared block for proposing at 10 (4047 ms) hash: 0xda0681782d83c6a4d4540c8cfa9876c8680d684415913076a9c434d8ca111c36; parent_hash: 0x6709…5303; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:06:53 [Parachain] 🔖 Pre-sealed block for proposal at 10. Hash now 0x2975ff6ce9cc42ca1d02e43d6fcdeb59dc333101000195497521075fe10884f2, previously 0xda0681782d83c6a4d4540c8cfa9876c8680d684415913076a9c434d8ca111c36.
+2026-09-12 11:06:53 [Parachain] 🏆 Imported #10 (0x6709…5303 → 0x2975…84f2)    
+2026-09-12 11:06:54 [Relaychain] Received imported block via RPC: #41 (0xe5d8…e2f9 -> 0x1459…e121)
+2026-09-12 11:06:54 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.1396484375
+2026-09-12 11:06:54 [Parachain] Compressed PoV size: 7.5029296875kb
+2026-09-12 11:06:55 [Parachain] 💤 Idle (1 peers), best: #10 (0x2975…84f2), finalized #8 (0x752c…dff8), ⬇ 45 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:06:55 [Parachain] 🙌 Starting consensus session on top of parent 0x670959b432fc5ad00c770ebec5dc8f4dff5f92daefcce84ba439e538c6f75303 (#9)    
+2026-09-12 11:06:59 [Relaychain] Received finalized block via RPC: #39 (0x3294…8a78 -> 0x3dd7…dbfb)
+2026-09-12 11:06:59 [Parachain] 🎁 Prepared block for proposing at 10 (4052 ms) hash: 0x29d648f5ba50d18e40f20030dc0659998f2124295cf1bf7f90d48da545e1463f; parent_hash: 0x6709…5303; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:07:00 [Parachain] 🔖 Pre-sealed block for proposal at 10. Hash now 0x2185ee8dbd97c920f869fc66fcc462d83293c8894286cfaeeb87858de58814a7, previously 0x29d648f5ba50d18e40f20030dc0659998f2124295cf1bf7f90d48da545e1463f.
+2026-09-12 11:07:00 [Parachain] 💤 Idle (1 peers), best: #10 (0x2975…84f2), finalized #8 (0x752c…dff8), ⬇ 0 ⬆ 0    
+2026-09-12 11:07:00 [Relaychain] Received imported block via RPC: #42 (0x1459…e121 -> 0xc8c2…ccc2)
+2026-09-12 11:07:00 [Parachain] 🆕 Imported #10 (0x6709…5303 → 0x2185…14a7)    
+2026-09-12 11:07:00 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.1396484375
+2026-09-12 11:07:00 [Parachain] Compressed PoV size: 7.90234375kb
+2026-09-12 11:07:03 [Relaychain] Received finalized block via RPC: #40 (0x3dd7…dbfb -> 0xe5d8…e2f9)
+2026-09-12 11:07:05 [Parachain] 💤 Idle (1 peers), best: #10 (0x2975…84f2), finalized #9 (0x6709…5303), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:07:06 [Relaychain] Received imported block via RPC: #43 (0xc8c2…ccc2 -> 0x2dfd…54ba)
+2026-09-12 11:07:06 [Parachain] Update at relay chain block #43 (0x2dfd…54ba) - backed: #10 (0x2185…14a7)    
+2026-09-12 11:07:10 [Parachain] 💤 Idle (1 peers), best: #10 (0x2975…84f2), finalized #9 (0x6709…5303), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:07:11 [Relaychain] Received finalized block via RPC: #41 (0xe5d8…e2f9 -> 0x1459…e121)
+2026-09-12 11:07:12 [Relaychain] Received imported block via RPC: #44 (0x2dfd…54ba -> 0xc7ce…6314)
+2026-09-12 11:07:12 [Parachain] Update at relay chain block #44 (0xc7ce…6314) - included: #10 (0x2185…14a7)    
+2026-09-12 11:07:12 [Parachain] ♻️  Reorg on #10,0x2975…84f2 to #10,0x2185…14a7, common ancestor #9,0x6709…5303    
+2026-09-12 11:07:15 [Parachain] 💤 Idle (1 peers), best: #10 (0x2185…14a7), finalized #9 (0x6709…5303), ⬇ 0 ⬆ 0    
+2026-09-12 11:07:15 [Relaychain] Received finalized block via RPC: #42 (0x1459…e121 -> 0xc8c2…ccc2)
+2026-09-12 11:07:18 [Relaychain] Received imported block via RPC: #45 (0xc7ce…6314 -> 0xf33a…4461)
+2026-09-12 11:07:19 [Parachain] 🙌 Starting consensus session on top of parent 0x2185ee8dbd97c920f869fc66fcc462d83293c8894286cfaeeb87858de58814a7 (#10)    
+2026-09-12 11:07:20 [Parachain] 💤 Idle (1 peers), best: #10 (0x2185…14a7), finalized #9 (0x6709…5303), ⬇ 0 ⬆ 0    
+2026-09-12 11:07:23 [Relaychain] Received finalized block via RPC: #43 (0xc8c2…ccc2 -> 0x2dfd…54ba)
+2026-09-12 11:07:24 [Relaychain] Received imported block via RPC: #46 (0xf33a…4461 -> 0xa48f…9b2f)
+2026-09-12 11:07:24 [Relaychain] Received imported block via RPC: #46 (0xf33a…4461 -> 0xd766…e576)
+2026-09-12 11:07:24 [Parachain] 🎁 Prepared block for proposing at 11 (4481 ms) hash: 0x0cbba0e6d9fe3e7c351e13a3cb900ad646d2be5d0d057cdcc2500b0bb21db14b; parent_hash: 0x2185…14a7; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:07:24 [Parachain] 🔖 Pre-sealed block for proposal at 11. Hash now 0xcbf3af6ebac6c201cca5aebe074579f91eb6a9867f816b94af4997519a98329a, previously 0x0cbba0e6d9fe3e7c351e13a3cb900ad646d2be5d0d057cdcc2500b0bb21db14b.
+2026-09-12 11:07:24 [Parachain] 🏆 Imported #11 (0x2185…14a7 → 0xcbf3…329a)    
+2026-09-12 11:07:24 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.099609375
+2026-09-12 11:07:24 [Parachain] Compressed PoV size: 7.578125kb
+2026-09-12 11:07:25 [Parachain] 💤 Idle (1 peers), best: #11 (0xcbf3…329a), finalized #9 (0x6709…5303), ⬇ 45 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:07:27 [Relaychain] Received finalized block via RPC: #44 (0x2dfd…54ba -> 0xc7ce…6314)
+2026-09-12 11:07:30 [Parachain] 💤 Idle (1 peers), best: #11 (0xcbf3…329a), finalized #10 (0x2185…14a7), ⬇ 0 ⬆ 0    
+2026-09-12 11:07:30 [Relaychain] Received imported block via RPC: #47 (0xa48f…9b2f -> 0x1318…5e1a)
+2026-09-12 11:07:30 [Parachain] Update at relay chain block #47 (0x1318…5e1a) - backed: #11 (0xcbf3…329a)    
+2026-09-12 11:07:35 [Parachain] 💤 Idle (1 peers), best: #11 (0xcbf3…329a), finalized #10 (0x2185…14a7), ⬇ 0 ⬆ 0    
+2026-09-12 11:07:35 [Relaychain] Received finalized block via RPC: #45 (0xc7ce…6314 -> 0xf33a…4461)
+2026-09-12 11:07:36 [Relaychain] Received imported block via RPC: #48 (0x1318…5e1a -> 0xd7c1…239f)
+2026-09-12 11:07:36 [Parachain] Update at relay chain block #48 (0xd7c1…239f) - included: #11 (0xcbf3…329a)    
+2026-09-12 11:07:37 [Parachain] 🙌 Starting consensus session on top of parent 0xcbf3af6ebac6c201cca5aebe074579f91eb6a9867f816b94af4997519a98329a (#11)    
+2026-09-12 11:07:39 [Relaychain] Received finalized block via RPC: #46 (0xf33a…4461 -> 0xa48f…9b2f)
+2026-09-12 11:07:40 [Parachain] 💤 Idle (1 peers), best: #11 (0xcbf3…329a), finalized #10 (0x2185…14a7), ⬇ 66 B/s ⬆ 66 B/s    
+2026-09-12 11:07:41 [Parachain] 🎁 Prepared block for proposing at 12 (4023 ms) hash: 0xadde09229d5052899376d0c0667e1c19cfc2de8e34b9e94e2dfde0721cd6f96a; parent_hash: 0xcbf3…329a; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:07:41 [Parachain] 🔖 Pre-sealed block for proposal at 12. Hash now 0x524256db381565529c42309fb4e3d5fd8d862b19378f14d624f09a2eed7d4e67, previously 0xadde09229d5052899376d0c0667e1c19cfc2de8e34b9e94e2dfde0721cd6f96a.
+2026-09-12 11:07:41 [Parachain] 🏆 Imported #12 (0xcbf3…329a → 0x5242…4e67)    
+2026-09-12 11:07:42 [Relaychain] Received imported block via RPC: #49 (0xd7c1…239f -> 0x1898…3cd1)
+2026-09-12 11:07:42 [Relaychain] Received imported block via RPC: #49 (0xd7c1…239f -> 0xf762…f251)
+2026-09-12 11:07:42 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.171875
+2026-09-12 11:07:42 [Parachain] Compressed PoV size: 7.5810546875kb
+2026-09-12 11:07:45 [Parachain] 💤 Idle (1 peers), best: #12 (0x5242…4e67), finalized #10 (0x2185…14a7), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:07:47 [Relaychain] Received finalized block via RPC: #47 (0xa48f…9b2f -> 0x1318…5e1a)
+2026-09-12 11:07:48 [Relaychain] Received imported block via RPC: #50 (0x1898…3cd1 -> 0xbd8b…dfa0)
+2026-09-12 11:07:48 [Parachain] Update at relay chain block #50 (0xbd8b…dfa0) - backed: #12 (0x5242…4e67)    
+2026-09-12 11:07:50 [Parachain] 💤 Idle (1 peers), best: #12 (0x5242…4e67), finalized #10 (0x2185…14a7), ⬇ 0 ⬆ 0    
+2026-09-12 11:07:51 [Relaychain] Received finalized block via RPC: #48 (0x1318…5e1a -> 0xd7c1…239f)
+2026-09-12 11:07:54 [Relaychain] Received imported block via RPC: #51 (0xbd8b…dfa0 -> 0x9dbe…51fc)
+2026-09-12 11:07:54 [Parachain] Update at relay chain block #51 (0x9dbe…51fc) - included: #12 (0x5242…4e67)    
+2026-09-12 11:07:55 [Parachain] 💤 Idle (1 peers), best: #12 (0x5242…4e67), finalized #11 (0xcbf3…329a), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:07:55 [Parachain] 🙌 Starting consensus session on top of parent 0x524256db381565529c42309fb4e3d5fd8d862b19378f14d624f09a2eed7d4e67 (#12)    
+2026-09-12 11:07:59 [Relaychain] Received finalized block via RPC: #49 (0xd7c1…239f -> 0x1898…3cd1)
+2026-09-12 11:08:00 [Parachain] 💤 Idle (1 peers), best: #12 (0x5242…4e67), finalized #11 (0xcbf3…329a), ⬇ 0 ⬆ 0    
+2026-09-12 11:08:00 [Relaychain] Received imported block via RPC: #52 (0x9dbe…51fc -> 0x87cf…6669)
+2026-09-12 11:08:00 [Relaychain] Received imported block via RPC: #52 (0x9dbe…51fc -> 0xf83f…262e)
+2026-09-12 11:08:00 [Parachain] 🎁 Prepared block for proposing at 13 (5025 ms) hash: 0x0161b7fe89dfb83b60e514b22d2a1c0b64e9b800d3e7b6d6e56b31687e9f81d4; parent_hash: 0x5242…4e67; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:08:00 [Parachain] 🔖 Pre-sealed block for proposal at 13. Hash now 0xb81985dc440eac96c62421d56b0bc5208ab34bd2b7f6f883219bee2b057f0d9d, previously 0x0161b7fe89dfb83b60e514b22d2a1c0b64e9b800d3e7b6d6e56b31687e9f81d4.
+2026-09-12 11:08:00 [Parachain] 🏆 Imported #13 (0x5242…4e67 → 0xb819…0d9d)    
+2026-09-12 11:08:01 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.0751953125
+2026-09-12 11:08:01 [Parachain] Compressed PoV size: 7.849609375kb
+2026-09-12 11:08:03 [Relaychain] Received finalized block via RPC: #50 (0x1898…3cd1 -> 0xbd8b…dfa0)
+2026-09-12 11:08:05 [Parachain] 💤 Idle (1 peers), best: #13 (0xb819…0d9d), finalized #11 (0xcbf3…329a), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:08:06 [Relaychain] Received imported block via RPC: #53 (0x87cf…6669 -> 0x052b…d082)
+2026-09-12 11:08:06 [Parachain] Update at relay chain block #53 (0x052b…d082) - backed: #13 (0xb819…0d9d)    
+2026-09-12 11:08:10 [Parachain] 💤 Idle (1 peers), best: #13 (0xb819…0d9d), finalized #11 (0xcbf3…329a), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:08:11 [Relaychain] Received finalized block via RPC: #51 (0xbd8b…dfa0 -> 0x9dbe…51fc)
+2026-09-12 11:08:12 [Relaychain] Received imported block via RPC: #54 (0x052b…d082 -> 0xf0f5…ee21)
+2026-09-12 11:08:12 [Parachain] Update at relay chain block #54 (0xf0f5…ee21) - included: #13 (0xb819…0d9d)    
+2026-09-12 11:08:12 [Relaychain] Received imported block via RPC: #54 (0x052b…d082 -> 0x3ab9…5e8f)
+2026-09-12 11:08:12 [Parachain] Update at relay chain block #54 (0x3ab9…5e8f) - included: #13 (0xb819…0d9d)    
+2026-09-12 11:08:15 [Parachain] 💤 Idle (1 peers), best: #13 (0xb819…0d9d), finalized #12 (0x5242…4e67), ⬇ 0 ⬆ 0    
+2026-09-12 11:08:15 [Relaychain] Received finalized block via RPC: #52 (0x9dbe…51fc -> 0x87cf…6669)
+2026-09-12 11:08:18 [Relaychain] Received imported block via RPC: #55 (0xf0f5…ee21 -> 0xfc88…dd64)
+2026-09-12 11:08:20 [Parachain] 💤 Idle (1 peers), best: #13 (0xb819…0d9d), finalized #12 (0x5242…4e67), ⬇ 0 ⬆ 0    
+2026-09-12 11:08:20 [Parachain] 🙌 Starting consensus session on top of parent 0xb81985dc440eac96c62421d56b0bc5208ab34bd2b7f6f883219bee2b057f0d9d (#13)    
+2026-09-12 11:08:23 [Relaychain] Received finalized block via RPC: #53 (0x87cf…6669 -> 0x052b…d082)
+2026-09-12 11:08:24 [Relaychain] Received imported block via RPC: #56 (0xfc88…dd64 -> 0xfdd7…f1b3)
+2026-09-12 11:08:25 [Parachain] 💤 Idle (1 peers), best: #13 (0xb819…0d9d), finalized #12 (0x5242…4e67), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:08:27 [Relaychain] Received finalized block via RPC: #54 (0x052b…d082 -> 0xf0f5…ee21)
+2026-09-12 11:08:27 [Parachain] 🎁 Prepared block for proposing at 14 (7534 ms) hash: 0xbfcc0e617e637b10ace146ed9aa95d038f4d398f88effe9fc6cb1184718ac9e5; parent_hash: 0xb819…0d9d; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:08:27 [Parachain] 🔖 Pre-sealed block for proposal at 14. Hash now 0x8d386e5d6a0c4280079d10941a5caa3775a99483421f78278c115284ea5e365d, previously 0xbfcc0e617e637b10ace146ed9aa95d038f4d398f88effe9fc6cb1184718ac9e5.
+2026-09-12 11:08:28 [Parachain] 🏆 Imported #14 (0xb819…0d9d → 0x8d38…365d)    
+2026-09-12 11:08:29 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.107421875
+2026-09-12 11:08:29 [Parachain] Compressed PoV size: 7.5791015625kb
+2026-09-12 11:08:29 [Parachain] Failed to query claim queue runtime API error=JsonRpcError(Call(ErrorObject { code: ServerError(4003), message: "Client error: UnknownBlock: State already discarded for 0x3ab9222467f7deb79bbc034916a6f8035f9333a51306e0c065acad2d76325e8f", data: None })) relay_parent=0x3ab9222467f7deb79bbc034916a6f8035f9333a51306e0c065acad2d76325e8f
+2026-09-12 11:08:30 [Parachain] 💤 Idle (1 peers), best: #14 (0x8d38…365d), finalized #13 (0xb819…0d9d), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:08:30 [Relaychain] Received imported block via RPC: #57 (0xfdd7…f1b3 -> 0x7637…d115)
+2026-09-12 11:08:30 [Relaychain] Collation wasn't advertised to any validator. candidate_hash=0xf335841e26ba37ed360411a68259614e20f8d93df772464ab27169dc662d7889 pov_hash=0x493495a042c226f1fdf19484a99636d5cb356042dc6ce53b8c90287ea0a5ee63 traceID=323280274376135015109949913119552266574
+2026-09-12 11:08:35 [Parachain] 💤 Idle (1 peers), best: #14 (0x8d38…365d), finalized #13 (0xb819…0d9d), ⬇ 0 ⬆ 0    
+2026-09-12 11:08:35 [Relaychain] Received finalized block via RPC: #55 (0xf0f5…ee21 -> 0xfc88…dd64)
+2026-09-12 11:08:36 [Parachain] 🙌 Starting consensus session on top of parent 0xb81985dc440eac96c62421d56b0bc5208ab34bd2b7f6f883219bee2b057f0d9d (#13)    
+2026-09-12 11:08:36 [Relaychain] Received imported block via RPC: #58 (0x7637…d115 -> 0xaa63…f11e)
+2026-09-12 11:08:39 [Relaychain] Received finalized block via RPC: #56 (0xfc88…dd64 -> 0xfdd7…f1b3)
+2026-09-12 11:08:40 [Parachain] 💤 Idle (1 peers), best: #14 (0x8d38…365d), finalized #13 (0xb819…0d9d), ⬇ 0.7kiB/s ⬆ 0.7kiB/s    
+2026-09-12 11:08:40 [Parachain] 🎁 Prepared block for proposing at 14 (4521 ms) hash: 0x511f69f4483878fc9a4e0bd85c5f5e35bd85153244ac62b3f3f7e25b8d872484; parent_hash: 0xb819…0d9d; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:08:40 [Parachain] 🔖 Pre-sealed block for proposal at 14. Hash now 0x16551c773a5e71ac47f6b566644952718958f331903b8705a90b88aa119e0bdf, previously 0x511f69f4483878fc9a4e0bd85c5f5e35bd85153244ac62b3f3f7e25b8d872484.
+2026-09-12 11:08:40 [Parachain] 🆕 Imported #14 (0xb819…0d9d → 0x1655…0bdf)    
+2026-09-12 11:08:41 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.107421875
+2026-09-12 11:08:41 [Parachain] Compressed PoV size: 7.580078125kb
+2026-09-12 11:08:42 [Relaychain] Received imported block via RPC: #59 (0xaa63…f11e -> 0x9bb8…d902)
+2026-09-12 11:08:42 [Parachain] Update at relay chain block #59 (0x9bb8…d902) - backed: #14 (0x1655…0bdf)    
+2026-09-12 11:08:45 [Parachain] 💤 Idle (1 peers), best: #14 (0x8d38…365d), finalized #13 (0xb819…0d9d), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:08:47 [Relaychain] Received finalized block via RPC: #57 (0xfdd7…f1b3 -> 0x7637…d115)
+2026-09-12 11:08:48 [Relaychain] Received imported block via RPC: #60 (0x9bb8…d902 -> 0x1bc4…54c6)
+2026-09-12 11:08:48 [Parachain] Update at relay chain block #60 (0x1bc4…54c6) - included: #14 (0x1655…0bdf)    
+2026-09-12 11:08:48 [Parachain] ♻️  Reorg on #14,0x8d38…365d to #14,0x1655…0bdf, common ancestor #13,0xb819…0d9d    
+2026-09-12 11:08:49 [Parachain] 🙌 Starting consensus session on top of parent 0x16551c773a5e71ac47f6b566644952718958f331903b8705a90b88aa119e0bdf (#14)    
+2026-09-12 11:08:50 [Parachain] 💤 Idle (1 peers), best: #14 (0x1655…0bdf), finalized #13 (0xb819…0d9d), ⬇ 0 ⬆ 0    
+2026-09-12 11:08:51 [Relaychain] Received finalized block via RPC: #58 (0x7637…d115 -> 0xaa63…f11e)
+2026-09-12 11:08:54 [Relaychain] Received imported block via RPC: #61 (0x1bc4…54c6 -> 0x3a22…9f97)
+2026-09-12 11:08:54 [Parachain] 🎁 Prepared block for proposing at 15 (4601 ms) hash: 0x57430f022dcbf7e5789ce9a0e0295ed76b144575fccff3ec7cddda2a09fa6798; parent_hash: 0x1655…0bdf; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:08:54 [Parachain] 🔖 Pre-sealed block for proposal at 15. Hash now 0x890aa255070eb1db0deb308c43ec81c05d4036d37e8768c660159ab96a0d8149, previously 0x57430f022dcbf7e5789ce9a0e0295ed76b144575fccff3ec7cddda2a09fa6798.
+2026-09-12 11:08:54 [Parachain] 🏆 Imported #15 (0x1655…0bdf → 0x890a…8149)    
+2026-09-12 11:08:55 [Parachain] 💤 Idle (1 peers), best: #15 (0x890a…8149), finalized #13 (0xb819…0d9d), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:08:55 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.0673828125
+2026-09-12 11:08:55 [Parachain] Compressed PoV size: 7.4443359375kb
+2026-09-12 11:08:57 [Parachain] 🙌 Starting consensus session on top of parent 0x16551c773a5e71ac47f6b566644952718958f331903b8705a90b88aa119e0bdf (#14)    
+2026-09-12 11:08:59 [Relaychain] Received finalized block via RPC: #59 (0xaa63…f11e -> 0x9bb8…d902)
+2026-09-12 11:09:00 [Relaychain] Received imported block via RPC: #62 (0x3a22…9f97 -> 0x565e…df63)
+2026-09-12 11:09:00 [Parachain] 💤 Idle (1 peers), best: #15 (0x890a…8149), finalized #13 (0xb819…0d9d), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:09:01 [Parachain] 🎁 Prepared block for proposing at 15 (4610 ms) hash: 0x88881cb9640b181603923bb8807e15e6d7dd0ed17342c6b994c88df307948ef8; parent_hash: 0x1655…0bdf; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:09:01 [Parachain] 🔖 Pre-sealed block for proposal at 15. Hash now 0xfc0b6536c2f70d68884efd15aaf49efa722b68b7627be3c46559648f7475a97f, previously 0x88881cb9640b181603923bb8807e15e6d7dd0ed17342c6b994c88df307948ef8.
+2026-09-12 11:09:01 [Parachain] 🆕 Imported #15 (0x1655…0bdf → 0xfc0b…a97f)    
+2026-09-12 11:09:02 [Parachain] PoV size header_kb=0.216796875 extrinsics_kb=3.6552734375 storage_proof_kb=9.0673828125
+2026-09-12 11:09:02 [Parachain] Compressed PoV size: 7.81640625kb
+2026-09-12 11:09:03 [Relaychain] Received finalized block via RPC: #60 (0x9bb8…d902 -> 0x1bc4…54c6)
+2026-09-12 11:09:05 [Parachain] 💤 Idle (1 peers), best: #15 (0x890a…8149), finalized #14 (0x1655…0bdf), ⬇ 32 B/s ⬆ 0.8kiB/s    
+2026-09-12 11:09:06 [Relaychain] Received imported block via RPC: #63 (0x565e…df63 -> 0x0710…6839)
+2026-09-12 11:09:06 [Parachain] Update at relay chain block #63 (0x0710…6839) - backed: #15 (0xfc0b…a97f)    
+2026-09-12 11:09:10 [Parachain] 💤 Idle (1 peers), best: #15 (0x890a…8149), finalized #14 (0x1655…0bdf), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:09:11 [Relaychain] Received finalized block via RPC: #61 (0x1bc4…54c6 -> 0x3a22…9f97)
+2026-09-12 11:09:12 [Relaychain] Received imported block via RPC: #64 (0x0710…6839 -> 0xa628…7535)
+2026-09-12 11:09:12 [Parachain] Update at relay chain block #64 (0xa628…7535) - included: #15 (0xfc0b…a97f)    
+2026-09-12 11:09:12 [Parachain] ♻️  Reorg on #15,0x890a…8149 to #15,0xfc0b…a97f, common ancestor #14,0x1655…0bdf    
+2026-09-12 11:09:15 [Parachain] 💤 Idle (1 peers), best: #15 (0xfc0b…a97f), finalized #14 (0x1655…0bdf), ⬇ 0 ⬆ 0    
+2026-09-12 11:09:15 [Relaychain] Received finalized block via RPC: #62 (0x3a22…9f97 -> 0x565e…df63)
+2026-09-12 11:09:18 [Relaychain] Received imported block via RPC: #65 (0xa628…7535 -> 0x5cd2…ca4a)
+2026-09-12 11:09:19 [Parachain] 🙌 Starting consensus session on top of parent 0xfc0b6536c2f70d68884efd15aaf49efa722b68b7627be3c46559648f7475a97f (#15)    
+2026-09-12 11:09:20 [Parachain] 💤 Idle (1 peers), best: #15 (0xfc0b…a97f), finalized #14 (0x1655…0bdf), ⬇ 0 ⬆ 0    
+2026-09-12 11:09:23 [Relaychain] Received finalized block via RPC: #63 (0x565e…df63 -> 0x0710…6839)
+2026-09-12 11:09:24 [Relaychain] Received imported block via RPC: #66 (0x5cd2…ca4a -> 0xf575…518f)
+2026-09-12 11:09:24 [Parachain] 🎁 Prepared block for proposing at 16 (4403 ms) hash: 0xf41190112469b7cfea9e555a2fdf20ca2d751db48bee9b62e58ff25f498d9322; parent_hash: 0xfc0b…a97f; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:09:24 [Parachain] 🔖 Pre-sealed block for proposal at 16. Hash now 0x82f2d0c1a3fc9589a7d53b442c68e988a4943cd576074f9291b87500cb24e0a3, previously 0xf41190112469b7cfea9e555a2fdf20ca2d751db48bee9b62e58ff25f498d9322.
+2026-09-12 11:09:24 [Parachain] 🏆 Imported #16 (0xfc0b…a97f → 0x82f2…e0a3)    
+2026-09-12 11:09:24 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6552734375 storage_proof_kb=9.107421875
+2026-09-12 11:09:24 [Parachain] Compressed PoV size: 7.5185546875kb
+2026-09-12 11:09:25 [Parachain] 💤 Idle (1 peers), best: #16 (0x82f2…e0a3), finalized #14 (0x1655…0bdf), ⬇ 45 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:09:27 [Relaychain] Received finalized block via RPC: #64 (0x0710…6839 -> 0xa628…7535)
+2026-09-12 11:09:30 [Relaychain] Received imported block via RPC: #67 (0xf575…518f -> 0xa6a4…fad8)
+2026-09-12 11:09:30 [Parachain] Update at relay chain block #67 (0xa6a4…fad8) - backed: #16 (0x82f2…e0a3)    
+2026-09-12 11:09:30 [Parachain] 💤 Idle (1 peers), best: #16 (0x82f2…e0a3), finalized #15 (0xfc0b…a97f), ⬇ 0 ⬆ 0    
+2026-09-12 11:09:35 [Parachain] 💤 Idle (1 peers), best: #16 (0x82f2…e0a3), finalized #15 (0xfc0b…a97f), ⬇ 0 ⬆ 0    
+2026-09-12 11:09:35 [Relaychain] Received finalized block via RPC: #65 (0xa628…7535 -> 0x5cd2…ca4a)
+2026-09-12 11:09:36 [Relaychain] Received imported block via RPC: #68 (0xa6a4…fad8 -> 0xd037…7f8c)
+2026-09-12 11:09:36 [Parachain] Update at relay chain block #68 (0xd037…7f8c) - included: #16 (0x82f2…e0a3)    
+2026-09-12 11:09:37 [Parachain] 🙌 Starting consensus session on top of parent 0x82f2d0c1a3fc9589a7d53b442c68e988a4943cd576074f9291b87500cb24e0a3 (#16)    
+2026-09-12 11:09:39 [Relaychain] Received finalized block via RPC: #66 (0x5cd2…ca4a -> 0xf575…518f)
+2026-09-12 11:09:40 [Parachain] 💤 Idle (1 peers), best: #16 (0x82f2…e0a3), finalized #15 (0xfc0b…a97f), ⬇ 66 B/s ⬆ 66 B/s    
+2026-09-12 11:09:42 [Relaychain] Received imported block via RPC: #69 (0xd037…7f8c -> 0xa877…ae4f)
+2026-09-12 11:09:42 [Parachain] 🎁 Prepared block for proposing at 17 (4671 ms) hash: 0xc720e7b0b66cc16e6f6e38dcd31903f27f559dc3da9d799e5f8b5d954ed36a6e; parent_hash: 0x82f2…e0a3; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:09:42 [Parachain] 🔖 Pre-sealed block for proposal at 17. Hash now 0xa3385de71182b48ed8e6f3df09fb7db3f695244e02eafb6d93990026f7cc1fdb, previously 0xc720e7b0b66cc16e6f6e38dcd31903f27f559dc3da9d799e5f8b5d954ed36a6e.
+2026-09-12 11:09:42 [Parachain] 🏆 Imported #17 (0x82f2…e0a3 → 0xa338…1fdb)    
+2026-09-12 11:09:43 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.140625
+2026-09-12 11:09:43 [Parachain] Compressed PoV size: 7.5302734375kb
+2026-09-12 11:09:45 [Parachain] 💤 Idle (1 peers), best: #17 (0xa338…1fdb), finalized #15 (0xfc0b…a97f), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:09:47 [Relaychain] Received finalized block via RPC: #67 (0xf575…518f -> 0xa6a4…fad8)
+2026-09-12 11:09:48 [Relaychain] Received imported block via RPC: #70 (0xa877…ae4f -> 0x9267…85f6)
+2026-09-12 11:09:48 [Parachain] Update at relay chain block #70 (0x9267…85f6) - backed: #17 (0xa338…1fdb)    
+2026-09-12 11:09:50 [Parachain] 💤 Idle (1 peers), best: #17 (0xa338…1fdb), finalized #15 (0xfc0b…a97f), ⬇ 0 ⬆ 0    
+2026-09-12 11:09:51 [Relaychain] Received finalized block via RPC: #68 (0xa6a4…fad8 -> 0xd037…7f8c)
+2026-09-12 11:09:54 [Relaychain] Received imported block via RPC: #71 (0x9267…85f6 -> 0x7442…18dd)
+2026-09-12 11:09:54 [Parachain] Update at relay chain block #71 (0x7442…18dd) - included: #17 (0xa338…1fdb)    
+2026-09-12 11:09:55 [Parachain] 💤 Idle (1 peers), best: #17 (0xa338…1fdb), finalized #16 (0x82f2…e0a3), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:09:56 [Parachain] 🙌 Starting consensus session on top of parent 0xa3385de71182b48ed8e6f3df09fb7db3f695244e02eafb6d93990026f7cc1fdb (#17)    
+2026-09-12 11:09:59 [Relaychain] Received finalized block via RPC: #69 (0xd037…7f8c -> 0xa877…ae4f)
+2026-09-12 11:10:00 [Relaychain] Received imported block via RPC: #72 (0x7442…18dd -> 0x032b…6d7b)
+2026-09-12 11:10:00 [Parachain] 💤 Idle (1 peers), best: #17 (0xa338…1fdb), finalized #16 (0x82f2…e0a3), ⬇ 0 ⬆ 0    
+2026-09-12 11:10:00 [Relaychain] Received imported block via RPC: #72 (0x7442…18dd -> 0xa034…0401)
+2026-09-12 11:10:00 [Parachain] 🎁 Prepared block for proposing at 18 (4620 ms) hash: 0x223bd237cc28528b81268562107464bf5c2b99005f4de31327d7f8d2e38aceac; parent_hash: 0xa338…1fdb; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:10:00 [Parachain] 🔖 Pre-sealed block for proposal at 18. Hash now 0xfdb90e9d449e805c4b93e60ed1a65761243bca515b91a3ed17bded51fbd3de57, previously 0x223bd237cc28528b81268562107464bf5c2b99005f4de31327d7f8d2e38aceac.
+2026-09-12 11:10:00 [Parachain] 🏆 Imported #18 (0xa338…1fdb → 0xfdb9…de57)    
+2026-09-12 11:10:01 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1103515625
+2026-09-12 11:10:01 [Parachain] Compressed PoV size: 7.857421875kb
+2026-09-12 11:10:03 [Relaychain] Received finalized block via RPC: #70 (0xa877…ae4f -> 0x9267…85f6)
+2026-09-12 11:10:05 [Parachain] 💤 Idle (1 peers), best: #18 (0xfdb9…de57), finalized #16 (0x82f2…e0a3), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:10:06 [Relaychain] Received imported block via RPC: #73 (0x032b…6d7b -> 0xc332…b60f)
+2026-09-12 11:10:06 [Parachain] Update at relay chain block #73 (0xc332…b60f) - backed: #18 (0xfdb9…de57)    
+2026-09-12 11:10:10 [Parachain] 💤 Idle (1 peers), best: #18 (0xfdb9…de57), finalized #16 (0x82f2…e0a3), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:10:11 [Relaychain] Received finalized block via RPC: #71 (0x9267…85f6 -> 0x7442…18dd)
+2026-09-12 11:10:12 [Relaychain] Received imported block via RPC: #74 (0xc332…b60f -> 0xba3a…f418)
+2026-09-12 11:10:12 [Parachain] Update at relay chain block #74 (0xba3a…f418) - included: #18 (0xfdb9…de57)    
+2026-09-12 11:10:14 [Parachain] 🙌 Starting consensus session on top of parent 0xfdb90e9d449e805c4b93e60ed1a65761243bca515b91a3ed17bded51fbd3de57 (#18)    
+2026-09-12 11:10:15 [Parachain] 💤 Idle (1 peers), best: #18 (0xfdb9…de57), finalized #17 (0xa338…1fdb), ⬇ 0 ⬆ 0    
+2026-09-12 11:10:15 [Relaychain] Received finalized block via RPC: #72 (0x7442…18dd -> 0x032b…6d7b)
+2026-09-12 11:10:18 [Relaychain] Received imported block via RPC: #75 (0xba3a…f418 -> 0x6af1…1c57)
+2026-09-12 11:10:18 [Relaychain] Received imported block via RPC: #75 (0xba3a…f418 -> 0x400a…9edc)
+2026-09-12 11:10:20 [Parachain] 💤 Idle (1 peers), best: #18 (0xfdb9…de57), finalized #17 (0xa338…1fdb), ⬇ 0 ⬆ 0    
+2026-09-12 11:10:21 [Parachain] 🎁 Prepared block for proposing at 19 (7129 ms) hash: 0xc8af5b1936e469ecd786a92bb2e358f70445ca7d88a957f47ef63ebdc877f6e6; parent_hash: 0xfdb9…de57; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:10:21 [Parachain] 🔖 Pre-sealed block for proposal at 19. Hash now 0xe8e7f45df060354ac7b37f5d1e07d9a5828aa58feaa1f5740995a7884b92d569, previously 0xc8af5b1936e469ecd786a92bb2e358f70445ca7d88a957f47ef63ebdc877f6e6.
+2026-09-12 11:10:21 [Parachain] 🏆 Imported #19 (0xfdb9…de57 → 0xe8e7…d569)    
+2026-09-12 11:10:22 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.142578125
+2026-09-12 11:10:22 [Parachain] Compressed PoV size: 7.58203125kb
+2026-09-12 11:10:23 [Relaychain] Received finalized block via RPC: #73 (0x032b…6d7b -> 0xc332…b60f)
+2026-09-12 11:10:24 [Relaychain] Received imported block via RPC: #76 (0x6af1…1c57 -> 0xc91c…1cad)
+2026-09-12 11:10:24 [Parachain] Update at relay chain block #76 (0xc91c…1cad) - backed: #19 (0xe8e7…d569)    
+2026-09-12 11:10:25 [Parachain] 💤 Idle (1 peers), best: #19 (0xe8e7…d569), finalized #17 (0xa338…1fdb), ⬇ 45 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:10:27 [Relaychain] Received finalized block via RPC: #74 (0xc332…b60f -> 0xba3a…f418)
+2026-09-12 11:10:30 [Relaychain] Received imported block via RPC: #77 (0xc91c…1cad -> 0x1cc9…5f62)
+2026-09-12 11:10:30 [Parachain] Update at relay chain block #77 (0x1cc9…5f62) - included: #19 (0xe8e7…d569)    
+2026-09-12 11:10:30 [Parachain] 💤 Idle (1 peers), best: #19 (0xe8e7…d569), finalized #18 (0xfdb9…de57), ⬇ 0 ⬆ 0    
+2026-09-12 11:10:30 [Relaychain] Received imported block via RPC: #77 (0xc91c…1cad -> 0x7622…0bed)
+2026-09-12 11:10:30 [Parachain] Update at relay chain block #77 (0x7622…0bed) - included: #19 (0xe8e7…d569)    
+2026-09-12 11:10:31 [Parachain] 🙌 Starting consensus session on top of parent 0xe8e7f45df060354ac7b37f5d1e07d9a5828aa58feaa1f5740995a7884b92d569 (#19)    
+2026-09-12 11:10:35 [Parachain] 💤 Idle (1 peers), best: #19 (0xe8e7…d569), finalized #18 (0xfdb9…de57), ⬇ 0 ⬆ 0    
+2026-09-12 11:10:35 [Relaychain] Received finalized block via RPC: #75 (0xba3a…f418 -> 0x6af1…1c57)
+2026-09-12 11:10:36 [Relaychain] Received imported block via RPC: #78 (0x1cc9…5f62 -> 0x3ae1…e6d4)
+2026-09-12 11:10:36 [Parachain] 🎁 Prepared block for proposing at 20 (4947 ms) hash: 0xc985e5f52a63abcb7fdd9081d6e025aac01a53ee23fcb591d02d615a3dc24454; parent_hash: 0xe8e7…d569; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:10:36 [Parachain] 🔖 Pre-sealed block for proposal at 20. Hash now 0xf3ba10523ed544e42f2db366f08af5cee72cfb2d5961c77c4ffb5528f2df4915, previously 0xc985e5f52a63abcb7fdd9081d6e025aac01a53ee23fcb591d02d615a3dc24454.
+2026-09-12 11:10:36 [Parachain] 🏆 Imported #20 (0xe8e7…d569 → 0xf3ba…4915)    
+2026-09-12 11:10:37 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1748046875
+2026-09-12 11:10:37 [Parachain] Compressed PoV size: 7.5732421875kb
+2026-09-12 11:10:39 [Relaychain] Received finalized block via RPC: #76 (0x6af1…1c57 -> 0xc91c…1cad)
+2026-09-12 11:10:39 [Parachain] 🙌 Starting consensus session on top of parent 0xe8e7f45df060354ac7b37f5d1e07d9a5828aa58feaa1f5740995a7884b92d569 (#19)    
+2026-09-12 11:10:40 [Parachain] 💤 Idle (1 peers), best: #20 (0xf3ba…4915), finalized #18 (0xfdb9…de57), ⬇ 98 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:10:42 [Relaychain] Received imported block via RPC: #79 (0x3ae1…e6d4 -> 0xd693…8a2b)
+2026-09-12 11:10:42 [Parachain] Update at relay chain block #79 (0xd693…8a2b) - backed: #20 (0xf3ba…4915)    
+2026-09-12 11:10:45 [Parachain] 💤 Idle (1 peers), best: #20 (0xf3ba…4915), finalized #18 (0xfdb9…de57), ⬇ 0 ⬆ 0    
+2026-09-12 11:10:45 [Parachain] 🎁 Prepared block for proposing at 20 (5288 ms) hash: 0x9467224b312ddbc4ca0d4bf21c351855a551cacfcb5e9c3210a9b4e3141a01b7; parent_hash: 0xe8e7…d569; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:10:45 [Parachain] 🔖 Pre-sealed block for proposal at 20. Hash now 0xde8e4f16a389c27a342cdae71e97c93520cd539dec0711ce40457ae16a8184fb, previously 0x9467224b312ddbc4ca0d4bf21c351855a551cacfcb5e9c3210a9b4e3141a01b7.
+2026-09-12 11:10:45 [Parachain] 🆕 Imported #20 (0xe8e7…d569 → 0xde8e…84fb)    
+2026-09-12 11:10:45 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1748046875
+2026-09-12 11:10:45 [Parachain] Compressed PoV size: 7.5732421875kb
+2026-09-12 11:10:47 [Relaychain] Received finalized block via RPC: #77 (0xc91c…1cad -> 0x1cc9…5f62)
+2026-09-12 11:10:48 [Relaychain] Received imported block via RPC: #80 (0xd693…8a2b -> 0xd508…e118)
+2026-09-12 11:10:48 [Parachain] Update at relay chain block #80 (0xd508…e118) - included: #20 (0xf3ba…4915)    
+2026-09-12 11:10:50 [Parachain] 💤 Idle (1 peers), best: #20 (0xf3ba…4915), finalized #19 (0xe8e7…d569), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:10:51 [Relaychain] Received finalized block via RPC: #78 (0x1cc9…5f62 -> 0x3ae1…e6d4)
+2026-09-12 11:10:52 [Parachain] 🙌 Starting consensus session on top of parent 0xf3ba10523ed544e42f2db366f08af5cee72cfb2d5961c77c4ffb5528f2df4915 (#20)    
+2026-09-12 11:10:54 [Relaychain] Received imported block via RPC: #81 (0xd508…e118 -> 0xe49a…437b)
+2026-09-12 11:10:55 [Parachain] 💤 Idle (1 peers), best: #20 (0xf3ba…4915), finalized #19 (0xe8e7…d569), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:10:57 [Parachain] 🎁 Prepared block for proposing at 21 (4773 ms) hash: 0xc32db4b439b29298afce53281c4cd73465d53ee23c9a32cb0919a32976f27c25; parent_hash: 0xf3ba…4915; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:10:57 [Parachain] 🔖 Pre-sealed block for proposal at 21. Hash now 0xbaccfbd76d64a0278ebebeb6897b811a4c5e7e99e132979820c92a0845f7fb02, previously 0xc32db4b439b29298afce53281c4cd73465d53ee23c9a32cb0919a32976f27c25.
+2026-09-12 11:10:57 [Parachain] 🏆 Imported #21 (0xf3ba…4915 → 0xbacc…fb02)    
+2026-09-12 11:10:57 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1103515625
+2026-09-12 11:10:57 [Parachain] Compressed PoV size: 7.51171875kb
+2026-09-12 11:10:59 [Relaychain] Received finalized block via RPC: #79 (0x3ae1…e6d4 -> 0xd693…8a2b)
+2026-09-12 11:10:59 [Parachain] 🙌 Starting consensus session on top of parent 0xf3ba10523ed544e42f2db366f08af5cee72cfb2d5961c77c4ffb5528f2df4915 (#20)    
+2026-09-12 11:11:00 [Relaychain] Received imported block via RPC: #82 (0xe49a…437b -> 0x6504…c9b9)
+2026-09-12 11:11:00 [Parachain] 💤 Idle (1 peers), best: #21 (0xbacc…fb02), finalized #19 (0xe8e7…d569), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:11:03 [Relaychain] Received finalized block via RPC: #80 (0xd693…8a2b -> 0xd508…e118)
+2026-09-12 11:11:04 [Parachain] 🎁 Prepared block for proposing at 21 (4925 ms) hash: 0x0b895fb5920da278e36ed39b6f97ef2c5b4e0cf6491204865a6e102bb07f039d; parent_hash: 0xf3ba…4915; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:11:04 [Parachain] 🔖 Pre-sealed block for proposal at 21. Hash now 0xa8770a6497d96bdc1adc11e35f6fbc785d16b570d42291da4bff5e28587e4188, previously 0x0b895fb5920da278e36ed39b6f97ef2c5b4e0cf6491204865a6e102bb07f039d.
+2026-09-12 11:11:04 [Parachain] 🆕 Imported #21 (0xf3ba…4915 → 0xa877…4188)    
+2026-09-12 11:11:05 [Parachain] 💤 Idle (1 peers), best: #21 (0xbacc…fb02), finalized #20 (0xf3ba…4915), ⬇ 0 ⬆ 0    
+2026-09-12 11:11:05 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1103515625
+2026-09-12 11:11:05 [Parachain] Compressed PoV size: 7.880859375kb
+2026-09-12 11:11:06 [Relaychain] Received imported block via RPC: #83 (0x6504…c9b9 -> 0xc31a…3cc4)
+2026-09-12 11:11:06 [Parachain] Update at relay chain block #83 (0xc31a…3cc4) - backed: #21 (0xa877…4188)    
+2026-09-12 11:11:10 [Parachain] 💤 Idle (1 peers), best: #21 (0xbacc…fb02), finalized #20 (0xf3ba…4915), ⬇ 45 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:11:11 [Relaychain] Received finalized block via RPC: #81 (0xd508…e118 -> 0xe49a…437b)
+2026-09-12 11:11:12 [Relaychain] Received imported block via RPC: #84 (0xc31a…3cc4 -> 0x20d9…8ccd)
+2026-09-12 11:11:12 [Parachain] Update at relay chain block #84 (0x20d9…8ccd) - included: #21 (0xa877…4188)    
+2026-09-12 11:11:12 [Parachain] ♻️  Reorg on #21,0xbacc…fb02 to #21,0xa877…4188, common ancestor #20,0xf3ba…4915    
+2026-09-12 11:11:15 [Parachain] 💤 Idle (1 peers), best: #21 (0xa877…4188), finalized #20 (0xf3ba…4915), ⬇ 0 ⬆ 0    
+2026-09-12 11:11:15 [Relaychain] Received finalized block via RPC: #82 (0xe49a…437b -> 0x6504…c9b9)
+2026-09-12 11:11:18 [Relaychain] Received imported block via RPC: #85 (0x20d9…8ccd -> 0x907c…170d)
+2026-09-12 11:11:19 [Parachain] 🙌 Starting consensus session on top of parent 0xa8770a6497d96bdc1adc11e35f6fbc785d16b570d42291da4bff5e28587e4188 (#21)    
+2026-09-12 11:11:20 [Parachain] 💤 Idle (1 peers), best: #21 (0xa877…4188), finalized #20 (0xf3ba…4915), ⬇ 0 ⬆ 0    
+2026-09-12 11:11:23 [Relaychain] Received finalized block via RPC: #83 (0x6504…c9b9 -> 0xc31a…3cc4)
+2026-09-12 11:11:24 [Relaychain] Received imported block via RPC: #86 (0x907c…170d -> 0xc51d…83ed)
+2026-09-12 11:11:24 [Parachain] 🎁 Prepared block for proposing at 22 (5147 ms) hash: 0x6620364ae83e6ed4704c5ea8bd342758838546237eb09d263cd908db8be136f9; parent_hash: 0xa877…4188; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:11:24 [Parachain] 🔖 Pre-sealed block for proposal at 22. Hash now 0xbf08b470b14c058d8d36f4c88cea8eed2fd174210e4f526f3e351e3bb55d02c9, previously 0x6620364ae83e6ed4704c5ea8bd342758838546237eb09d263cd908db8be136f9.
+2026-09-12 11:11:24 [Parachain] 🏆 Imported #22 (0xa877…4188 → 0xbf08…02c9)    
+2026-09-12 11:11:25 [Parachain] 💤 Idle (1 peers), best: #22 (0xbf08…02c9), finalized #20 (0xf3ba…4915), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:11:25 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.142578125
+2026-09-12 11:11:25 [Parachain] Compressed PoV size: 7.6142578125kb
+2026-09-12 11:11:27 [Relaychain] Received finalized block via RPC: #84 (0xc31a…3cc4 -> 0x20d9…8ccd)
+2026-09-12 11:11:30 [Relaychain] Received imported block via RPC: #87 (0xc51d…83ed -> 0x2805…57be)
+2026-09-12 11:11:30 [Parachain] Update at relay chain block #87 (0x2805…57be) - backed: #22 (0xbf08…02c9)    
+2026-09-12 11:11:30 [Parachain] 💤 Idle (1 peers), best: #22 (0xbf08…02c9), finalized #21 (0xa877…4188), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:11:35 [Parachain] 💤 Idle (1 peers), best: #22 (0xbf08…02c9), finalized #21 (0xa877…4188), ⬇ 0 ⬆ 0    
+2026-09-12 11:11:35 [Relaychain] Received finalized block via RPC: #85 (0x20d9…8ccd -> 0x907c…170d)
+2026-09-12 11:11:36 [Relaychain] Received imported block via RPC: #88 (0x2805…57be -> 0x3278…d3be)
+2026-09-12 11:11:36 [Parachain] Update at relay chain block #88 (0x3278…d3be) - included: #22 (0xbf08…02c9)    
+2026-09-12 11:11:38 [Parachain] 🙌 Starting consensus session on top of parent 0xbf08b470b14c058d8d36f4c88cea8eed2fd174210e4f526f3e351e3bb55d02c9 (#22)    
+2026-09-12 11:11:39 [Relaychain] Received finalized block via RPC: #86 (0x907c…170d -> 0xc51d…83ed)
+2026-09-12 11:11:40 [Parachain] 💤 Idle (1 peers), best: #22 (0xbf08…02c9), finalized #21 (0xa877…4188), ⬇ 66 B/s ⬆ 66 B/s    
+2026-09-12 11:11:42 [Relaychain] Received imported block via RPC: #89 (0x3278…d3be -> 0xd370…95d4)
+2026-09-12 11:11:43 [Parachain] 🎁 Prepared block for proposing at 23 (5118 ms) hash: 0x97169c1a0fc61583055e6528e2f71cebbf8c04ba0571101646792025ec29fcfe; parent_hash: 0xbf08…02c9; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:11:43 [Parachain] 🔖 Pre-sealed block for proposal at 23. Hash now 0x847e04b2b5ff20d23d1f4ffc03d9ba7430c2099ee41fa6afd3978087d0327740, previously 0x97169c1a0fc61583055e6528e2f71cebbf8c04ba0571101646792025ec29fcfe.
+2026-09-12 11:11:43 [Parachain] 🏆 Imported #23 (0xbf08…02c9 → 0x847e…7740)    
+2026-09-12 11:11:43 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1103515625
+2026-09-12 11:11:43 [Parachain] Compressed PoV size: 7.478515625kb
+2026-09-12 11:11:45 [Parachain] 💤 Idle (1 peers), best: #23 (0x847e…7740), finalized #21 (0xa877…4188), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:11:47 [Relaychain] Received finalized block via RPC: #87 (0xc51d…83ed -> 0x2805…57be)
+2026-09-12 11:11:48 [Relaychain] Received imported block via RPC: #90 (0xd370…95d4 -> 0x7c6c…cd4a)
+2026-09-12 11:11:48 [Parachain] Update at relay chain block #90 (0x7c6c…cd4a) - backed: #23 (0x847e…7740)    
+2026-09-12 11:11:50 [Parachain] 💤 Idle (1 peers), best: #23 (0x847e…7740), finalized #21 (0xa877…4188), ⬇ 0 ⬆ 0    
+2026-09-12 11:11:51 [Relaychain] Received finalized block via RPC: #88 (0x2805…57be -> 0x3278…d3be)
+2026-09-12 11:11:54 [Relaychain] Received imported block via RPC: #91 (0x7c6c…cd4a -> 0x5265…eb3f)
+2026-09-12 11:11:54 [Parachain] Update at relay chain block #91 (0x5265…eb3f) - included: #23 (0x847e…7740)    
+2026-09-12 11:11:55 [Parachain] 💤 Idle (1 peers), best: #23 (0x847e…7740), finalized #22 (0xbf08…02c9), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:11:55 [Parachain] 🙌 Starting consensus session on top of parent 0x847e04b2b5ff20d23d1f4ffc03d9ba7430c2099ee41fa6afd3978087d0327740 (#23)    
+2026-09-12 11:11:59 [Relaychain] Received finalized block via RPC: #89 (0x3278…d3be -> 0xd370…95d4)
+2026-09-12 11:12:00 [Relaychain] Received imported block via RPC: #92 (0x5265…eb3f -> 0xed81…ee4a)
+2026-09-12 11:12:00 [Parachain] 💤 Idle (1 peers), best: #23 (0x847e…7740), finalized #22 (0xbf08…02c9), ⬇ 0 ⬆ 0    
+2026-09-12 11:12:00 [Relaychain] Received imported block via RPC: #92 (0x5265…eb3f -> 0x8826…ff33)
+2026-09-12 11:12:00 [Parachain] 🎁 Prepared block for proposing at 24 (4876 ms) hash: 0xec2cdf04aef62c683defcf79e2a24515d06bc1a6c6cd5493f3f50101ce2daf05; parent_hash: 0x847e…7740; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:12:00 [Parachain] 🔖 Pre-sealed block for proposal at 24. Hash now 0x4557f9af53c8cd1a1b87537fd70724fca603a1f1ab3961697b2ca88e7e6562f0, previously 0xec2cdf04aef62c683defcf79e2a24515d06bc1a6c6cd5493f3f50101ce2daf05.
+2026-09-12 11:12:00 [Parachain] 🏆 Imported #24 (0x847e…7740 → 0x4557…62f0)    
+2026-09-12 11:12:01 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.142578125
+2026-09-12 11:12:01 [Parachain] Compressed PoV size: 7.880859375kb
+2026-09-12 11:12:03 [Relaychain] Received finalized block via RPC: #90 (0xd370…95d4 -> 0x7c6c…cd4a)
+2026-09-12 11:12:05 [Parachain] 💤 Idle (1 peers), best: #24 (0x4557…62f0), finalized #22 (0xbf08…02c9), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:12:06 [Relaychain] Received imported block via RPC: #93 (0xed81…ee4a -> 0xe176…51cb)
+2026-09-12 11:12:06 [Parachain] Update at relay chain block #93 (0xe176…51cb) - backed: #24 (0x4557…62f0)    
+2026-09-12 11:12:10 [Parachain] 💤 Idle (1 peers), best: #24 (0x4557…62f0), finalized #22 (0xbf08…02c9), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:12:11 [Relaychain] Received finalized block via RPC: #91 (0x7c6c…cd4a -> 0x5265…eb3f)
+2026-09-12 11:12:12 [Relaychain] Received imported block via RPC: #94 (0xe176…51cb -> 0xcd19…66c4)
+2026-09-12 11:12:12 [Parachain] Update at relay chain block #94 (0xcd19…66c4) - included: #24 (0x4557…62f0)    
+2026-09-12 11:12:13 [Parachain] 🙌 Starting consensus session on top of parent 0x4557f9af53c8cd1a1b87537fd70724fca603a1f1ab3961697b2ca88e7e6562f0 (#24)    
+2026-09-12 11:12:15 [Parachain] 💤 Idle (1 peers), best: #24 (0x4557…62f0), finalized #23 (0x847e…7740), ⬇ 0 ⬆ 0    
+2026-09-12 11:12:16 [Relaychain] Received finalized block via RPC: #92 (0x5265…eb3f -> 0xed81…ee4a)
+2026-09-12 11:12:18 [Relaychain] Received imported block via RPC: #95 (0xcd19…66c4 -> 0xd12a…51f5)
+2026-09-12 11:12:18 [Parachain] 🎁 Prepared block for proposing at 25 (4834 ms) hash: 0x14d9887257a1f5a0a7ba1dcaf46ccd68221d5c6ecb236149cbcf91430e007650; parent_hash: 0x4557…62f0; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:12:18 [Parachain] 🔖 Pre-sealed block for proposal at 25. Hash now 0x960440ea879bad516c41278767f30a51650224f9247d0594354b2bf5bef525da, previously 0x14d9887257a1f5a0a7ba1dcaf46ccd68221d5c6ecb236149cbcf91430e007650.
+2026-09-12 11:12:18 [Parachain] 🏆 Imported #25 (0x4557…62f0 → 0x9604…25da)    
+2026-09-12 11:12:19 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1025390625
+2026-09-12 11:12:19 [Parachain] Compressed PoV size: 7.5791015625kb
+2026-09-12 11:12:20 [Parachain] 💤 Idle (1 peers), best: #25 (0x9604…25da), finalized #23 (0x847e…7740), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:12:24 [Relaychain] Received imported block via RPC: #96 (0xd12a…51f5 -> 0xb4ad…31f6)
+2026-09-12 11:12:24 [Parachain] Update at relay chain block #96 (0xb4ad…31f6) - backed: #25 (0x9604…25da)    
+2026-09-12 11:12:24 [Relaychain] Received finalized block via RPC: #93 (0xed81…ee4a -> 0xe176…51cb)
+2026-09-12 11:12:25 [Parachain] 💤 Idle (1 peers), best: #25 (0x9604…25da), finalized #23 (0x847e…7740), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:12:28 [Relaychain] Received finalized block via RPC: #94 (0xe176…51cb -> 0xcd19…66c4)
+2026-09-12 11:12:30 [Relaychain] Received imported block via RPC: #97 (0xb4ad…31f6 -> 0x603d…48ee)
+2026-09-12 11:12:30 [Parachain] 💤 Idle (1 peers), best: #25 (0x9604…25da), finalized #24 (0x4557…62f0), ⬇ 0 ⬆ 0    
+2026-09-12 11:12:30 [Parachain] Update at relay chain block #97 (0x603d…48ee) - included: #25 (0x9604…25da)    
+2026-09-12 11:12:32 [Relaychain] Received finalized block via RPC: #95 (0xcd19…66c4 -> 0xd12a…51f5)
+2026-09-12 11:12:33 [Parachain] 🙌 Starting consensus session on top of parent 0x960440ea879bad516c41278767f30a51650224f9247d0594354b2bf5bef525da (#25)    
+2026-09-12 11:12:35 [Parachain] 💤 Idle (1 peers), best: #25 (0x9604…25da), finalized #24 (0x4557…62f0), ⬇ 0 ⬆ 0    
+2026-09-12 11:12:36 [Relaychain] Received imported block via RPC: #98 (0x603d…48ee -> 0xe356…7720)
+2026-09-12 11:12:38 [Parachain] 🎁 Prepared block for proposing at 26 (5300 ms) hash: 0xa2dbb10262f43e7580423e4c25bf974a0a1f7fc666beab9ea5fdc437f63084cc; parent_hash: 0x9604…25da; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:12:38 [Parachain] 🔖 Pre-sealed block for proposal at 26. Hash now 0x33da938de9d699b60a6111d359af195f97b6c81a9028825ab24b2cbe193ffa55, previously 0xa2dbb10262f43e7580423e4c25bf974a0a1f7fc666beab9ea5fdc437f63084cc.
+2026-09-12 11:12:38 [Parachain] 🏆 Imported #26 (0x9604…25da → 0x33da…fa55)    
+2026-09-12 11:12:39 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1103515625
+2026-09-12 11:12:39 [Parachain] Compressed PoV size: 7.4892578125kb
+2026-09-12 11:12:40 [Parachain] 💤 Idle (1 peers), best: #26 (0x33da…fa55), finalized #24 (0x4557…62f0), ⬇ 98 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:12:40 [Relaychain] Received finalized block via RPC: #96 (0xd12a…51f5 -> 0xb4ad…31f6)
+2026-09-12 11:12:42 [Relaychain] Received imported block via RPC: #99 (0xe356…7720 -> 0x1529…c091)
+2026-09-12 11:12:42 [Parachain] Update at relay chain block #99 (0x1529…c091) - backed: #26 (0x33da…fa55)    
+2026-09-12 11:12:44 [Relaychain] Received finalized block via RPC: #97 (0xb4ad…31f6 -> 0x603d…48ee)
+2026-09-12 11:12:45 [Parachain] 💤 Idle (1 peers), best: #26 (0x33da…fa55), finalized #25 (0x9604…25da), ⬇ 0 ⬆ 0    
+2026-09-12 11:12:48 [Relaychain] Received imported block via RPC: #100 (0x1529…c091 -> 0xb32e…8805)
+2026-09-12 11:12:48 [Parachain] Update at relay chain block #100 (0xb32e…8805) - included: #26 (0x33da…fa55)    
+2026-09-12 11:12:49 [Parachain] 🙌 Starting consensus session on top of parent 0x33da938de9d699b60a6111d359af195f97b6c81a9028825ab24b2cbe193ffa55 (#26)    
+2026-09-12 11:12:50 [Parachain] 💤 Idle (1 peers), best: #26 (0x33da…fa55), finalized #25 (0x9604…25da), ⬇ 0 ⬆ 0    
+2026-09-12 11:12:52 [Relaychain] Received finalized block via RPC: #98 (0x603d…48ee -> 0xe356…7720)
+2026-09-12 11:12:54 [Relaychain] Received imported block via RPC: #101 (0xb32e…8805 -> 0xabf8…2a11)
+2026-09-12 11:12:54 [Parachain] 🎁 Prepared block for proposing at 27 (4660 ms) hash: 0x9be34489b75fa627e1a2be2848ad2ca82d8d11c1e802e28a6e1e34b9ca4df66d; parent_hash: 0x33da…fa55; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:12:54 [Parachain] 🔖 Pre-sealed block for proposal at 27. Hash now 0xaa4bfc9ff1f5a9a4ca9433d6b71902a2f280a86e1ea84df9dbdfc468a8bb05f2, previously 0x9be34489b75fa627e1a2be2848ad2ca82d8d11c1e802e28a6e1e34b9ca4df66d.
+2026-09-12 11:12:54 [Parachain] 🏆 Imported #27 (0x33da…fa55 → 0xaa4b…05f2)    
+2026-09-12 11:12:55 [Parachain] 💤 Idle (1 peers), best: #27 (0xaa4b…05f2), finalized #25 (0x9604…25da), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:12:55 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1748046875
+2026-09-12 11:12:55 [Parachain] Compressed PoV size: 7.5126953125kb
+2026-09-12 11:12:56 [Relaychain] Received finalized block via RPC: #99 (0xe356…7720 -> 0x1529…c091)
+2026-09-12 11:12:57 [Parachain] 🙌 Starting consensus session on top of parent 0x33da938de9d699b60a6111d359af195f97b6c81a9028825ab24b2cbe193ffa55 (#26)    
+2026-09-12 11:13:00 [Relaychain] Received imported block via RPC: #102 (0xabf8…2a11 -> 0x72ea…afb7)
+2026-09-12 11:13:00 [Relaychain] Received imported block via RPC: #102 (0xabf8…2a11 -> 0x30ee…4f69)
+2026-09-12 11:13:00 [Parachain] 💤 Idle (1 peers), best: #27 (0xaa4b…05f2), finalized #25 (0x9604…25da), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:13:04 [Relaychain] Received finalized block via RPC: #100 (0x1529…c091 -> 0xb32e…8805)
+2026-09-12 11:13:04 [Parachain] 🎁 Prepared block for proposing at 27 (7239 ms) hash: 0x2cd5dd91ef5665bc0db0b0a69540315541a715e67eda6fa6ab56537c0cc1580e; parent_hash: 0x33da…fa55; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:13:04 [Parachain] 🔖 Pre-sealed block for proposal at 27. Hash now 0xbc9bf29cc58005594f67d144a26a574da6aad478c4274982073fed574e47a890, previously 0x2cd5dd91ef5665bc0db0b0a69540315541a715e67eda6fa6ab56537c0cc1580e.
+2026-09-12 11:13:04 [Parachain] 🆕 Imported #27 (0x33da…fa55 → 0xbc9b…a890)    
+2026-09-12 11:13:05 [Parachain] 💤 Idle (1 peers), best: #27 (0xaa4b…05f2), finalized #26 (0x33da…fa55), ⬇ 0 ⬆ 0    
+2026-09-12 11:13:05 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1748046875
+2026-09-12 11:13:05 [Parachain] Compressed PoV size: 7.88671875kb
+2026-09-12 11:13:06 [Relaychain] Received imported block via RPC: #103 (0x30ee…4f69 -> 0x9a31…afb6)
+2026-09-12 11:13:06 [Relaychain] Received imported block via RPC: #103 (0x72ea…afb7 -> 0x5e69…a0f7)
+2026-09-12 11:13:08 [Relaychain] Received finalized block via RPC: #101 (0xb32e…8805 -> 0xabf8…2a11)
+2026-09-12 11:13:10 [Parachain] 💤 Idle (1 peers), best: #27 (0xaa4b…05f2), finalized #26 (0x33da…fa55), ⬇ 45 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:13:12 [Relaychain] Received imported block via RPC: #104 (0x9a31…afb6 -> 0x2f8b…cfe8)
+2026-09-12 11:13:12 [Parachain] Update at relay chain block #104 (0x2f8b…cfe8) - backed: #27 (0xbc9b…a890)    
+2026-09-12 11:13:15 [Parachain] 💤 Idle (1 peers), best: #27 (0xaa4b…05f2), finalized #26 (0x33da…fa55), ⬇ 0 ⬆ 0    
+2026-09-12 11:13:16 [Relaychain] Received finalized block via RPC: #102 (0xabf8…2a11 -> 0x30ee…4f69)
+2026-09-12 11:13:18 [Relaychain] Received imported block via RPC: #105 (0x2f8b…cfe8 -> 0x81e9…2fe9)
+2026-09-12 11:13:18 [Parachain] Update at relay chain block #105 (0x81e9…2fe9) - included: #27 (0xbc9b…a890)    
+2026-09-12 11:13:18 [Parachain] ♻️  Reorg on #27,0xaa4b…05f2 to #27,0xbc9b…a890, common ancestor #26,0x33da…fa55    
+2026-09-12 11:13:19 [Parachain] 🙌 Starting consensus session on top of parent 0xbc9bf29cc58005594f67d144a26a574da6aad478c4274982073fed574e47a890 (#27)    
+2026-09-12 11:13:20 [Parachain] 💤 Idle (1 peers), best: #27 (0xbc9b…a890), finalized #26 (0x33da…fa55), ⬇ 0 ⬆ 0    
+2026-09-12 11:13:20 [Relaychain] Received finalized block via RPC: #103 (0x30ee…4f69 -> 0x9a31…afb6)
+2026-09-12 11:13:24 [Relaychain] Received imported block via RPC: #106 (0x81e9…2fe9 -> 0xfb7c…5587)
+2026-09-12 11:13:25 [Parachain] 🎁 Prepared block for proposing at 28 (5054 ms) hash: 0x94dbec4433e05d9548ec9850eebdf67bce24d82806032d8b22f0a8185291175d; parent_hash: 0xbc9b…a890; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:13:25 [Parachain] 🔖 Pre-sealed block for proposal at 28. Hash now 0xb9327448b85d9bd015c5c7c0b668e0bd09c1378bad640989af671a87b8e80e2d, previously 0x94dbec4433e05d9548ec9850eebdf67bce24d82806032d8b22f0a8185291175d.
+2026-09-12 11:13:25 [Parachain] 🏆 Imported #28 (0xbc9b…a890 → 0xb932…0e2d)    
+2026-09-12 11:13:25 [Parachain] 💤 Idle (1 peers), best: #28 (0xb932…0e2d), finalized #26 (0x33da…fa55), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-12 11:13:25 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.142578125
+2026-09-12 11:13:25 [Parachain] Compressed PoV size: 7.611328125kb
+2026-09-12 11:13:28 [Relaychain] Received finalized block via RPC: #104 (0x9a31…afb6 -> 0x2f8b…cfe8)
+2026-09-12 11:13:30 [Parachain] 💤 Idle (1 peers), best: #28 (0xb932…0e2d), finalized #26 (0x33da…fa55), ⬇ 32 B/s ⬆ 0.9kiB/s    
+2026-09-12 11:13:30 [Relaychain] Received imported block via RPC: #107 (0xfb7c…5587 -> 0xa0c0…fea0)
+2026-09-12 11:13:30 [Parachain] Update at relay chain block #107 (0xa0c0…fea0) - backed: #28 (0xb932…0e2d)    
+2026-09-12 11:13:31 [Relaychain] Successfully persisted AddrCache on disk    
+2026-09-12 11:13:32 [Relaychain] Received finalized block via RPC: #105 (0x2f8b…cfe8 -> 0x81e9…2fe9)
+2026-09-12 11:13:35 [Parachain] 💤 Idle (1 peers), best: #28 (0xb932…0e2d), finalized #27 (0xbc9b…a890), ⬇ 0 ⬆ 0    
+2026-09-12 11:13:36 [Relaychain] Received imported block via RPC: #108 (0xa0c0…fea0 -> 0xf007…a2cb)
+2026-09-12 11:13:36 [Parachain] Update at relay chain block #108 (0xf007…a2cb) - included: #28 (0xb932…0e2d)    
+2026-09-12 11:13:38 [Parachain] 🙌 Starting consensus session on top of parent 0xb9327448b85d9bd015c5c7c0b668e0bd09c1378bad640989af671a87b8e80e2d (#28)    
+2026-09-12 11:13:40 [Parachain] 💤 Idle (1 peers), best: #28 (0xb932…0e2d), finalized #27 (0xbc9b…a890), ⬇ 0.7kiB/s ⬆ 0.7kiB/s    
+2026-09-12 11:13:40 [Relaychain] Received finalized block via RPC: #106 (0x81e9…2fe9 -> 0xfb7c…5587)
+2026-09-12 11:13:42 [Relaychain] Received imported block via RPC: #109 (0xf007…a2cb -> 0x1f37…7eeb)
+2026-09-12 11:13:44 [Relaychain] Received finalized block via RPC: #107 (0xfb7c…5587 -> 0xa0c0…fea0)
+2026-09-12 11:13:45 [Parachain] 💤 Idle (1 peers), best: #28 (0xb932…0e2d), finalized #27 (0xbc9b…a890), ⬇ 0 ⬆ 0    
+2026-09-12 11:13:45 [Parachain] 🎁 Prepared block for proposing at 29 (7097 ms) hash: 0x3eea27b92110bb9d62e68c3e3055de28be7c37cfcbc1eaa749ad05e5eb9f2a27; parent_hash: 0xb932…0e2d; end: NoMoreTransactions; extrinsics_count: 2    
+2026-09-12 11:13:45 [Parachain] 🔖 Pre-sealed block for proposal at 29. Hash now 0x86192a06dee2a3978e9c5acaaa8eea4fcda63e8e172b5da6dd3e1cd724b64753, previously 0x3eea27b92110bb9d62e68c3e3055de28be7c37cfcbc1eaa749ad05e5eb9f2a27.
+2026-09-12 11:13:45 [Parachain] 🏆 Imported #29 (0xb932…0e2d → 0x8619…4753)    
+2026-09-12 11:13:46 [Parachain] PoV size header_kb=0.2177734375 extrinsics_kb=3.6572265625 storage_proof_kb=9.1669921875
+2026-09-12 11:13:46 [Parachain] Compressed PoV size: 7.58203125kb
+2026-09-12 11:13:48 [Relaychain] Received imported block via RPC: #110 (0x1f37…7eeb -> 0xefa1…443e)
+2026-09-12 11:13:48 [Parachain] Update at relay chain block #110 (0xefa1…443e) - backed: #29 (0x8619…4753)    
+2026-09-12 11:13:49 [Parachain] Failed to query claim queue runtime API error=WorkerCommunicationError("Unable to send message to RPC worker: channel closed") relay_parent=0xefa182f492f7a5e487b7133d50cc4e1f65abcabd97251fe253021b8310ff443e
+2026-09-12 11:13:49 [Parachain] Essential task `txpool-background` failed. Shutting down service.    
+2026-09-12 11:13:49 [Parachain] Essential task `aura` failed. Shutting down service.    

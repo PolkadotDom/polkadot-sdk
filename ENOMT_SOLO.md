@@ -16,7 +16,7 @@ From Ubuntu WSL:
 
 ```bash
 cd /mnt/c/Users/Dom/Documents/Blockchain/enomt-solo-sdk
-export CARGO_TARGET_DIR=/mnt/d/CodexBuilds/enomt-solo/target
+export CARGO_TARGET_DIR="$HOME/.cache/enomt-sdk/target"
 bash scripts/enomt/build.sh
 bash scripts/enomt/test-storage.sh
 python3 scripts/enomt/smoke.py
@@ -25,11 +25,24 @@ python3 scripts/enomt/replay.py --source /path/to/run/blocks.jsonl --out /path/t
 bash scripts/enomt/run-dev.sh
 ```
 
-Build artifacts and fresh test runs default to
-`/mnt/d/CodexBuilds/enomt-solo` to avoid exhausting the C: drive.
-Override `CARGO_TARGET_DIR` and `ENOMT_DATA_DIR` if needed. The source
-checkouts remain in the original Windows workspace. No existing chain
+Build artifacts default to the native Linux home cache at
+`/home/dom/.cache/enomt-sdk/target`. Set `CARGO_TARGET_DIR` to another native
+Linux location when needed; the timestamp preflight rejects incompatible
+Windows-mounted targets before Cargo. The test script uses
+`/home/dom/.cache/enomt-sdk/core-target` for native database tests; an explicit
+`ENOMT_BUILD_ROOT` changes its target root, and `CARGO_TARGET_DIR` still
+takes precedence for SDK tests. The home cache consumes space in the WSL
+distribution; a separately mounted native build volume can keep large builds
+off the distribution drive.
+
+Chain data and fresh test output defaults remain under
+`/mnt/d/CodexBuilds/enomt-solo`. `ENOMT_DATA_DIR` still controls the dev-chain
+directory. Source checkouts remain in the Windows workspace. No existing chain
 database is reused or migrated.
+
+The original qualification results below are historical. Validation of the
+current upstream integration remains **IN PROGRESS**; see
+[the upstream integration record](UPSTREAM_SYNC_2026-09-12.md).
 
 The build script repairs unchanged tracked symlink placeholders left by Windows
 Git and normalizes CRLF in docify macro inputs. It refuses to overwrite changed

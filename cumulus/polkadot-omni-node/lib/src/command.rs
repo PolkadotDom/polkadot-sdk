@@ -88,10 +88,12 @@ fn new_node_spec(
 
 	Ok(match runtime {
 		Runtime::Omni(block_number, consensus) => match (block_number, consensus) {
-			(BlockNumber::U32, Consensus::Aura(aura_id)) =>
-				new_aura_node_spec::<Block<u32>>(aura_id, extra_args),
-			(BlockNumber::U64, Consensus::Aura(aura_id)) =>
-				new_aura_node_spec::<Block<u64>>(aura_id, extra_args),
+			(BlockNumber::U32, Consensus::Aura(aura_id)) => {
+				new_aura_node_spec::<Block<u32>>(aura_id, extra_args)
+			},
+			(BlockNumber::U64, Consensus::Aura(aura_id)) => {
+				new_aura_node_spec::<Block<u64>>(aura_id, extra_args)
+			},
 		},
 	})
 }
@@ -188,8 +190,9 @@ where
 				node.prepare_revert_cmd(config, cmd)
 			})
 		},
-		Some(Subcommand::ChainSpecBuilder(cmd)) =>
-			cmd.run().map_err(|err| sc_cli::Error::Application(err.into())),
+		Some(Subcommand::ChainSpecBuilder(cmd)) => {
+			cmd.run().map_err(|err| sc_cli::Error::Application(err.into()))
+		},
 
 		Some(Subcommand::PurgeChain(cmd)) => {
 			let runner = cli.create_runner(cmd)?;
@@ -313,11 +316,14 @@ where
 			}
 
 			runner.run_node_until_exit(|config| async move {
+				let node_extra_args = cli.node_extra_args();
 				let node_spec =
-					new_node_spec(&config, &cmd_config.runtime_resolver, &cli.node_extra_args())?;
+					new_node_spec(&config, &cmd_config.runtime_resolver, &node_extra_args)?;
 
 				if let Some(dev_mode) = cli.dev_mode() {
-					return node_spec.start_dev_node(config, dev_mode).map_err(Into::into);
+					return node_spec
+						.start_dev_node(config, dev_mode, node_extra_args)
+						.map_err(Into::into);
 				}
 
 				// If Statemint (Statemine, Westmint, Rockmine) DB exists and we're using the
@@ -371,9 +377,19 @@ where
 					})
 					.flatten();
 				let tokio_handle = config.tokio_handle.clone();
-				let polkadot_config =
+				let mut polkadot_config =
 					SubstrateCli::create_configuration(&polkadot_cli, &polkadot_cli, tokio_handle)
 						.map_err(|err| format!("Relay chain argument error: {}", err))?;
+
+				// The relay chain side of a collator doesn't listen on WebRTC by default;
+				// `--force-enable-webrtc` or explicit `--listen-addr` take precedence.
+				let relay_network_params = &polkadot_cli.base.base.network_params;
+				if config.role.is_authority() &&
+					!relay_network_params.force_enable_webrtc &&
+					relay_network_params.listen_addr.is_empty()
+				{
+					polkadot_config.network.remove_webrtc_addresses();
+				}
 
 				info!("✍️ Is collating: {}", if config.role.is_authority() { "yes" } else { "no" });
 

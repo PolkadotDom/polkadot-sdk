@@ -47,6 +47,8 @@ nomt = { workspace = true }
 array-bytes = { workspace = true, default-features = true }
 kvdb-rocksdb = { workspace = true }
 rand = { workspace = true, default-features = true }
+rstest = { workspace = true }
+sp-database = { workspace = true, default-features = true, features = ["rocksdb"] }
 sp-tracing = { workspace = true, default-features = true }
 substrate-test-runtime-client = { workspace = true }
 tempfile = { workspace = true }
@@ -57,4 +59,5 @@ test-helpers = []
 runtime-benchmarks = [
 	"sp-runtime/runtime-benchmarks",
 ]
-rocksdb = ["kvdb-rocksdb"]
+rocksdb = ["kvdb-rocksdb", "sp-database/rocksdb"]
+jemalloc-allocator = ["kvdb-rocksdb?/jemalloc"]

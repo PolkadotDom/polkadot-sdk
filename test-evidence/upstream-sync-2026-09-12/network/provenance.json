@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "copy_policy": "Exact original bytes, including paths. Generated launch descriptors, YAML, argv and keys are excluded.",
+  "original_files": [
+    {
+      "path": "network-result.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/network-result.json",
+      "bytes": 1162,
+      "sha256": "a206124c2dbda4b2c54e5cd7356555dedd95fb163a7b2badcbf6a28925ba8b4a"
+    },
+    {
+      "path": "transfer-header.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/transfer-header.json",
+      "bytes": 604,
+      "sha256": "e8826df1292224d3e7256cded14c439db7fd4f90d2ef5693e5887dcf6f68d843"
+    },
+    {
+      "path": "transfer-proof.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/transfer-proof.json",
+      "bytes": 18193,
+      "sha256": "22ff986865d758af87349ad0416608ed9d2c74edb69d32e8ede0c57f296916fd"
+    },
+    {
+      "path": "transfer-witness.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/transfer-witness.json",
+      "bytes": 4014,
+      "sha256": "36372615dcca542427fd0f9f439476212df0d33a0072b81299e4199da25f2e02"
+    },
+    {
+      "path": "process-before.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/process-before.json",
+      "bytes": 4016,
+      "sha256": "eea0a71f89e90294da1c91e3739eee5c2da6ab36ba83cfc555d7bcab9e27a145"
+    },
+    {
+      "path": "process-after.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/process-after.json",
+      "bytes": 4130,
+      "sha256": "16984d93de0720bd20da30bec23dbbe7c2382e7701aa6b94b5446b728372ad62"
+    },
+    {
+      "path": "build-before.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/build-before.json",
+      "bytes": 579654,
+      "sha256": "ce80ff8a35fa47d2b65a78956088cf1ee0b1f62b4caed16be335006742c4ad3d"
+    },
+    {
+      "path": "pvf-inputs-verified/binding.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/pvf-inputs-verified/binding.json",
+      "bytes": 20598,
+      "sha256": "0aa708bf7caec07ed1dea67f9e8312a5ff37e5bbd21ed4eb63b88417ec5f1bf3"
+    },
+    {
+      "path": "pvf-inputs-verified/candidate-2.pov",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/pvf-inputs-verified/candidate-2.pov",
+      "bytes": 7764,
+      "sha256": "1975c9ace2cd15751e57a8fe8f8b23495a2e36d714680d2cdebfb06653edd98c"
+    },
+    {
+      "path": "pvf-inputs-verified/registered-validation.wasm",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/pvf-inputs-verified/registered-validation.wasm",
+      "bytes": 3187562,
+      "sha256": "35a050d85d474449f112ddea1237f6bdbe341fe92aee06aba3a4b543ca763062"
+    },
+    {
+      "path": "restart-clean/restart-result.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/restart-clean-1789226028316325384/restart-result.json",
+      "bytes": 5294,
+      "sha256": "35d09d611863d301774e3c94f4519868c42119f0ea9675ee31f7e24934430a7c"
+    },
+    {
+      "path": "restart-clean/node-9950.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/restart-clean-1789226028316325384/node-9950.log",
+      "bytes": 18191,
+      "sha256": "f0a2694f1b4921417d6890bf81520135b7aeca4249c6b0e948c3b748a2bcc890"
+    },
+    {
+      "path": "restart-clean/node-9951.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/restart-clean-1789226028316325384/node-9951.log",
+      "bytes": 13457,
+      "sha256": "6dda72265b2d118c104744ba972f1c39f7254689538fbd12e9708e986b6e1d60"
+    },
+    {
+      "path": "restart-kill/restart-result.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/restart-kill-1789226171801239309/restart-result.json",
+      "bytes": 5293,
+      "sha256": "d30a98c59387d063a49bbafcd4ad48ab1e93d01a913efc45cc5c599d02bc430b"
+    },
+    {
+      "path": "restart-kill/node-9950.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/restart-kill-1789226171801239309/node-9950.log",
+      "bytes": 27173,
+      "sha256": "ad399b90f79b9bc5db001328ffbed0794a038240348f220ce8a9d58b4bf8155d"
+    },
+    {
+      "path": "restart-kill/node-9951.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/restart-kill-1789226171801239309/node-9951.log",
+      "bytes": 18025,
+      "sha256": "d499b5c0317ce958c66a11858f9c08950a097f77b4788f682fc1dd8b85dbc761"
+    },
+    {
+      "path": "original-node-logs/alice.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice.log",
+      "bytes": 118618,
+      "sha256": "b458e48495307bbbb03afcf0d89a57f13f93b95fad162ab45aa624bea4aa7860"
+    },
+    {
+      "path": "original-node-logs/bob.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/bob.log",
+      "bytes": 113045,
+      "sha256": "280f62079f13eeb6523e474f0e5d7a792e9c75954f5ba25bea4063b31da5bdd2"
+    },
+    {
+      "path": "original-node-logs/alice-1.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice-1.log",
+      "bytes": 85074,
+      "sha256": "25b451d65464900a68f7002625a0b7f78becda53eeb2ad8de66a06e61d6395e7"
+    },
+    {
+      "path": "original-node-logs/follower.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/follower.log",
+      "bytes": 54237,
+      "sha256": "297ff749682432285d046a0b48c4aba7ab8d9547f22c6900d6eed97f5560779b"
+    },
+    {
+      "path": "stop-result.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/stop-result.json",
+      "bytes": 331,
+      "sha256": "10b469113de6d56242189a36137d54789d4331541c1b9691e3caea3e8eb4ecc5"
+    },
+    {
+      "path": "runner-logs/para-network-01-verify.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/logs/para-network-01-verify.log",
+      "bytes": 2101,
+      "sha256": "15321e2bc0b8b739ad17a3984bfa783d5626f3e4a47bd563affd4affa070717b"
+    },
+    {
+      "path": "runner-logs/para-restart-clean-01.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/logs/para-restart-clean-01.log",
+      "bytes": 5524,
+      "sha256": "4c7253aa0d80dbdbd61298d29d5e0e9ab5d046a2962fa96725cec20fe24049fd"
+    },
+    {
+      "path": "runner-logs/para-restart-kill-01.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/logs/para-restart-kill-01.log",
+      "bytes": 5523,
+      "sha256": "011af7fb7c03607133817d8dc9419a0c84509888a65258c6e27e0f1465c5a6aa"
+    },
+    {
+      "path": "runner-logs/para-stop-01.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/logs/para-stop-01.log",
+      "bytes": 452,
+      "sha256": "6e78536373401e9f32e44e9ca9e3ee297cb7d4067003638f61f6de7fb2ae0951"
+    },
+    {
+      "path": "pvf-replay.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/pvf-replay.json",
+      "bytes": 19165,
+      "sha256": "3568bb558b16630354e5bd1374d609ba5be47a7f9726cad3bfdfd5a231e95e3d"
+    },
+    {
+      "path": "build-after.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/build-after.json",
+      "bytes": 586651,
+      "sha256": "03db894262999e31df2f9b5dfb19905f200920af62729fa16ca7d950953d0af0"
+    },
+    {
+      "path": "runner-logs/para-pvf-replay-01.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/logs/para-pvf-replay-01.log",
+      "bytes": 626,
+      "sha256": "d4319bbe170f48eb6e0218632a7d6f4b620b778af20383622186e96c46fc94f6"
+    }
+  ],
+  "omitted_source_hashes": [
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/zombie.json",
+      "bytes": 31042,
+      "sha256": "38432b3583e03a481746ce9645bed54c527acd5e4707e6b6d88e1ec01ad67384",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/restarted-processes.json",
+      "bytes": 560,
+      "sha256": "ee2a07c1996c1acc9ecaccbfa7620852fbe3faf0f192493cd1aeeef743de0b45",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network.json",
+      "bytes": 2155,
+      "sha256": "69dd89ea31eee2938774677450066e009976142c0f8e147d0250f2a3395f1c25",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice-1.yaml",
+      "bytes": 2125,
+      "sha256": "09605d75d517cd7aa688e2893d77b30e91a0085573b0739522e23d94abc4c389",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice.yaml",
+      "bytes": 1481,
+      "sha256": "c47442c91df4d82555d0520ce99ab76f42f7a042213492f51b5237f30362404e",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/bob.yaml",
+      "bytes": 1576,
+      "sha256": "49db585451bd5f70aebb5e6667fabf072b5c8e017969d1638a89f248a3564a90",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/follower.yaml",
+      "bytes": 2028,
+      "sha256": "a5b2673236075e2daaab3f57cabb7476b8b9d1ca36c5077f7b9ef9bf92007445",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/temp-1.yaml",
+      "bytes": 1108,
+      "sha256": "38e5d8228116d19f80c88bc2a33be66bd67475d0220fef64d046b2290d2a493e",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/temp-2.yaml",
+      "bytes": 1240,
+      "sha256": "9927f4a546b5d7eeaf16ee61f342edef3d40144755f970faf0abe810c32b4f21",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/temp-3.yaml",
+      "bytes": 1203,
+      "sha256": "49906c32b2e783ad1bc825e94a8fbbb2a6779a825e7dd6ccece2bcc28779bb16",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/temp-collator.yaml",
+      "bytes": 1669,
+      "sha256": "a8af2c1061ace871a0b96ac075ddf42127a6bc09f2791878ca753e8e705d603a",
+      "included": false
+    },
+    {
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/temp.yaml",
+      "bytes": 1099,
+      "sha256": "f25282fa8c97db0e142d5b23f475a2a8c68860def791bffe3da75311019ffb8f",
+      "included": false
+    }
+  ]
+}

@@ -18,15 +18,17 @@
 //! The pallet-revive shared VM integration test suite.
 
 use crate::{
+	Code, Config, ExecConfig, TransactionLimits, TransactionMeter, U256,
 	evm::fees::InfoT,
-	test_utils::{builder::Contract, ALICE, ALICE_ADDR, GAS_LIMIT},
-	tests::{builder, Contracts, ExtBuilder, Test},
-	Code, Combinator, Config, ExecConfig, U256,
+	test_utils::{ALICE, ALICE_ADDR, WEIGHT_LIMIT, builder::Contract, deposit_limit},
+	tests::{Contracts, ExtBuilder, RuntimeOrigin, Test, builder},
 };
-use alloy_core::sol_types::SolCall;
+
+use alloy_core::sol_types::{Revert, SolCall, SolConstructor, SolError};
 use frame_support::traits::fungible::{Balanced, Mutate};
 use pallet_revive_fixtures::{
-	compile_module_with_type, Callee, FixtureType, System as SystemFixture,
+	Callee, FixtureType, OriginIsRoot as OriginIsRootFixture, System as SystemFixture,
+	compile_module_with_type,
 };
 use pretty_assertions::assert_eq;
 use revm::primitives::Bytes;
@@ -40,8 +42,9 @@ fn keccak_256_works(fixture_type: FixtureType) {
 	let (code, _) = compile_module_with_type("System", fixture_type).unwrap();
 	ExtBuilder::default().build().execute_with(|| {
 		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code)).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		let pre = b"revive";
 		let expected = keccak_256(pre);
@@ -57,11 +60,14 @@ fn keccak_256_works(fixture_type: FixtureType) {
 #[test_case(FixtureType::Solc)]
 #[test_case(FixtureType::Resolc)]
 fn address_works(fixture_type: FixtureType) {
+	use crate::tests::eip7702::DelegationTestSetup;
+
 	let (code, _) = compile_module_with_type("System", fixture_type).unwrap();
 	ExtBuilder::default().build().execute_with(|| {
 		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code)).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		let result = builder::bare_call(addr)
 			.data(SystemFixture::addressFuncCall {}.abi_encode())
@@ -69,6 +75,17 @@ fn address_works(fixture_type: FixtureType) {
 
 		let decoded = SystemFixture::addressFuncCall::abi_decode_returns(&result.data).unwrap();
 		assert_eq!(addr, H160::from_slice(decoded.as_slice()));
+
+		// EIP-7702: ADDRESS in delegated code returns the EOA's address, not the contract's
+		let setup = DelegationTestSetup::default();
+		setup.authorize(addr);
+
+		let result = builder::bare_call(setup.signer.address)
+			.data(SystemFixture::addressFuncCall {}.abi_encode())
+			.build_and_unwrap_result();
+
+		let decoded = SystemFixture::addressFuncCall::abi_decode_returns(&result.data).unwrap();
+		assert_eq!(setup.signer.address, H160::from_slice(decoded.as_slice()));
 	});
 }
 
@@ -78,8 +95,9 @@ fn caller_works(fixture_type: FixtureType) {
 	let (code, _) = compile_module_with_type("System", fixture_type).unwrap();
 	ExtBuilder::default().build().execute_with(|| {
 		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code)).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		let result = builder::bare_call(addr)
 			.data(SystemFixture::callerCall {}.abi_encode())
@@ -96,8 +114,9 @@ fn callvalue_works(fixture_type: FixtureType) {
 	let (code, _) = compile_module_with_type("System", fixture_type).unwrap();
 	ExtBuilder::default().build().execute_with(|| {
 		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code)).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		let value = 1337u64;
 
@@ -117,8 +136,9 @@ fn calldataload_works(fixture_type: FixtureType) {
 	let (code, _) = compile_module_with_type("System", fixture_type).unwrap();
 	ExtBuilder::default().build().execute_with(|| {
 		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code)).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		let result = builder::bare_call(addr)
 			.data(SystemFixture::calldataloadCall { offset: 4u64 }.abi_encode())
@@ -136,8 +156,9 @@ fn calldatasize_works(fixture_type: FixtureType) {
 	let (code, _) = compile_module_with_type("System", fixture_type).unwrap();
 	ExtBuilder::default().build().execute_with(|| {
 		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code)).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		// calldata = selector + encoded argument
 		let result = builder::bare_call(addr)
@@ -156,8 +177,9 @@ fn calldatacopy_works(fixture_type: FixtureType) {
 	let (code, _) = compile_module_with_type("System", fixture_type).unwrap();
 	ExtBuilder::default().build().execute_with(|| {
 		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code)).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		let call_data = SystemFixture::calldatacopyCall {
 			destOffset: 0u64, // unused
@@ -186,8 +208,9 @@ fn codesize_works(fixture_type: FixtureType) {
 	let (code, _) = compile_module_with_type("System", fixture_type).unwrap();
 	ExtBuilder::default().build().execute_with(|| {
 		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code.clone())).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code.clone()))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		let result = builder::bare_call(addr)
 			.data(SystemFixture::codesizeCall {}.abi_encode())
@@ -209,11 +232,18 @@ fn gas_works(fixture_type: FixtureType) {
 	let (code, _) = compile_module_with_type("System", fixture_type).unwrap();
 	ExtBuilder::default().build().execute_with(|| {
 		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code.clone())).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code.clone()))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		// enable txhold collection which we expect to be on when using the evm backend
-		let hold_initial = <Test as Config>::FeeInfo::weight_to_fee(&GAS_LIMIT, Combinator::Max);
+		let limits = TransactionLimits::WeightAndDeposit {
+			weight_limit: WEIGHT_LIMIT,
+			deposit_limit: deposit_limit::<Test>(),
+		};
+		let hold_initial =
+			TransactionMeter::<Test>::new(limits.clone()).unwrap().eth_gas_left().unwrap();
+
 		<Test as Config>::FeeInfo::deposit_txfee(<Test as Config>::Currency::issue(hold_initial));
 		let mut exec_config = ExecConfig::new_substrate_tx();
 		exec_config.collect_deposit_from_hold = Some((0u32.into(), Default::default()));
@@ -221,6 +251,7 @@ fn gas_works(fixture_type: FixtureType) {
 		let result = builder::bare_call(addr)
 			.data(SystemFixture::gasCall {}.abi_encode())
 			.exec_config(exec_config)
+			.transaction_limits(limits)
 			.build_and_unwrap_result();
 
 		let gas_left: u64 = SystemFixture::gasCall::abi_decode_returns(&result.data)
@@ -229,7 +260,7 @@ fn gas_works(fixture_type: FixtureType) {
 			.unwrap();
 
 		assert!(gas_left > 0);
-		assert!(gas_left < hold_initial);
+		assert!((gas_left as u128) < hold_initial);
 	});
 }
 
@@ -248,8 +279,9 @@ fn returndatasize_works(caller_type: FixtureType, callee_type: FixtureType) {
 		let Contract { addr: callee_addr, .. } =
 			builder::bare_instantiate(Code::Upload(callee_code)).build_and_unwrap_contract();
 
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code)).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		let magic_number = 42u64;
 		let result = builder::bare_call(addr)
@@ -282,8 +314,9 @@ fn returndatacopy_works(caller_type: FixtureType, callee_type: FixtureType) {
 		let Contract { addr: callee_addr, .. } =
 			builder::bare_instantiate(Code::Upload(callee_code)).build_and_unwrap_contract();
 
-		let Contract { addr, .. } =
-			builder::bare_instantiate(Code::Upload(code)).build_and_unwrap_contract();
+		let Contract { addr, .. } = builder::bare_instantiate(Code::Upload(code))
+			.constructor_data(SystemFixture::constructorCall { panic: false }.abi_encode())
+			.build_and_unwrap_contract();
 
 		let magic_number = U256::from(42);
 		let result = builder::bare_call(addr)
@@ -303,5 +336,167 @@ fn returndatacopy_works(caller_type: FixtureType, callee_type: FixtureType) {
 		let decoded = SystemFixture::returndatacopyCall::abi_decode_returns(&result.data).unwrap();
 		let decoded_value = U256::from_big_endian(decoded.as_ref());
 		assert_eq!(magic_number, decoded_value)
+	});
+}
+
+#[test_case(FixtureType::Solc)]
+#[test_case(FixtureType::Resolc)]
+fn constructor_with_argument_works(fixture_type: FixtureType) {
+	let (code, _) = compile_module_with_type("System", fixture_type).unwrap();
+	ExtBuilder::default().build().execute_with(|| {
+		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
+		let result = builder::bare_instantiate(Code::Upload(code))
+			.constructor_data(SystemFixture::constructorCall { panic: true }.abi_encode())
+			.build()
+			.result
+			.unwrap()
+			.result;
+		assert!(result.did_revert());
+
+		let expected_message = "Reverted because revert=true was set as constructor argument";
+		assert_eq!(result.data, Revert::from(expected_message).abi_encode());
+	});
+}
+
+/// Direct: a root-origin call into a contract that invokes `originIsRoot` returns `true`,
+/// and a signed-origin call returns `false`.
+#[test_case(FixtureType::Solc)]
+#[test_case(FixtureType::Resolc)]
+fn origin_is_root_direct(fixture_type: FixtureType) {
+	let (code, _) = compile_module_with_type("OriginIsRoot", fixture_type).unwrap();
+
+	ExtBuilder::default().build().execute_with(|| {
+		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
+		let Contract { addr, .. } =
+			builder::bare_instantiate(Code::Upload(code)).build_and_unwrap_contract();
+
+		let call_data = OriginIsRootFixture::originIsRootCall {}.abi_encode();
+
+		let root_result = builder::bare_call(addr)
+			.origin(RuntimeOrigin::root())
+			.data(call_data.clone())
+			.build_and_unwrap_result();
+		assert!(
+			OriginIsRootFixture::originIsRootCall::abi_decode_returns(&root_result.data).unwrap(),
+		);
+
+		let signed_result = builder::bare_call(addr).data(call_data).build_and_unwrap_result();
+		assert!(
+			!OriginIsRootFixture::originIsRootCall::abi_decode_returns(&signed_result.data)
+				.unwrap(),
+		);
+	});
+}
+
+/// Through a regular contract call: `originIsRoot` reports the origin of the whole call stack,
+/// so a root dispatch into a contract that then calls another contract still observes `true`.
+/// This is the key behavioural difference from `callerIsRoot`.
+#[test_case(FixtureType::Solc)]
+#[test_case(FixtureType::Resolc)]
+fn origin_is_root_through_regular_call(fixture_type: FixtureType) {
+	let (code, _) = compile_module_with_type("OriginIsRoot", fixture_type).unwrap();
+
+	ExtBuilder::default().build().execute_with(|| {
+		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
+		let Contract { addr: caller, .. } = builder::bare_instantiate(Code::Upload(code.clone()))
+			.salt(Some([1u8; 32]))
+			.build_and_unwrap_contract();
+		let Contract { addr: callee, .. } = builder::bare_instantiate(Code::Upload(code))
+			.salt(Some([2u8; 32]))
+			.build_and_unwrap_contract();
+
+		let call_data =
+			OriginIsRootFixture::callOriginIsRootCall { target: callee.0.into() }.abi_encode();
+
+		let root_result = builder::bare_call(caller)
+			.origin(RuntimeOrigin::root())
+			.data(call_data.clone())
+			.build_and_unwrap_result();
+		assert!(
+			OriginIsRootFixture::callOriginIsRootCall::abi_decode_returns(&root_result.data)
+				.unwrap(),
+		);
+
+		let signed_result = builder::bare_call(caller).data(call_data).build_and_unwrap_result();
+		assert!(
+			!OriginIsRootFixture::callOriginIsRootCall::abi_decode_returns(&signed_result.data)
+				.unwrap(),
+		);
+	});
+}
+
+/// Through a delegate call: mirrors the upgradeable-proxy pattern (root → proxy →
+/// delegatecall → implementation). `originIsRoot` must propagate root authority across the
+/// delegate frame.
+#[test_case(FixtureType::Solc)]
+#[test_case(FixtureType::Resolc)]
+fn origin_is_root_through_delegate_call(fixture_type: FixtureType) {
+	let (code, _) = compile_module_with_type("OriginIsRoot", fixture_type).unwrap();
+
+	ExtBuilder::default().build().execute_with(|| {
+		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
+		let Contract { addr: proxy, .. } = builder::bare_instantiate(Code::Upload(code.clone()))
+			.salt(Some([1u8; 32]))
+			.build_and_unwrap_contract();
+		let Contract { addr: implementation, .. } = builder::bare_instantiate(Code::Upload(code))
+			.salt(Some([2u8; 32]))
+			.build_and_unwrap_contract();
+
+		let call_data =
+			OriginIsRootFixture::delegateOriginIsRootCall { _impl: implementation.0.into() }
+				.abi_encode();
+
+		let root_result = builder::bare_call(proxy)
+			.origin(RuntimeOrigin::root())
+			.data(call_data.clone())
+			.build_and_unwrap_result();
+		assert!(
+			OriginIsRootFixture::delegateOriginIsRootCall::abi_decode_returns(&root_result.data)
+				.unwrap(),
+		);
+
+		let signed_result = builder::bare_call(proxy).data(call_data).build_and_unwrap_result();
+		assert!(
+			!OriginIsRootFixture::delegateOriginIsRootCall::abi_decode_returns(&signed_result.data)
+				.unwrap(),
+		);
+	});
+}
+
+/// Regression coverage: `callerIsRoot` keeps its strict semantics. The direct caller of the
+/// contract calling the precompile must be the root origin; an intermediate contract call
+/// from a root-originated dispatch is not enough.
+#[test_case(FixtureType::Solc)]
+#[test_case(FixtureType::Resolc)]
+fn caller_is_root_does_not_cross_regular_call(fixture_type: FixtureType) {
+	let (code, _) = compile_module_with_type("OriginIsRoot", fixture_type).unwrap();
+
+	ExtBuilder::default().build().execute_with(|| {
+		let _ = <Test as Config>::Currency::set_balance(&ALICE, 100_000_000_000);
+		let Contract { addr: caller, .. } = builder::bare_instantiate(Code::Upload(code.clone()))
+			.salt(Some([1u8; 32]))
+			.build_and_unwrap_contract();
+		let Contract { addr: callee, .. } = builder::bare_instantiate(Code::Upload(code))
+			.salt(Some([2u8; 32]))
+			.build_and_unwrap_contract();
+
+		// Direct root call -> the precompile sees Root as its immediate caller.
+		let direct = builder::bare_call(callee)
+			.origin(RuntimeOrigin::root())
+			.data(OriginIsRootFixture::callerIsRootCall {}.abi_encode())
+			.build_and_unwrap_result();
+		assert!(OriginIsRootFixture::callerIsRootCall::abi_decode_returns(&direct.data).unwrap());
+
+		// Root dispatch through one regular contract call -> caller is the intermediate
+		// contract, not Root.
+		let indirect = builder::bare_call(caller)
+			.origin(RuntimeOrigin::root())
+			.data(
+				OriginIsRootFixture::callCallerIsRootCall { target: callee.0.into() }.abi_encode(),
+			)
+			.build_and_unwrap_result();
+		assert!(
+			!OriginIsRootFixture::callCallerIsRootCall::abi_decode_returns(&indirect.data).unwrap(),
+		);
 	});
 }

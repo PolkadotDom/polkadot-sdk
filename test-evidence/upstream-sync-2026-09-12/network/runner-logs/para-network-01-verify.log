@@ -1,0 +1,51 @@
+PASS RPC 9945 available
+PASS RPC 9946 available
+PASS RPC 9950 available
+PASS RPC 9951 available
+PASS relay validators finalize parachain candidates
+PASS full follower imports relay-finalized head
+PASS collator and follower agree on relay-finalized header
+PASS NOMT nodes agree on genesis
+PASS signed transfer is in relay-finalized candidate
+PASS follower imports transfer candidate
+PASS recipient receives exact amount
+PASS follower independently agrees on recipient state
+PASS signed nonce committed
+PASS exact finalized transaction replay rejected
+PASS different payload with spent nonce rejected
+PASS forged signature rejected
+PASS state proof uses NOMT witness
+verified
+PASS offline proof authenticates balance against relay-finalized root
+verified
+PASS offline proof authenticates absent key
+PASS offline verifier rejects forged account value
+PASS offline verifier rejects unwitnessed absence
+PASS offline verifier rejects wrong root
+{
+  "passed": true,
+  "checks": [
+    "collator and follower agree on relay-finalized header",
+    "NOMT nodes agree on genesis",
+    "recipient receives exact amount",
+    "follower independently agrees on recipient state",
+    "signed nonce committed",
+    "exact finalized transaction replay rejected",
+    "different payload with spent nonce rejected",
+    "forged signature rejected",
+    "state proof uses NOMT witness",
+    "offline proof authenticates balance against relay-finalized root",
+    "offline proof authenticates absent key",
+    "offline verifier rejects forged account value",
+    "offline verifier rejects unwitnessed absence",
+    "offline verifier rejects wrong root"
+  ],
+  "transaction_hash": "0x4af2fa35bc9b2cf40823c9cf0564bb265c2c2dab3609c63ab0dd2f10265dbb25",
+  "transfer_block": "0xcc0c8e2d730ed7d20984990d619106559c5bdf9bc4017b69d239d556af9cc1b4",
+  "finalized_inclusion": {
+    "relay_finalized_hash": "0x5e9ad94f0510090adbd79825c3014f7bda3641f05430e94c42ceb6fade51a94a",
+    "relay_finalized_number": 31,
+    "parachain_hash": "0xcc0c8e2d730ed7d20984990d619106559c5bdf9bc4017b69d239d556af9cc1b4",
+    "parachain_number": 6
+  }
+}

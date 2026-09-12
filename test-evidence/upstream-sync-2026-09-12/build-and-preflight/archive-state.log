@@ -1,0 +1,9 @@
+2026-09-12 11:01:00 e-NOMT Parachain    
+2026-09-12 11:01:00 ✌️  version 0.0.0-2a6cf7c3c2a    
+2026-09-12 11:01:00 ❤️  by Parity Technologies <admin@parity.io>, 2020-2026    
+2026-09-12 11:01:00 📋 Chain specification: Local Testnet    
+2026-09-12 11:01:00 🏷  Node name: damp-current-0084    
+2026-09-12 11:01:00 👤 Role: FULL    
+2026-09-12 11:01:00 💾 Database: Nomt at /tmp/substrateoxH7EA/chains/local_testnet/dbs/full/nomt    
+2026-09-12 11:01:00 Is collating: no    
+Error: Service(Other("Use constrained state pruning for e-NOMT, such as --state-pruning 256"))

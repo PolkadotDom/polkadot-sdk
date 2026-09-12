@@ -30,10 +30,11 @@ use codec::Encode;
 
 use sp_api::{
 	ApiExt, ApiRef, CallApiAt, Core, ProofRecorder, ProvideRuntimeApi, StorageChanges,
-	StorageProof, TransactionOutcome,
+	TransactionOutcome,
 };
 use sp_blockchain::{ApplyExtrinsicFailed, Error, HeaderBackend};
 use sp_core::traits::CallContext;
+use sp_externalities::Extensions;
 use sp_runtime::{
 	legacy,
 	traits::{Block as BlockT, Hash, HashingFor, Header as HeaderT, NumberFor, One},
@@ -43,7 +44,6 @@ use sp_state_machine::{backend::AsStateBackend, state_backend::BackendType};
 use std::marker::PhantomData;
 
 pub use sp_block_builder::BlockBuilder as BlockBuilderApi;
-use sp_trie::proof_size_extension::ProofSizeExt;
 
 /// A builder for creating an instance of [`BlockBuilder`].
 pub struct BlockBuilderBuilder<'a, B, C> {
@@ -104,6 +104,7 @@ where
 			inherent_digests: Default::default(),
 			parent_block: self.parent_block,
 			parent_number,
+			extra_extensions: Extensions::new(),
 		})
 	}
 
@@ -121,6 +122,7 @@ where
 			inherent_digests: Default::default(),
 			parent_block: self.parent_block,
 			parent_number,
+			extra_extensions: Extensions::new(),
 		}
 	}
 }
@@ -135,6 +137,7 @@ pub struct BlockBuilderBuilderStage2<'a, B: BlockT, C> {
 	inherent_digests: Digest,
 	parent_block: B::Hash,
 	parent_number: NumberFor<B>,
+	extra_extensions: Extensions,
 }
 
 impl<'a, B: BlockT, C> BlockBuilderBuilderStage2<'a, B, C> {
@@ -158,14 +161,23 @@ impl<'a, B: BlockT, C> BlockBuilderBuilderStage2<'a, B, C> {
 	}
 
 	/// Enable/disable proof recording for the block builder using the given proof recorder.
-	pub fn with_proof_recorder(mut self, proof_recorder: Option<ProofRecorder<B>>) -> Self {
-		self.proof_recorder = proof_recorder;
+	pub fn with_proof_recorder(
+		mut self,
+		proof_recorder: impl Into<Option<ProofRecorder<B>>>,
+	) -> Self {
+		self.proof_recorder = proof_recorder.into();
 		self
 	}
 
 	/// Build the block with the given inherent digests.
 	pub fn with_inherent_digests(mut self, inherent_digests: Digest) -> Self {
 		self.inherent_digests = inherent_digests;
+		self
+	}
+
+	/// Set the extra extensions to be registered with the runtime API during block building.
+	pub fn with_extra_extensions(mut self, extra_extensions: impl Into<Extensions>) -> Self {
+		self.extra_extensions = extra_extensions.into();
 		self
 	}
 
@@ -181,6 +193,7 @@ impl<'a, B: BlockT, C> BlockBuilderBuilderStage2<'a, B, C> {
 			self.parent_number,
 			self.proof_recorder,
 			self.inherent_digests,
+			self.extra_extensions,
 		)
 	}
 }
@@ -188,22 +201,18 @@ impl<'a, B: BlockT, C> BlockBuilderBuilderStage2<'a, B, C> {
 /// A block that was build by [`BlockBuilder`] plus some additional data.
 ///
 /// This additional data includes the `storage_changes`, these changes can be applied to the
-/// backend to get the state of the block. Furthermore an optional `proof` is included which
-/// can be used to proof that the build block contains the expected data. The `proof` will
-/// only be set when proof recording was activated.
+/// backend to get the state of the block.
 pub struct BuiltBlock<Block: BlockT> {
 	/// The actual block that was build.
 	pub block: Block,
 	/// The changes that need to be applied to the backend to get the state of the build block.
 	pub storage_changes: StorageChanges<Block>,
-	/// An optional proof that was recorded while building the block.
-	pub proof: Option<StorageProof>,
 }
 
 impl<Block: BlockT> BuiltBlock<Block> {
 	/// Convert into the inner values.
-	pub fn into_inner(self) -> (Block, StorageChanges<Block>, Option<StorageProof>) {
-		(self.block, self.storage_changes, self.proof)
+	pub fn into_inner(self) -> (Block, StorageChanges<Block>) {
+		(self.block, self.storage_changes)
 	}
 }
 
@@ -237,6 +246,7 @@ where
 		parent_number: NumberFor<Block>,
 		proof_recorder: Option<ProofRecorder<Block>>,
 		inherent_digests: Digest,
+		extra_extensions: Extensions,
 	) -> Result<Self, Error> {
 		let header = <<Block as BlockT>::Header as HeaderT>::new(
 			parent_number + One::one(),
@@ -251,11 +261,14 @@ where
 		let mut api = call_api_at.runtime_api();
 
 		if let Some(recorder) = proof_recorder {
-			api.record_proof_with_recorder(recorder.clone());
-			api.register_extension(ProofSizeExt::new(recorder));
+			api.record_proof_with_recorder(recorder);
 		}
 
-		api.set_call_context(CallContext::Onchain);
+		extra_extensions.into_extensions().for_each(|e| {
+			api.register_extension(e);
+		});
+
+		api.set_call_context(CallContext::Onchain { import: false });
 
 		let core_version = api
 			.api_version::<dyn Core<Block>>(parent_hash)?
@@ -321,10 +334,9 @@ where
 
 	/// Consume the builder to build a valid `Block` containing all pushed extrinsics.
 	///
-	/// Returns the build `Block`, the changes to the storage and an optional `StorageProof`
-	/// supplied by `self.api`, combined as [`BuiltBlock`].
-	/// The storage proof will be `Some(_)` when proof recording was enabled.
-	pub fn build(mut self) -> Result<BuiltBlock<Block>, Error> {
+	/// Returns the block and storage changes as [`BuiltBlock`]. The caller can drain
+	/// its proof recorder after this method finishes the complete parent witness.
+	pub fn build(self) -> Result<BuiltBlock<Block>, Error> {
 		let header = self.api.finalize_block(self.parent_hash)?;
 
 		debug_assert_eq!(
@@ -335,79 +347,23 @@ where
 			),
 		);
 
-		// TODO: if new code works remove this one.
-		// NOTE: trie and nomt proof extraction requires a different order,
-		// possibly the trie version could be adapted to nomt requirements.
-		// For now just follow two different code path.
-		// OLD
-		// let (storage_changes, proof) = match self.call_api_at.backend_type() {
-		// 	BackendType::Trie => {
-		// 		let proof = self.api.extract_proof();
-		// 		let state = self.call_api_at.state_at(self.parent_hash)?;
-		// 		let storage_changes = self
-		// 			.api
-		// 			.into_storage_changes(&state, self.parent_hash)
-		// 			.map_err(sp_blockchain::Error::StorageChanges)?;
-		// 		(storage_changes, proof)
-		// 	},
-		// 	BackendType::Nomt => {
-		// 		// TODO: proof extraction should stay here (order unchanged)
-		// 		let proof = self.api.extract_proof();
-
-		// 		let state = self.call_api_at.state_at(self.parent_hash)?;
-
-		// 		// NOTE: right now this seems to be the easiest way to know
-		// 		// if proof recording is enabled. If so, toggle the nomt state backend
-		// 		// to effectively produce a witness when 'into_storage_changes' is called.
-		// 		if let Some(proof_recorder) = self.api.proof_recorder() {
-		// 			let nomt_state_backend = state.as_state_backend();
-		// 			nomt_state_backend.inject_nomt_recorder(proof_recorder.as_nomt_recorder())
-		// 		}
-
-		// 		let storage_changes = self
-		// 			.api
-		// 			.into_storage_changes(&state, self.parent_hash)
-		// 			.map_err(sp_blockchain::Error::StorageChanges)?;
-
-		// 		// let proof = storage_changes.transaction.inner -> NomtBackendTransaction contains
-		// 		// the witness
-
-		// 		// TODO: or should it be moved here?
-		// 		// let proof = self.api.extract_proof();
-
-		// 		(storage_changes, proof)
-		// 	},
-		// };
-
 		let state = self.call_api_at.state_at(self.parent_hash)?;
+		let backend = state.as_state_backend();
 		if self.call_api_at.backend_type() == BackendType::Nomt {
 			if let Some(recorder) = self.api.proof_recorder() {
-				// finalize_block may read after computing a root. Rebuild the complete
-				// parent witness, including every final write path, before extracting it.
-				let backend = state.as_state_backend();
+				// Keep recording if storage changes have to recompute an uncached root.
 				backend.inject_nomt_recorder(recorder.as_nomt_recorder());
-				backend.finalize_nomt_recorder();
 			}
 		}
-		let proof = self.api.extract_proof();
-
-		// NOTE: This function is expected to find an already computed storage change
-		// due to the previous `api.finalize_block` call which internally calls
-		// the host function `storage_root`.
-		//
-		// If something will change in the future than there is the need to inject
-		// the proof recorder within nomt because `call_api_at.state_at` doesn't do
-		// it on its own.
 		let storage_changes = self
 			.api
 			.into_storage_changes(&state, self.parent_hash)
 			.map_err(sp_blockchain::Error::StorageChanges)?;
+		// Include finalization reads and all final write paths before the caller
+		// drains its recorder. Trie backends have no NOMT recorder to finalize.
+		backend.finalize_nomt_recorder();
 
-		Ok(BuiltBlock {
-			block: <Block as BlockT>::new(header, self.extrinsics),
-			storage_changes,
-			proof,
-		})
+		Ok(BuiltBlock { block: <Block as BlockT>::new(header, self.extrinsics), storage_changes })
 	}
 
 	/// Create the inherents for the block.
@@ -429,26 +385,16 @@ where
 
 	/// Estimate the size of the block in the current state.
 	///
-	/// If `include_proof` is `true`, the estimated size of the storage proof will be added
-	/// to the estimation.
-	pub fn estimate_block_size(&self, include_proof: bool) -> usize {
+	/// Includes the estimated proof size when proof recording is enabled.
+	pub fn estimate_block_size(&self) -> usize {
 		let size = self.estimated_header_size + self.extrinsics.encoded_size();
 
-		// NOTE: This is not that straightforward.
-		// This is a call to `estimate_encoded_size` made from the client, thus something
-		// that does not have to be registered. How does this happen if the
-		// proof recorder implements `sp_trie::ProofSizeProvider`, which estimates and records
-		// the estimation?
-		// The same struct implements the *same* method, just not under the trait, and thus
-		// if the trait is not imported in this module, the method of the struct is being called
-		// and not the one implemented within the trait.
-		// If the trait were imported within this module, `use sp_trie::ProofSizeProvider`,
-		// then the implementation which records the estimation would be used.
-		if include_proof {
-			size + self.api.proof_recorder().map(|pr| pr.estimate_encoded_size()).unwrap_or(0)
-		} else {
-			size
-		}
+		size + self.api.proof_recorder().map_or(0, |pr| pr.estimate_encoded_size())
+	}
+
+	/// Returns the [`ProofRecorder`] used by the block builder.
+	pub fn proof_recorder(&self) -> Option<ProofRecorder<Block>> {
+		self.api.proof_recorder()
 	}
 }
 
@@ -459,7 +405,8 @@ mod tests {
 	use sp_core::Blake2Hasher;
 	use sp_state_machine::Backend;
 	use substrate_test_runtime_client::{
-		runtime::ExtrinsicBuilder, DefaultTestClientBuilderExt, TestClientBuilderExt,
+		runtime::{Block, ExtrinsicBuilder},
+		DefaultTestClientBuilderExt, TestClientBuilderExt,
 	};
 
 	#[test]
@@ -469,16 +416,18 @@ mod tests {
 
 		let genesis_hash = client.info().best_hash;
 
-		let block = BlockBuilderBuilder::new(&client)
+		let storage_proof_recorder = ProofRecorder::<Block>::default();
+
+		BlockBuilderBuilder::new(&client)
 			.on_parent_block(genesis_hash)
 			.with_parent_block_number(0)
-			.enable_proof_recording()
+			.with_proof_recorder(storage_proof_recorder.clone())
 			.build()
 			.unwrap()
 			.build()
 			.unwrap();
 
-		let proof = block.proof.expect("Proof is build on request");
+		let proof = storage_proof_recorder.drain_storage_proof();
 		let genesis_state_root = client.header(genesis_hash).unwrap().unwrap().state_root;
 
 		let backend =
@@ -497,42 +446,48 @@ mod tests {
 		let client = builder.build();
 		let genesis_hash = client.info().best_hash;
 
+		let proof_recorder = ProofRecorder::<Block>::default();
+
 		let mut block_builder = BlockBuilderBuilder::new(&client)
 			.on_parent_block(genesis_hash)
 			.with_parent_block_number(0)
-			.enable_proof_recording()
+			.with_proof_recorder(proof_recorder.clone())
 			.build()
 			.unwrap();
 
 		block_builder.push(ExtrinsicBuilder::new_read_and_panic(8).build()).unwrap_err();
 
-		let block = block_builder.build().unwrap();
+		block_builder.build().unwrap();
 
-		let proof_with_panic = block.proof.expect("Proof is build on request").encoded_size();
+		let proof_with_panic = proof_recorder.drain_storage_proof().encoded_size();
+
+		let proof_recorder = ProofRecorder::<Block>::default();
 
 		let mut block_builder = BlockBuilderBuilder::new(&client)
 			.on_parent_block(genesis_hash)
 			.with_parent_block_number(0)
-			.enable_proof_recording()
+			.with_proof_recorder(proof_recorder.clone())
 			.build()
 			.unwrap();
 
 		block_builder.push(ExtrinsicBuilder::new_read(8).build()).unwrap();
 
-		let block = block_builder.build().unwrap();
+		block_builder.build().unwrap();
 
-		let proof_without_panic = block.proof.expect("Proof is build on request").encoded_size();
+		let proof_without_panic = proof_recorder.drain_storage_proof().encoded_size();
 
-		let block = BlockBuilderBuilder::new(&client)
+		let proof_recorder = ProofRecorder::<Block>::default();
+
+		BlockBuilderBuilder::new(&client)
 			.on_parent_block(genesis_hash)
 			.with_parent_block_number(0)
-			.enable_proof_recording()
+			.with_proof_recorder(proof_recorder.clone())
 			.build()
 			.unwrap()
 			.build()
 			.unwrap();
 
-		let proof_empty_block = block.proof.expect("Proof is build on request").encoded_size();
+		let proof_empty_block = proof_recorder.drain_storage_proof().encoded_size();
 
 		// Ensure that we rolled back the changes of the panicked transaction.
 		assert!(proof_without_panic > proof_with_panic);

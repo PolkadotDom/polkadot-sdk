@@ -1,0 +1,266 @@
+{
+  "passed": true,
+  "created_utc": "2026-09-12T14:52:35Z",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "environment": {
+    "CARGO_TARGET_DIR": "/mnt/enomt-upstream-build/sdk-target",
+    "CARGO_BUILD_JOBS": "6",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "RUST_TEST_THREADS": "2",
+    "WASM_BUILD_WORKSPACE_HINT": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk",
+    "SKIP_WASM_BUILD": "1",
+    "CARGO_TERM_COLOR": "never"
+  },
+  "steps": [
+    {
+      "name": "prepare",
+      "argv": [
+        "/usr/bin/python3",
+        "scripts/enomt/prepare-wsl.py"
+      ],
+      "cwd": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk",
+      "exit_code": 0,
+      "seconds": 6.226,
+      "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/prepare.log",
+      "log_sha256": "d1202fd2f74dbfecfd04ff1dea64536ad5030d4e2e3859432374f97162bad877",
+      "SKIP_WASM_BUILD": "1",
+      "minimum_tests": 0
+    },
+    {
+      "name": "compile",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--no-run",
+        "--lib",
+        "--bins",
+        "--message-format=json-render-diagnostics",
+        "-p",
+        "sp-state-machine",
+        "-p",
+        "sc-state-db",
+        "-p",
+        "sc-client-db",
+        "-p",
+        "enomt-pvf-backend-tests",
+        "-p",
+        "cumulus-relay-chain-rpc-interface",
+        "-p",
+        "cumulus-client-parachain-inherent",
+        "-p",
+        "enomt-pvf-check"
+      ],
+      "cwd": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk",
+      "exit_code": 0,
+      "seconds": 267.023,
+      "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/compile.log",
+      "log_sha256": "f8fdbaefa762775cdb80a027e225b5a15e0195661153c94e9d59cc7730ece25c",
+      "SKIP_WASM_BUILD": "1",
+      "minimum_tests": 0
+    },
+    {
+      "name": "state-backend",
+      "argv": [
+        "/mnt/enomt-upstream-build/sdk-target/debug/deps/sp_state_machine-b97ca21b3e75aad7",
+        "state_backend::tests::"
+      ],
+      "cwd": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/state-machine",
+      "exit_code": 0,
+      "seconds": 0.871,
+      "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/state-backend.log",
+      "log_sha256": "aab9c2f4bdc2453029bc7a5bdf155b250d1b6bd6ab96d2155f6e1e9c75582659",
+      "SKIP_WASM_BUILD": "1",
+      "tests_passed": 13,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 13,
+      "binary_sha256": "913d8548d1c3290f541d09c1608dcdc86939446df7a971a6b33c2b41a6c27563"
+    },
+    {
+      "name": "state-db",
+      "argv": [
+        "/mnt/enomt-upstream-build/sdk-target/debug/deps/sc_state_db-3f4c9dc5d801bf6c"
+      ],
+      "cwd": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/state-db",
+      "exit_code": 0,
+      "seconds": 0.432,
+      "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/state-db.log",
+      "log_sha256": "1b665ed781c72ff64abd9ec4badd3f7242e70f2f6400f459c8d1a38c684ce3d3",
+      "SKIP_WASM_BUILD": "1",
+      "tests_passed": 48,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 48,
+      "binary_sha256": "ee8620b8959024953019eade440b29cef884ed3ef73fbe272fc5c7d3869ff605"
+    },
+    {
+      "name": "client-db",
+      "argv": [
+        "/mnt/enomt-upstream-build/sdk-target/debug/deps/sc_client_db-5b546a2348a726fa",
+        "nomt_recovery",
+        "children_write_read_remove",
+        "delete_only_when_negative_rc"
+      ],
+      "cwd": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/db",
+      "exit_code": 0,
+      "seconds": 1.13,
+      "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/client-db.log",
+      "log_sha256": "d5192c4526be304206b7425f86966b56ed53f0d96eef1619b10820db16819e1e",
+      "SKIP_WASM_BUILD": "1",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 6,
+      "binary_sha256": "b22373280512b656a2ea55eae02bc5b12a3d5155a0ba9909deeb66ad6e6e6f94"
+    },
+    {
+      "name": "pvf-backend",
+      "argv": [
+        "/mnt/enomt-upstream-build/sdk-target/debug/deps/enomt_pvf_backend_tests-e294cccc030e3de9"
+      ],
+      "cwd": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/tools/enomt-pvf-backend-tests",
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/pvf-backend.log",
+      "log_sha256": "f092a2d184b9c32fe0df1596563ea39c8842f8acec467c33a545f236a3b75e42",
+      "SKIP_WASM_BUILD": "1",
+      "tests_passed": 13,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 13,
+      "binary_sha256": "97dc8d8105f0c73dc0b7988295be12bd2aa4c22337e06ed9d7abe2112877761b"
+    },
+    {
+      "name": "relay-rpc",
+      "argv": [
+        "/mnt/enomt-upstream-build/sdk-target/debug/deps/cumulus_relay_chain_rpc_interface-8472c7985cdea034",
+        "rpc_client::stock_relay_read_proof_wire_format_is_preserved",
+        "--exact"
+      ],
+      "cwd": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/cumulus/client/relay-chain-rpc-interface",
+      "exit_code": 0,
+      "seconds": 0.024,
+      "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/relay-rpc.log",
+      "log_sha256": "a6806b7b3c84c628fd72eb1d47dda11762f2b18edf3e185df39e78ee5c684d2e",
+      "SKIP_WASM_BUILD": "1",
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 1,
+      "binary_sha256": "f540bb2a4a0bcee1a682e406d2f6f3ca8621bf7d696fd6dfc7a0b5800a8416c8"
+    },
+    {
+      "name": "relay-proof-merge",
+      "argv": [
+        "/mnt/enomt-upstream-build/sdk-target/debug/deps/cumulus_client_parachain_inherent-f2530a9069f43afb",
+        "relay_proof_tests::"
+      ],
+      "cwd": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/cumulus/client/parachain-inherent",
+      "exit_code": 0,
+      "seconds": 0.028,
+      "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/relay-proof-merge.log",
+      "log_sha256": "cd4b965bebe71d35ca81efec9241280aa2e2f6a199e73580d1bc6a737cbc20f5",
+      "SKIP_WASM_BUILD": "1",
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 2,
+      "binary_sha256": "dea7ff003a4c2d37d6a6f0ac6dc42c63ba42a6a92382b4135c7e26c80246e10b"
+    },
+    {
+      "name": "pvf-check",
+      "argv": [
+        "/mnt/enomt-upstream-build/sdk-target/debug/deps/enomt_pvf_check-cc8e0445894bcab1"
+      ],
+      "cwd": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/tools/enomt-pvf-check",
+      "exit_code": 0,
+      "seconds": 0.034,
+      "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/pvf-check.log",
+      "log_sha256": "d81351e9c610af2c5f57db2effd44158655573c014d5a306e46da7759ab2dab9",
+      "SKIP_WASM_BUILD": "1",
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 3,
+      "binary_sha256": "80d9647ccdaa9d9643f1ee2a5fa5baa81c8df98dc8e900ee0058f820d05b859a"
+    }
+  ],
+  "required_next_step": "Run scripts/enomt-parachain/build.sh with SKIP_WASM_BUILD unset and the same native target before installation or live qualification; focused tests do not validate a fresh runtime Wasm.",
+  "scope": "Focused native tests only; final build provenance and live qualification are separate.",
+  "sdk_head_after_preparation": "2a6cf7c3c2ac24b93cce164bcd505fa08ed3f940",
+  "source_identity_scope": "HEAD only; working-tree provenance belongs to the final build record.",
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+  "target_mount": "/mnt/enomt-upstream-build ext4   rw,noatime",
+  "test_artifacts": {
+    "pvf-backend": {
+      "package": "enomt-pvf-backend-tests",
+      "manifest_path": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/tools/enomt-pvf-backend-tests/Cargo.toml",
+      "target_name": "enomt_pvf_backend_tests",
+      "kind": "lib",
+      "executable": "/mnt/enomt-upstream-build/sdk-target/debug/deps/enomt_pvf_backend_tests-e294cccc030e3de9",
+      "sha256": "97dc8d8105f0c73dc0b7988295be12bd2aa4c22337e06ed9d7abe2112877761b"
+    },
+    "state-db": {
+      "package": "sc-state-db",
+      "manifest_path": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/state-db/Cargo.toml",
+      "target_name": "sc_state_db",
+      "kind": "lib",
+      "executable": "/mnt/enomt-upstream-build/sdk-target/debug/deps/sc_state_db-3f4c9dc5d801bf6c",
+      "sha256": "ee8620b8959024953019eade440b29cef884ed3ef73fbe272fc5c7d3869ff605"
+    },
+    "state-backend": {
+      "package": "sp-state-machine",
+      "manifest_path": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/state-machine/Cargo.toml",
+      "target_name": "sp_state_machine",
+      "kind": "lib",
+      "executable": "/mnt/enomt-upstream-build/sdk-target/debug/deps/sp_state_machine-b97ca21b3e75aad7",
+      "sha256": "913d8548d1c3290f541d09c1608dcdc86939446df7a971a6b33c2b41a6c27563"
+    },
+    "client-db": {
+      "package": "sc-client-db",
+      "manifest_path": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/db/Cargo.toml",
+      "target_name": "sc_client_db",
+      "kind": "lib",
+      "executable": "/mnt/enomt-upstream-build/sdk-target/debug/deps/sc_client_db-5b546a2348a726fa",
+      "sha256": "b22373280512b656a2ea55eae02bc5b12a3d5155a0ba9909deeb66ad6e6e6f94"
+    },
+    "relay-proof-merge": {
+      "package": "cumulus-client-parachain-inherent",
+      "manifest_path": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/cumulus/client/parachain-inherent/Cargo.toml",
+      "target_name": "cumulus_client_parachain_inherent",
+      "kind": "lib",
+      "executable": "/mnt/enomt-upstream-build/sdk-target/debug/deps/cumulus_client_parachain_inherent-f2530a9069f43afb",
+      "sha256": "dea7ff003a4c2d37d6a6f0ac6dc42c63ba42a6a92382b4135c7e26c80246e10b"
+    },
+    "relay-rpc": {
+      "package": "cumulus-relay-chain-rpc-interface",
+      "manifest_path": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/cumulus/client/relay-chain-rpc-interface/Cargo.toml",
+      "target_name": "cumulus_relay_chain_rpc_interface",
+      "kind": "lib",
+      "executable": "/mnt/enomt-upstream-build/sdk-target/debug/deps/cumulus_relay_chain_rpc_interface-8472c7985cdea034",
+      "sha256": "f540bb2a4a0bcee1a682e406d2f6f3ca8621bf7d696fd6dfc7a0b5800a8416c8"
+    },
+    "pvf-check": {
+      "package": "enomt-pvf-check",
+      "manifest_path": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/tools/enomt-pvf-check/Cargo.toml",
+      "target_name": "enomt-pvf-check",
+      "kind": "bin",
+      "executable": "/mnt/enomt-upstream-build/sdk-target/debug/deps/enomt_pvf_check-cc8e0445894bcab1",
+      "sha256": "80d9647ccdaa9d9643f1ee2a5fa5baa81c8df98dc8e900ee0058f820d05b859a"
+    }
+  },
+  "tests_passed": 86,
+  "tests_failed": 0,
+  "tests_ignored": 0,
+  "completed_test_groups": 7
+}

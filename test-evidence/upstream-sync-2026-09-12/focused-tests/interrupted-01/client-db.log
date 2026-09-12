@@ -1,0 +1,1361 @@
+   Compiling cc v1.2.58
+   Compiling smallvec v1.15.0
+   Compiling indexmap v2.9.0
+   Compiling parking_lot_core v0.9.8
+   Compiling parking_lot v0.12.3
+   Compiling toml_edit v0.21.0
+   Compiling zeroize v1.8.1
+   Compiling backtrace v0.3.71
+   Compiling generic-array v0.14.7
+   Compiling proc-macro-crate v3.1.0
+   Compiling anyhow v1.0.98
+   Compiling parity-scale-codec v3.7.5
+   Compiling crypto-common v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling parity-scale-codec-derive v3.7.5
+   Compiling tokio v1.45.0
+   Compiling either v1.15.0
+   Compiling scale-info-derive v2.11.6
+   Compiling cranelift-bitset v0.123.7
+   Compiling serdect v0.2.0
+   Compiling toml_edit v0.22.22
+   Compiling scale-info v2.11.6
+   Compiling digest v0.9.0
+   Compiling impl-serde v0.5.0
+   Compiling tokio-util v0.7.15
+   Compiling toml v0.8.19
+   Compiling zstd-sys v2.0.15+zstd.1.5.7
+   Compiling pulley-interpreter v36.0.7
+   Compiling libsecp256k1-core v0.3.0
+   Compiling cranelift-entity v0.123.7
+   Compiling gimli v0.32.3
+   Compiling libsecp256k1-gen-ecmult v0.3.0
+   Compiling libsecp256k1-gen-genmult v0.3.0
+   Compiling jam-codec-derive v0.1.0
+   Compiling cranelift-codegen-meta v0.123.7
+   Compiling serde_bytes v0.11.12
+   Compiling regalloc2 v0.12.2
+   Compiling jam-codec v0.1.0
+   Compiling cranelift-codegen v0.123.7
+   Compiling libsecp256k1 v0.7.1
+   Compiling cranelift-bforest v0.123.7
+   Compiling bs58 v0.5.1
+   Compiling postcard v1.1.3
+   Compiling bounded-collections v0.3.2
+   Compiling impl-codec v0.7.1
+   Compiling rustix v1.0.8
+   Compiling zstd-safe v7.2.4
+   Compiling wasmtime-internal-jit-debug v36.0.7
+   Compiling ittapi-sys v0.4.0
+   Compiling zstd v0.13.3
+   Compiling blake2 v0.10.6
+   Compiling wasmtime v36.0.7
+   Compiling ittapi v0.4.0
+   Compiling addr2line v0.25.1
+   Compiling wasmtime-internal-jit-icache-coherence v36.0.7
+   Compiling hashbrown v0.14.5
+   Compiling sha2 v0.10.9
+   Compiling blake3 v1.5.4
+   Compiling rand_chacha v0.3.1
+   Compiling file-guard v0.2.0
+   Compiling rand v0.8.5
+   Compiling expander v2.2.1
+   Compiling docify_macros v0.2.9
+   Compiling prometheus v0.13.3
+   Compiling crossbeam-queue v0.3.11
+   Compiling serde_json v1.0.150
+   Compiling docify v0.2.9
+   Compiling sec1 v0.7.3
+   Compiling sp-runtime-interface-proc-macro v17.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/runtime-interface/proc-macro)
+   Compiling lru v0.12.3
+   Compiling elliptic-curve v0.13.8
+   Compiling uint v0.10.0
+   Compiling trie-db v0.32.0
+   Compiling semver v1.0.18
+   Compiling ecdsa v0.16.8
+   Compiling sp-storage v19.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/storage)
+   Compiling merlin v3.0.0
+   Compiling secp256k1-sys v0.9.2
+   Compiling schnorrkel v0.11.4
+   Compiling sp-externalities v0.25.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/externalities)
+   Compiling impl-num-traits v0.2.0
+   Compiling object v0.37.3
+   Compiling fixed-hash v0.8.0
+   Compiling sha3 v0.10.8
+   Compiling sp-panic-handler v13.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/panic-handler)
+   Compiling sp-crypto-hashing v0.1.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/crypto/hashing)
+   Compiling primitive-types v0.13.1
+   Compiling wasmparser v0.236.1
+   Compiling substrate-bip39 v0.4.7 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/utils/substrate-bip39)
+   Compiling k256 v0.13.4
+   Compiling bip39 v2.2.0
+   Compiling itertools v0.11.0
+   Compiling cranelift-frontend v0.123.7
+   Compiling cranelift-native v0.123.7
+   Compiling sp-core v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/core)
+   Compiling wasmprinter v0.236.1
+   Compiling secp256k1 v0.28.2
+   Compiling twox-hash v1.6.3
+   Compiling rayon v1.10.0
+   Compiling wasmtime-environ v36.0.7
+   Compiling itertools v0.14.0
+   Compiling fxprof-processed-profile v0.6.0
+   Compiling wasmtime-internal-cranelift v36.0.7
+   Compiling wasmtime-internal-unwinder v36.0.7
+   Compiling h2 v0.4.5
+   Compiling wasmtime-internal-cache v36.0.7
+   Compiling http-body-util v0.1.2
+   Compiling hyper v1.6.0
+   Compiling dashmap v5.5.3
+   Compiling hyper-util v0.1.17
+   Compiling syn v1.0.109
+   Compiling tracing-subscriber v0.3.19
+   Compiling crossbeam v0.8.5
+   Compiling nomt-core v1.0.0-preview (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-db/core)
+   Compiling nomt v1.0.0-preview (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-db/nomt)
+   Compiling sp-tracing v16.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/tracing)
+   Compiling sp-wasm-interface v20.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/wasm-interface)
+   Compiling binary-merkle-tree v13.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/utils/binary-merkle-tree)
+   Compiling schnellru v0.2.3
+   Compiling sp-runtime-interface v24.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/runtime-interface)
+   Compiling substrate-prometheus-endpoint v0.17.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/utils/prometheus)
+   Compiling sp-keystore v0.34.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/keystore)
+   Compiling sp-arithmetic v23.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/arithmetic)
+   Compiling sp-trie v29.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/trie)
+   Compiling strum v0.26.3
+   Compiling sp-crypto-hashing-proc-macro v0.1.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/crypto/hashing/proc-macro)
+   Compiling sp-state-machine v0.35.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/state-machine)
+   Compiling sp-weights v27.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/weights)
+   Compiling sp-version-proc-macro v13.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/version/proc-macro)
+warning: unused import: `RandomState`
+  --> substrate/primitives/state-machine/src/backend.rs:35:46
+   |
+35 | use sp_trie::{MerkleValue, PrefixedMemoryDB, RandomState};
+   |                                              ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `RawRwLock`
+  --> substrate/primitives/state-machine/src/state_backend.rs:20:46
+   |
+20 | use parking_lot::{ArcRwLockReadGuard, Mutex, RawRwLock, RwLock};
+   |                                              ^^^^^^^^^
+
+warning: unused import: `PrefixedMemoryDB`
+  --> substrate/primitives/state-machine/src/trie_backend.rs:43:28
+   |
+43 | use sp_trie::{MerkleValue, PrefixedMemoryDB, StorageProof, TrieRecorderProvider};
+   |                            ^^^^^^^^^^^^^^^^
+
+   Compiling stable_deref_trait v1.2.0
+   Compiling yoke v0.7.5
+   Compiling sp-api-proc-macro v15.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/api/proc-macro)
+   Compiling zerovec v0.10.4
+warning: unused import: `Backend`
+ --> substrate/primitives/state-machine/src/state_backend.rs:2:12
+  |
+2 |     backend::{Backend, StorageIterator},
+  |               ^^^^^^^
+
+warning: unused import: `Deref`
+  --> substrate/primitives/state-machine/src/state_backend.rs:13:17
+   |
+13 | use core::ops::{Deref, DerefMut};
+   |                 ^^^^^
+
+warning: unused import: `ProofSizeProvider`
+  --> substrate/primitives/state-machine/src/state_backend.rs:22:35
+   |
+22 | use sp_trie::{recorder::Recorder, ProofSizeProvider};
+   |                                   ^^^^^^^^^^^^^^^^^
+
+warning: unused variable: `key`
+   --> substrate/primitives/state-machine/src/backend.rs:351:23
+    |
+351 |     fn hint_write(&self, key: &[u8]) {}
+    |                          ^^^ help: if this is intentional, prefix it with an underscore: `_key`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> substrate/primitives/state-machine/src/state_backend.rs:115:3
+    |
+115 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> substrate/primitives/state-machine/src/state_backend.rs:127:29
+    |
+127 |     pub fn with_trie_cache<LC>(mut self, cache: LC) -> StateBackendBuilder<S, H, LC> {
+    |                                ----^^^^
+    |                                |
+    |                                help: remove this `mut`
+
+warning: unused variable: `trie_backend`
+   --> substrate/primitives/state-machine/src/state_backend.rs:402:28
+    |
+402 |             InnerStateBackend::Trie(trie_backend) => (),
+    |                                     ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_trie_backend`
+
+warning: variable does not need to be mutable
+   --> substrate/primitives/state-machine/src/state_backend.rs:548:9
+    |
+548 |                 let mut reads = read_recorder.as_ref().map(|read_recorder| {
+    |                     ----^^^^^
+    |                     |
+    |                     help: remove this `mut`
+
+warning: unused variable: `key`
+   --> substrate/primitives/state-machine/src/trie_backend_essence.rs:504:27
+    |
+504 |     pub fn hint_write(&self, key: &[u8]) {}
+    |                              ^^^ help: if this is intentional, prefix it with an underscore: `_key`
+
+warning: unused variable: `result`
+   --> substrate/primitives/state-machine/src/lib.rs:635:7
+    |
+635 |         let result = StateMachine::<_, H, Exec>::new(
+    |             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_result`
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/lib.rs:647:7
+    |
+647 |         let proof = proving_backend
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `root`
+   --> substrate/primitives/state-machine/src/lib.rs:657:3
+    |
+657 |         root: H::Out,
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/lib.rs:658:3
+    |
+658 |         proof: StorageProof,
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `overlay`
+   --> substrate/primitives/state-machine/src/lib.rs:659:3
+    |
+659 |         overlay: &mut OverlayedChanges<H>,
+    |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_overlay`
+
+warning: unused variable: `exec`
+   --> substrate/primitives/state-machine/src/lib.rs:660:3
+    |
+660 |         exec: &Exec,
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_exec`
+
+warning: unused variable: `method`
+   --> substrate/primitives/state-machine/src/lib.rs:661:3
+    |
+661 |         method: &str,
+    |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_method`
+
+warning: unused variable: `call_data`
+   --> substrate/primitives/state-machine/src/lib.rs:662:3
+    |
+662 |         call_data: &[u8],
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_call_data`
+
+warning: unused variable: `runtime_code`
+   --> substrate/primitives/state-machine/src/lib.rs:663:3
+    |
+663 |         runtime_code: &RuntimeCode,
+    |         ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_runtime_code`
+
+warning: variable `count` is assigned to, but never used
+   --> substrate/primitives/state-machine/src/lib.rs:875:7
+    |
+875 |         let mut count = 0;
+    |             ^^^^^^^^^
+    |
+    = note: consider using `_count` instead
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/lib.rs:957:7
+    |
+957 |         let proof = proving_backend
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: value assigned to `count` is never read
+   --> substrate/primitives/state-machine/src/lib.rs:935:6
+    |
+927 |                     count += 1;
+    |                     ---------- `count` is overwritten here before the previous value is read
+...
+935 |                     count += 1;
+    |                     ^^^^^^^^^^ this value is reassigned later and never used
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `count` is never read
+   --> substrate/primitives/state-machine/src/lib.rs:927:6
+    |
+927 |                     count += 1;
+    |                     ^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: unused variable: `proof`
+    --> substrate/primitives/state-machine/src/lib.rs:1026:7
+     |
+1026 |         let proof = proving_backend
+     |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `root`
+    --> substrate/primitives/state-machine/src/lib.rs:1133:3
+     |
+1133 |         root: H::Out,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+    --> substrate/primitives/state-machine/src/lib.rs:1134:3
+     |
+1134 |         proof: StorageProof,
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `keys`
+    --> substrate/primitives/state-machine/src/lib.rs:1135:3
+     |
+1135 |         keys: I,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_keys`
+
+warning: unused variable: `root`
+    --> substrate/primitives/state-machine/src/lib.rs:1159:3
+     |
+1159 |         root: H::Out,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+    --> substrate/primitives/state-machine/src/lib.rs:1160:3
+     |
+1160 |         proof: StorageProof,
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `start_at`
+    --> substrate/primitives/state-machine/src/lib.rs:1161:3
+     |
+1161 |         start_at: &[Vec<u8>],
+     |         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_start_at`
+
+warning: unused variable: `root`
+    --> substrate/primitives/state-machine/src/lib.rs:1174:3
+     |
+1174 |         root: H::Out,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+    --> substrate/primitives/state-machine/src/lib.rs:1175:3
+     |
+1175 |         proof: StorageProof,
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `child_info`
+    --> substrate/primitives/state-machine/src/lib.rs:1176:3
+     |
+1176 |         child_info: Option<&ChildInfo>,
+     |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_child_info`
+
+warning: unused variable: `prefix`
+    --> substrate/primitives/state-machine/src/lib.rs:1177:3
+     |
+1177 |         prefix: Option<&[u8]>,
+     |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_prefix`
+
+warning: unused variable: `count`
+    --> substrate/primitives/state-machine/src/lib.rs:1178:3
+     |
+1178 |         count: Option<u32>,
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_count`
+
+warning: unused variable: `start_at`
+    --> substrate/primitives/state-machine/src/lib.rs:1179:3
+     |
+1179 |         start_at: Option<&[u8]>,
+     |         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_start_at`
+
+warning: unused variable: `root`
+    --> substrate/primitives/state-machine/src/lib.rs:1198:3
+     |
+1198 |         root: H::Out,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+    --> substrate/primitives/state-machine/src/lib.rs:1199:3
+     |
+1199 |         proof: StorageProof,
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `child_info`
+    --> substrate/primitives/state-machine/src/lib.rs:1200:3
+     |
+1200 |         child_info: &ChildInfo,
+     |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_child_info`
+
+warning: unused variable: `keys`
+    --> substrate/primitives/state-machine/src/lib.rs:1201:3
+     |
+1201 |         keys: I,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_keys`
+
+warning: missing documentation for a module
+  --> substrate/primitives/state-machine/src/lib.rs:38:1
+   |
+38 | pub mod state_backend;
+   | ^^^^^^^^^^^^^^^^^^^^^
+   |
+note: the lint level is defined here
+  --> substrate/primitives/state-machine/src/lib.rs:20:9
+   |
+20 | #![warn(missing_docs)]
+   |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/lib.rs:170:1
+    |
+170 | pub struct NomtStorageProof {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> substrate/primitives/state-machine/src/lib.rs:171:2
+    |
+171 |     pub witness: NomtWitness,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> substrate/primitives/state-machine/src/lib.rs:177:2
+    |
+177 |     pub reads: Vec<(Vec<u8>, Option<Vec<u8>>)>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an enum
+   --> substrate/primitives/state-machine/src/lib.rs:181:1
+    |
+181 | pub enum StorageProof {
+    | ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/lib.rs:182:2
+    |
+182 |     Trie(sp_trie::StorageProof),
+    |     ^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/lib.rs:183:2
+    |
+183 |     Nomt(NomtStorageProof),
+    |     ^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/lib.rs:194:1
+    |
+194 | pub struct NomtCompactProof {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> substrate/primitives/state-machine/src/lib.rs:195:2
+    |
+195 |     pub version: u8,
+    |     ^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> substrate/primitives/state-machine/src/lib.rs:196:2
+    |
+196 |     pub proof: NomtMultiProof,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/lib.rs:328:2
+    |
+328 |     Trie(sp_trie::CompactProof),
+    |     ^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/lib.rs:329:2
+    |
+329 |     Nomt(NomtCompactProof),
+    |     ^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/lib.rs:334:2
+    |
+334 |     pub fn trie_proof(self) -> Option<sp_trie::StorageProof> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/backend.rs:325:1
+    |
+325 | pub struct DummyProofSizeProvider;
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a trait
+   --> substrate/primitives/state-machine/src/backend.rs:557:1
+    |
+557 | pub trait AsStateBackend<H: Hasher> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an associated type
+   --> substrate/primitives/state-machine/src/backend.rs:558:2
+    |
+558 |     type TrieBackendStorage: TrieBackendStorage<H>;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/backend.rs:560:2
+    |
+560 |     fn as_state_backend(&self) -> &crate::state_backend::StateBackend<Self::TrieBackendStorage, H>;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an enum
+  --> substrate/primitives/state-machine/src/state_backend.rs:30:1
+   |
+30 | pub enum StateBackendBuilder<S: TrieBackendStorage<H>, H: Hasher, C = DefaultCache<H>> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> substrate/primitives/state-machine/src/state_backend.rs:31:2
+   |
+31 |     Trie {
+   |     ^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:32:3
+   |
+32 |         storage: S,
+   |         ^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:33:3
+   |
+33 |         root: H::Out,
+   |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:34:3
+   |
+34 |         recorder: Option<Recorder<H>>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:35:3
+   |
+35 |         cache: Option<C>,
+   |         ^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> substrate/primitives/state-machine/src/state_backend.rs:37:2
+   |
+37 |     Nomt {
+   |     ^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:38:3
+   |
+38 |         db: ArcRwLockReadGuard<parking_lot::RawRwLock, Nomt<Blake3Hasher>>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:39:3
+   |
+39 |         overlay: Option<Vec<Arc<NomtOverlay>>>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:136:2
+    |
+136 |     pub fn build(self) -> StateBackend<S, H, C> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/state_backend.rs:165:1
+    |
+165 | pub struct StateBackend<S: TrieBackendStorage<H>, H: Hasher, C = DefaultCache<H>> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:283:2
+    |
+283 |     pub fn get_recorder(self) -> Option<ProofRecorder<H>> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:310:2
+    |
+310 |     pub fn root(&self) -> &H::Out {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/state_backend.rs:786:1
+    |
+786 | pub struct RawIter<S, H, C>
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an associated function
+   --> substrate/primitives/state-machine/src/state_backend.rs:799:2
+    |
+799 | /     pub fn new_trie_iterator(
+800 | |         iter: crate::trie_backend_essence::RawIter<S, H, C, Recorder<H>>,
+801 | |     ) -> Self {
+    | |_____________^
+
+warning: missing documentation for an associated function
+   --> substrate/primitives/state-machine/src/state_backend.rs:805:2
+    |
+805 | /     pub fn new_nomt_iterator(
+806 | |         nomt_session: &Session<Blake3Hasher>,
+807 | |         args: IterArgs,
+808 | |         maybe_recorder: Option<NomtReadRecorder>,
+809 | |     ) -> Self {
+    | |_____________^
+
+warning: missing documentation for an enum
+   --> substrate/primitives/state-machine/src/state_backend.rs:909:1
+    |
+909 | pub enum ProofRecorder<H: Hasher> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/state_backend.rs:910:2
+    |
+910 |     Trie(sp_trie::recorder::Recorder<H>),
+    |     ^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/state_backend.rs:911:2
+    |
+911 |     Nomt(NomtReadRecorder),
+    |     ^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/state_backend.rs:921:1
+    |
+921 | pub struct NomtReadRecorder {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/state_backend.rs:925:1
+    |
+925 | pub struct SharedNomtReadRecorder {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an enum
+   --> substrate/primitives/state-machine/src/state_backend.rs:956:1
+    |
+956 | pub enum BackendType {
+    | ^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/state_backend.rs:957:2
+    |
+957 |     Trie,
+    |     ^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/state_backend.rs:958:2
+    |
+958 |     Nomt,
+    |     ^^^^
+
+warning: missing documentation for an associated function
+   --> substrate/primitives/state-machine/src/state_backend.rs:962:2
+    |
+962 |     pub fn new(backend_type: BackendType) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an associated function
+   --> substrate/primitives/state-machine/src/state_backend.rs:977:2
+    |
+977 |     pub fn with_ignored_nodes(ignored_nodes: sp_trie::recorder::IgnoredNodes<H::Out>) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:982:2
+    |
+982 |     pub fn as_trie_recorder(&self) -> sp_trie::recorder::Recorder<H> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:989:2
+    |
+989 |     pub fn as_nomt_recorder(&self) -> NomtReadRecorder {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:996:2
+    |
+996 |     pub fn drain_storage_proof(self) -> StorageProof {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+    --> substrate/primitives/state-machine/src/state_backend.rs:1008:2
+     |
+1008 |     pub fn to_storage_proof(&self) -> StorageProof {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+    --> substrate/primitives/state-machine/src/state_backend.rs:1015:2
+     |
+1015 |     pub fn estimate_encoded_size(&self) -> usize {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+    --> substrate/primitives/state-machine/src/state_backend.rs:1045:2
+     |
+1045 |     pub fn reset(&self) {
+     |     ^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+    --> substrate/primitives/state-machine/src/state_backend.rs:1054:2
+     |
+1054 |     pub fn recorded_keys(&self) -> HashMap<H::Out, HashMap<Arc<[u8]>, RecordedForKey>> {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+    --> substrate/primitives/state-machine/src/state_backend.rs:1061:2
+     |
+1061 |     pub fn start_transaction(&self) {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+    --> substrate/primitives/state-machine/src/state_backend.rs:1070:2
+     |
+1070 |     pub fn rollback_transaction(&self) -> Result<(), ()> {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+    --> substrate/primitives/state-machine/src/state_backend.rs:1080:2
+     |
+1080 |     pub fn commit_transaction(&self) -> Result<(), ()> {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/trie_backend_essence.rs:802:1
+    |
+802 | pub struct DummyTrieBackend {}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+   Compiling tinystr v0.7.6
+   Compiling icu_locid v1.5.0
+   Compiling sp-io v30.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/io)
+warning: `sp-state-machine` (lib) generated 96 warnings (run `cargo fix --lib -p sp-state-machine` to apply 36 suggestions)
+   Compiling frame-metadata v23.0.1
+   Compiling icu_provider v1.5.0
+   Compiling icu_locid_transform v1.5.0
+   Compiling sp-metadata-ir v0.6.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/metadata-ir)
+   Compiling icu_collections v1.5.0
+   Compiling icu_properties v1.5.1
+   Compiling futures-timer v3.0.3
+   Compiling unsigned-varint v0.8.0
+   Compiling sp-application-crypto v30.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/application-crypto)
+   Compiling sp-runtime v31.0.1 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/runtime)
+   Compiling multihash v0.19.5
+   Compiling icu_normalizer v1.5.0
+   Compiling data-encoding-macro-internal v0.1.11
+   Compiling idna_adapter v1.2.0
+   Compiling data-encoding-macro v0.1.13
+   Compiling idna v1.0.3
+   Compiling quick-protobuf v0.8.1
+   Compiling multibase v0.9.3
+   Compiling url v2.5.4
+   Compiling libp2p-identity v0.2.9
+   Compiling asynchronous-codec v0.6.2
+   Compiling multiaddr v0.18.2
+   Compiling unsigned-varint v0.7.2
+   Compiling ring v0.17.14
+   Compiling zstd-safe v6.0.6
+   Compiling multistream-select v0.13.0
+   Compiling libp2p-core v0.42.0
+   Compiling polkavm-common v0.35.0
+   Compiling sp-version v29.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/version)
+   Compiling sp-inherents v26.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/inherents)
+   Compiling sp-api v26.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/api)
+   Compiling zstd v0.12.4
+   Compiling nom v7.1.3
+   Compiling polkavm v0.35.0
+   Compiling sp-maybe-compressed-blob v11.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/maybe-compressed-blob)
+   Compiling cexpr v0.6.0
+   Compiling clang-sys v1.6.1
+   Compiling ipnet v2.12.0
+   Compiling bindgen v0.72.1
+   Compiling rustls v0.23.31
+   Compiling libp2p-swarm v0.45.1
+   Compiling rustls-webpki v0.103.4
+   Compiling openssl-src v300.6.1+3.6.3
+   Compiling kvdb v0.13.0
+   Compiling petgraph v0.6.4
+   Compiling openssl-sys v0.9.115
+   Compiling tiny-keccak v2.0.2
+   Compiling prost-derive v0.13.5
+   Compiling const-random-macro v0.1.15
+   Compiling librocksdb-sys v0.17.3+10.4.2
+   Compiling netlink-packet-utils v0.5.2
+   Compiling netlink-packet-core v0.4.2
+   Compiling const-random v0.1.15
+   Compiling sc-allocator v23.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/allocator)
+   Compiling asynchronous-codec v0.7.0
+   Compiling macro_magic_core v0.5.1
+   Compiling snow v0.9.6
+   Compiling sc-executor-common v0.29.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/executor/common)
+   Compiling tracing v0.1.44
+   Compiling sp-consensus v0.32.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/consensus/common)
+   Compiling futures-bounded v0.2.4
+   Compiling prost-derive v0.14.1
+   Compiling netlink-sys v0.8.5
+   Compiling futures-util v0.3.31
+   Compiling netlink-proto v0.10.0
+   Compiling prost v0.14.1
+   Compiling macro_magic_macros v0.5.1
+   Compiling sc-utils v14.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/utils)
+   Compiling quick-protobuf-codec v0.3.1
+   Compiling netlink-packet-route v0.12.0
+   Compiling yamux v0.13.10
+   Compiling der v0.7.8
+   Compiling curve25519-dalek v4.1.3
+   Compiling crc32fast v1.3.2
+   Compiling darling_core v0.23.0
+   Compiling rtnetlink v0.10.1
+   Compiling hickory-proto v0.24.4
+   Compiling prost-types v0.14.1
+   Compiling crossbeam-epoch v0.9.21
+   Compiling sc-executor-polkavm v0.29.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/executor/polkavm)
+   Compiling sc-executor-wasmtime v0.29.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/executor/wasmtime)
+   Compiling soketto v0.8.0
+   Compiling prefix-trie v0.8.4
+   Compiling uint v0.9.5
+   Compiling tokio-stream v0.1.17
+   Compiling signature v2.1.0
+   Compiling frame-support-procedural-tools v10.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/support/procedural/tools)
+   Compiling libp2p-kad v0.46.2
+   Compiling hickory-proto v0.26.1
+   Compiling sc-executor v0.32.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/executor)
+   Compiling crossbeam-deque v0.8.8
+   Compiling proc-macro-error v1.0.4
+   Compiling prost-build v0.14.1
+   Compiling if-watch v3.2.0
+   Compiling darling_macro v0.23.0
+   Compiling spki v0.7.3
+   Compiling macro_magic v0.5.1
+   Compiling sp-genesis-builder v0.8.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/genesis-builder)
+   Compiling sp-staking v26.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/staking)
+   Compiling multihash-derive-impl v0.1.3
+   Compiling itertools v0.10.5
+   Compiling hmac v0.12.1
+   Compiling ff v0.13.0
+   Compiling network-interface v2.0.1
+   Compiling cfg-expr v0.15.5
+   Compiling moka v0.12.10
+   Compiling predicates v3.0.3
+   Compiling tungstenite v0.27.0
+   Compiling parking_lot_core v0.8.6
+   Compiling frame-support-procedural v23.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/support/procedural)
+   Compiling group v0.13.0
+   Compiling aquamarine v0.5.0
+   Compiling multihash-derive v0.9.3
+   Compiling hickory-resolver v0.24.2
+   Compiling pkcs8 v0.10.2
+   Compiling darling v0.23.0
+   Compiling litep2p v0.15.1
+   Compiling hickory-net v0.26.1
+   Compiling enum-display-macro v0.1.4
+   Compiling sctp-proto v0.10.4
+   Compiling futures-rustls v0.26.0
+   Compiling tokio-rustls v0.26.0
+   Compiling yamux v0.12.1
+   Compiling crypto-bigint v0.5.2
+   Compiling combine v4.6.6
+   Compiling socket2 v0.6.5
+   Compiling libp2p-websocket v0.44.0
+   Compiling mockall v0.13.1
+   Compiling frame-support v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/support)
+   Compiling quinn-udp v0.6.1
+   Compiling libp2p-yamux v0.46.0
+   Compiling tokio-tungstenite v0.27.0
+   Compiling multihash-codetable v0.2.2
+   Compiling enum-display v0.1.4
+   Compiling x509-parser v0.17.0
+   Compiling hickory-resolver v0.26.1
+   Compiling serde_with_macros v3.21.0
+   Compiling libp2p-dns v0.42.0
+   Compiling parking_lot v0.11.2
+   Compiling rfc6979 v0.4.0
+   Compiling libp2p-tcp v0.42.0
+   Compiling libp2p-mdns v0.46.0
+   Compiling ed25519 v2.2.3
+   Compiling libp2p-identify v0.45.0
+   Compiling libp2p-noise v0.45.0
+   Compiling libp2p-request-response v0.27.0
+   Compiling prost v0.13.5
+   Compiling libp2p-ping v0.45.0
+   Compiling libp2p-allow-block-list v0.4.0
+   Compiling libp2p-connection-limits v0.4.0
+   Compiling cid v0.11.3
+   Compiling getrandom_or_panic v0.0.3
+   Compiling ahash v0.8.11
+   Compiling password-hash v0.5.0
+   Compiling block-buffer v0.9.0
+   Compiling sha2 v0.9.9
+   Compiling pbkdf2 v0.12.2
+   Compiling libp2p v0.54.1
+   Compiling wasm-timer v0.2.5
+   Compiling serde_with v3.21.0
+   Compiling futures-executor v0.3.31
+   Compiling uuid v1.4.1
+   Compiling debugid v0.8.0
+   Compiling futures v0.3.31
+   Compiling ed25519-zebra v4.1.0
+   Compiling rayon-core v1.12.1
+   Compiling primeorder v0.13.6
+   Compiling secrecy v0.8.0
+   Compiling p256 v0.13.2
+   Compiling prost-types v0.13.2
+   Compiling sc-network-common v0.33.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/network/common)
+   Compiling prost-build v0.13.2
+   Compiling hashbrown v0.13.2
+   Compiling prost-derive v0.12.6
+   Compiling rand v0.9.0
+   Compiling link-cplusplus v1.0.9
+   Compiling twox-hash v2.1.1
+   Compiling prost v0.12.6
+   Compiling sc-network-sync v0.33.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/network/sync)
+   Compiling cxx v1.0.106
+   Compiling cxx-build v1.0.106
+   Compiling fork-tree v12.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/utils/fork-tree)
+   Compiling openssl v0.10.79
+   Compiling lz4-sys v1.9.4
+   Compiling chacha v0.3.0
+   Compiling str0m-proto v0.7.0
+   Compiling is v0.11.0
+   Compiling str0m-openssl v0.6.0
+   Compiling str0m v0.23.1
+warning: `sp-state-machine` (lib) generated 96 warnings (96 duplicates)
+   Compiling console v0.15.8
+   Compiling ed25519-dalek v2.1.1
+   Compiling jsonrpsee-types v0.24.11
+   Compiling jsonrpsee-core v0.24.11
+   Compiling sp-statement-store v10.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/statement-store)
+   Compiling lioness v0.1.2
+   Compiling wasm-opt-sys v0.116.0
+   Compiling sc-telemetry v15.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/telemetry)
+   Compiling frame-system v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/system)
+   Compiling sc-network-types v0.10.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/network/types)
+   Compiling hashlink v0.8.4
+   Compiling governor v0.6.0
+   Compiling jsonrpsee-server v0.24.11
+   Compiling sp-rpc v26.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/rpc)
+   Compiling mixnet v0.7.0
+   Compiling lz4 v1.24.0
+   Compiling sp-mixnet v0.4.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/mixnet)
+   Compiling sc-chain-spec-derive v11.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/chain-spec/derive)
+   Compiling jsonrpsee-proc-macros v0.24.11
+   Compiling siphasher v1.0.1
+   Compiling fastbloom v0.17.0
+   Compiling parity-db v0.4.12
+   Compiling jsonrpsee v0.24.11
+   Compiling wasm-opt-cxx-sys v0.116.0
+   Compiling sp-session v27.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/session)
+   Compiling sp-timestamp v26.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/timestamp)
+   Compiling scale-type-resolver v0.2.0
+   Compiling scale-bits v0.7.0
+   Compiling sp-block-builder v26.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/block-builder)
+   Compiling sc-keystore v25.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/keystore)
+   Compiling sc-tracing-proc-macro v11.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/tracing/proc-macro)
+   Compiling regalloc2 v0.9.3
+   Compiling scale-decode v0.16.2
+   Compiling sc-network-light v0.33.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/network/light)
+   Compiling strum_macros v0.24.3
+   Compiling sp-offchain v26.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/offchain)
+   Compiling array-bytes v9.1.2
+   Compiling derive_more v0.99.17
+   Compiling merkleized-metadata v0.5.0
+   Compiling polkavm-linker v0.35.0
+   Compiling static_init_macro v1.0.4
+   Compiling sp-consensus-slots v0.32.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/consensus/slots)
+   Compiling tower-http v0.5.2
+   Compiling kvdb-memorydb v0.13.0
+   Compiling sp-transaction-pool v26.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/transaction-pool)
+   Compiling sysinfo v0.30.5
+   Compiling sc-sysinfo v27.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/sysinfo)
+   Compiling static_init v1.0.4
+   Compiling pallet-timestamp v27.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/timestamp)
+   Compiling pallet-balances v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/balances)
+   Compiling sp-transaction-storage-proof v26.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/transaction-storage-proof)
+   Compiling pallet-session v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/session)
+   Compiling sp-consensus-babe v0.32.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/consensus/babe)
+   Compiling pallet-authorship v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/authorship)
+   Compiling frame-try-runtime v0.34.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/try-runtime)
+   Compiling sp-keyring v31.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/keyring)
+   Compiling finality-grandpa v0.16.3
+   Compiling rstest_macros v0.18.2
+   Compiling const-hex v1.14.0
+   Compiling frame-metadata-hash-extension v0.1.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/metadata-hash-extension)
+   Compiling sp-consensus-grandpa v13.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/consensus/grandpa)
+   Compiling frame-executive v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/executive)
+   Compiling pallet-babe v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/babe)
+   Compiling sp-consensus-aura v0.32.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/consensus/aura)
+   Compiling pallet-utility v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/utility)
+   Compiling frame-system-rpc-runtime-api v26.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/frame/system/rpc/runtime-api)
+   Compiling relative-path v1.9.2
+   Compiling rstest v0.18.2
+   Compiling wasm-opt v0.116.0
+   Compiling substrate-wasm-builder v17.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/utils/wasm-builder)
+   Compiling substrate-test-runtime v2.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/test-utils/runtime)
+   Compiling rocksdb v0.24.0
+   Compiling kvdb-rocksdb v0.21.0
+   Compiling sp-database v10.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/database)
+warning: unused imports: `Condvar`, `Mutex`, and `RwLock`
+  --> substrate/primitives/database/src/lib.rs:25:34
+   |
+25 | use parking_lot::{ArcMutexGuard, Condvar, Mutex, RawMutex, RwLock};
+   |                                  ^^^^^^^  ^^^^^            ^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling sp-blockchain v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/primitives/blockchain)
+   Compiling sc-state-db v0.30.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/state-db)
+warning: `sp-database` (lib) generated 1 warning (run `cargo fix --lib -p sp-database` to apply 1 suggestion)
+warning: unused imports: `PRUNING_MODE_ARCHIVE_CANON`, `PRUNING_MODE_ARCHIVE`, `PRUNING_MODE_CONSTRAINED`, `PRUNING_MODE`, `choose_pruning_mode`, and `fetch_stored_pruning_mode`
+ --> substrate/client/state-db/src/trie_state_db.rs:2:2
+  |
+2 |     choose_pruning_mode, fetch_stored_pruning_mode,
+  |     ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+6 |     StateDbError, LOG_TARGET, LOG_TARGET_PIN, PRUNING_MODE, PRUNING_MODE_ARCHIVE,
+  |                                               ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^
+7 |     PRUNING_MODE_ARCHIVE_CANON, PRUNING_MODE_CONSTRAINED,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `log::trace`
+  --> substrate/client/state-db/src/lib.rs:52:5
+   |
+52 | use log::trace;
+   |     ^^^^^^^^^^
+
+warning: unused import: `noncanonical::NonCanonicalOverlay`
+  --> substrate/client/state-db/src/lib.rs:53:5
+   |
+53 | use noncanonical::NonCanonicalOverlay;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `HaveBlock` and `RefWindow`
+  --> substrate/client/state-db/src/lib.rs:55:15
+   |
+55 | use pruning::{HaveBlock, RefWindow};
+   |               ^^^^^^^^^  ^^^^^^^^^
+
+warning: unused imports: `HashMap` and `hash_map::Entry`
+  --> substrate/client/state-db/src/lib.rs:57:16
+   |
+57 |     collections::{hash_map::Entry, HashMap},
+   |                   ^^^^^^^^^^^^^^^  ^^^^^^^
+
+warning: method `wait_for_canonicalization` is never used
+   --> substrate/client/state-db/src/nomt_state_db.rs:544:9
+    |
+240 | impl<BlockHash: Hash, Key: Hash> StateDb<BlockHash, Key> {
+    | -------------------------------------------------------- method in this implementation
+...
+544 |     pub fn wait_for_canonicalization(&self) {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `sc-state-db` (lib) generated 6 warnings (run `cargo fix --lib -p sc-state-db` to apply 5 suggestions)
+   Compiling sc-transaction-pool-api v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/transaction-pool/api)
+   Compiling sc-block-builder v0.33.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/block-builder)
+   Compiling sc-client-api v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/api)
+warning: missing documentation for a method
+   --> substrate/client/api/src/backend.rs:713:2
+    |
+713 |     fn backend_type(&self) -> sp_state_machine::state_backend::BackendType;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> substrate/client/api/src/lib.rs:20:9
+    |
+ 20 | #![warn(missing_docs)]
+    |         ^^^^^^^^^^^^
+
+   Compiling sc-network v0.34.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/network)
+   Compiling sc-consensus v0.33.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/consensus/common)
+warning: `sc-client-api` (lib) generated 1 warning
+   Compiling sc-tracing v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/tracing)
+   Compiling sc-transaction-pool v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/transaction-pool)
+   Compiling sc-client-db v0.35.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/db)
+warning: unused import: `PrefixedMemoryDB`
+  --> substrate/client/db/src/lib.rs:97:76
+   |
+97 | use sp_trie::{cache::SharedTrieCache, prefixed_key, MemoryDB, MerkleValue, PrefixedMemoryDB};
+   |                                                                            ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> substrate/client/db/src/bench.rs:493:3
+    |
+493 |         mut transaction: BackendTransaction<Hasher>,
+    |         ----^^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `root` is never read
+    --> substrate/client/db/src/lib.rs:1211:2
+     |
+1210 | struct DbGenesisStorage<Block: BlockT> {
+     |        ---------------- field in this struct
+1211 |     root: Block::Hash,
+     |     ^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `new` is never used
+    --> substrate/client/db/src/lib.rs:1216:9
+     |
+1215 | impl<Block: BlockT> DbGenesisStorage<Block> {
+     | ------------------------------------------- associated function in this implementation
+1216 |     pub fn new(root: Block::Hash, storage: BackendTransaction<HashingFor<Block>>) -> Self {
+     |            ^^^
+
+warning: missing documentation for a method
+    --> substrate/client/db/src/lib.rs:1419:2
+     |
+1419 |     pub fn expose_nomt(&self) -> Option<Arc<RwLock<Nomt<Blake3Hasher>>>> {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: the lint level is defined here
+    --> substrate/client/db/src/lib.rs:29:9
+     |
+  29 | #![warn(missing_docs)]
+     |         ^^^^^^^^^^^^
+
+warning: `sc-client-db` (lib) generated 5 warnings (run `cargo fix --lib -p sc-client-db` to apply 2 suggestions)
+   Compiling sc-chain-spec v28.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/chain-spec)
+   Compiling sc-mixnet v0.4.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/mixnet)
+   Compiling sc-rpc-api v0.33.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/rpc-api)
+   Compiling sc-network-statement v0.16.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/network/statement)
+   Compiling sc-informant v0.33.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/informant)
+   Compiling sc-network-transactions v0.33.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/network/transactions)
+   Compiling sc-network-bitswap v0.1.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/network/bitswap)
+warning: missing documentation for an enum
+  --> substrate/client/rpc-api/src/state/helpers.rs:35:1
+   |
+35 | pub enum Proof {
+   | ^^^^^^^^^^^^^^
+   |
+note: the lint level is defined here
+  --> substrate/client/rpc-api/src/lib.rs:23:9
+   |
+23 | #![warn(missing_docs)]
+   |         ^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> substrate/client/rpc-api/src/state/helpers.rs:36:2
+   |
+36 |     Trie(Vec<Bytes>),
+   |     ^^^^
+
+warning: missing documentation for a variant
+  --> substrate/client/rpc-api/src/state/helpers.rs:37:2
+   |
+37 |     Nomt(nomt_core::witness::Witness),
+   |     ^^^^
+
+warning: `sc-rpc-api` (lib) generated 3 warnings
+   Compiling sc-statement-store v10.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/statement-store)
+   Compiling sc-rpc-server v11.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/rpc-servers)
+   Compiling sc-rpc v29.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/rpc)
+warning: unused import: `codec::Encode`
+  --> substrate/client/rpc/src/state/state_full.rs:33:5
+   |
+33 | use codec::Encode;
+   |     ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `block_len`
+  --> substrate/client/rpc/src/dev/mod.rs:98:7
+   |
+98 |         let block_len = block.encoded_size() as u64;
+   |             ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_block_len`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `num_extrinsics`
+  --> substrate/client/rpc/src/dev/mod.rs:99:7
+   |
+99 |         let num_extrinsics = block.extrinsics().len() as u64;
+   |             ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_num_extrinsics`
+
+warning: unused variable: `pre_root`
+   --> substrate/client/rpc/src/dev/mod.rs:100:7
+    |
+100 |         let pre_root = *parent_header.state_root();
+    |             ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_pre_root`
+
+warning: unused variable: `witness_len`
+   --> substrate/client/rpc/src/dev/mod.rs:109:7
+    |
+109 |         let witness_len = witness.encoded_size() as u64;
+    |             ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_witness_len`
+
+warning: type alias `HasherOf` is never used
+  --> substrate/client/rpc/src/dev/mod.rs:41:6
+   |
+41 | type HasherOf<Block> = <<Block as BlockT>::Header as Header>::Hashing;
+   |      ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling sc-rpc-spec-v2 v0.34.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/rpc-spec-v2)
+warning: `sc-rpc` (lib) generated 6 warnings (run `cargo fix --lib -p sc-rpc` to apply 5 suggestions)
+   Compiling sc-service v0.35.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/client/service)
+warning: unused import: `StateVersion`
+  --> substrate/client/service/src/client/client.rs:74:33
+   |
+74 |     Justification, Justifications, StateVersion,
+   |                                    ^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `MAX_NESTED_TRIE_DEPTH`, `prove_child_read`, `prove_range_read_with_child_with_size`, and `read_range_proof_check_with_child_on_proving_backend`
+  --> substrate/client/service/src/client/client.rs:77:2
+   |
+77 |     prove_child_read, prove_range_read_with_child_with_size, prove_read,
+   |     ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+78 |     read_range_proof_check_with_child_on_proving_backend, Backend as StateBackend,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+79 |     ChildStorageCollection, CompactProof, KeyValueStates, KeyValueStorageLevel, StorageCollection,
+80 |     StorageProof, MAX_NESTED_TRIE_DEPTH,
+   |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `HashSet`
+  --> substrate/client/service/src/client/client.rs:84:25
+   |
+84 |     collections::{HashMap, HashSet},
+   |                            ^^^^^^^
+
+warning: unused variable: `hash`
+    --> substrate/client/service/src/client/client.rs:1239:3
+     |
+1239 |         hash: Block::Hash,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_hash`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `child_info`
+    --> substrate/client/service/src/client/client.rs:1240:3
+     |
+1240 |         child_info: &ChildInfo,
+     |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_child_info`
+
+warning: unused variable: `keys`
+    --> substrate/client/service/src/client/client.rs:1241:3
+     |
+1241 |         keys: &mut dyn Iterator<Item = &[u8]>,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_keys`
+
+warning: unused variable: `hash`
+    --> substrate/client/service/src/client/client.rs:1248:3
+     |
+1248 |         hash: Block::Hash,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_hash`
+
+warning: unused variable: `method`
+    --> substrate/client/service/src/client/client.rs:1249:3
+     |
+1249 |         method: &str,
+     |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_method`
+
+warning: unused variable: `call_data`
+    --> substrate/client/service/src/client/client.rs:1250:3
+     |
+1250 |         call_data: &[u8],
+     |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_call_data`
+
+warning: unused variable: `hash`
+    --> substrate/client/service/src/client/client.rs:1257:3
+     |
+1257 |         hash: Block::Hash,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_hash`
+
+warning: unused variable: `start_key`
+    --> substrate/client/service/src/client/client.rs:1258:3
+     |
+1258 |         start_key: &[Vec<u8>],
+     |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_start_key`
+
+warning: unused variable: `size_limit`
+    --> substrate/client/service/src/client/client.rs:1259:3
+     |
+1259 |         size_limit: usize,
+     |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_size_limit`
+
+warning: unused variable: `hash`
+    --> substrate/client/service/src/client/client.rs:1266:3
+     |
+1266 |         hash: Block::Hash,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_hash`
+
+warning: unused variable: `start_key`
+    --> substrate/client/service/src/client/client.rs:1267:3
+     |
+1267 |         start_key: &[Vec<u8>],
+     |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_start_key`
+
+warning: unused variable: `size_limit`
+    --> substrate/client/service/src/client/client.rs:1268:3
+     |
+1268 |         size_limit: usize,
+     |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_size_limit`
+
+warning: unused variable: `root`
+    --> substrate/client/service/src/client/client.rs:1275:3
+     |
+1275 |         root: Block::Hash,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+    --> substrate/client/service/src/client/client.rs:1276:3
+     |
+1276 |         proof: CompactProof,
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `start_key`
+    --> substrate/client/service/src/client/client.rs:1277:3
+     |
+1277 |         start_key: &[Vec<u8>],
+     |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_start_key`
+
+   Compiling substrate-test-client v2.0.1 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/test-utils/client)
+warning: `sc-service` (lib) generated 18 warnings (run `cargo fix --lib -p sc-service` to apply 18 suggestions)
+   Compiling substrate-test-runtime-client v2.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk/substrate/test-utils/runtime/client)
+warning: `sc-client-db` (lib test) generated 4 warnings (4 duplicates)
+    Finished `test` profile [unoptimized] target(s) in 17m 13s
+     Running unittests src/lib.rs (/mnt/enomt-upstream-build/sdk-target/debug/deps/sc_client_db-92d39812b893535b)
+
+running 6 tests
+test nomt_recovery::tests::abrupt_exit_worker ... ok
+test children::tests::children_write_read_remove ... ok
+
+running 1 test
+
+running 1 test
+
+running 1 test
+test nomt_recovery::tests::recovery_after_process_exit_without_database_destructors ... ok
+test nomt_recovery::tests::recovery_rejects_unknown_state_without_publishing_metadata ... ok
+test nomt_recovery::tests::recover_each_cross_store_commit_boundary ... ok
+test tests::delete_only_when_negative_rc ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 123 filtered out; finished in 0.50s
+

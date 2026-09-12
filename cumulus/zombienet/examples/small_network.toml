@@ -22,6 +22,6 @@ chain = "asset-hub-rococo-local"
 [[parachains.collators]]
 name = "charlie"
 validator = true
-command = "/home/gab/polkadot-sdk/target/release/polkadot-parachain"
-args = ["--force-authoring --database nomt"]
-# args = ["--force-authoring --database nomt --export-pov-to-path ~/polkadot-sdk/povs"]
+image = "parity/polkadot-parachain:latest"
+command = "polkadot-parachain"
+args = ["--force-authoring", "--authoring=slot-based"]

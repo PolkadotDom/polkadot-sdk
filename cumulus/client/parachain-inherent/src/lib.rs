@@ -18,31 +18,35 @@
 
 mod mock;
 
+use std::collections::{HashMap, HashSet};
+
 use codec::Decode;
 use cumulus_primitives_core::{
 	relay_chain::{
 		self, ApprovedPeerId, Block as RelayBlock, Hash as PHash, Header as RelayHeader,
 		HrmpChannelId,
 	},
-	ParaId, PersistedValidationData,
+	ParaId, PersistedValidationData, RelayProofRequest, RelayStorageKey,
 };
 pub use cumulus_primitives_parachain_inherent::{ParachainInherentData, INHERENT_IDENTIFIER};
 use cumulus_relay_chain_interface::RelayChainInterface;
 pub use mock::{MockValidationDataInherentDataProvider, MockXcmConfig};
 use sc_network_types::PeerId;
+use sp_state_machine::StorageProof;
+use sp_storage::ChildInfo;
+use sp_trie::StorageProof as RelayStorageProof;
 
 const LOG_TARGET: &str = "parachain-inherent";
 
-/// Collect the relevant relay chain state in form of a proof for putting it into the validation
-/// data inherent.
-async fn collect_relay_storage_proof(
+/// Builds the list of static relay chain storage keys that are always needed for parachain
+/// validation.
+async fn get_static_relay_storage_keys(
 	relay_chain_interface: &impl RelayChainInterface,
 	para_id: ParaId,
 	relay_parent: PHash,
 	include_authorities: bool,
 	include_next_authorities: bool,
-	additional_relay_state_keys: Vec<Vec<u8>>,
-) -> Option<sp_state_machine::StorageProof> {
+) -> Option<HashSet<Vec<u8>>> {
 	use relay_chain::well_known_keys as relay_well_known_keys;
 
 	let ingress_channels = relay_chain_interface
@@ -102,7 +106,7 @@ async fn collect_relay_storage_proof(
 		.ok()?
 		.unwrap_or_default();
 
-	let mut relevant_keys = vec![
+	let mut relevant_keys: HashSet<Vec<u8>> = HashSet::from([
 		relay_well_known_keys::CURRENT_BLOCK_RANDOMNESS.to_vec(),
 		relay_well_known_keys::ONE_EPOCH_AGO_RANDOMNESS.to_vec(),
 		relay_well_known_keys::TWO_EPOCHS_AGO_RANDOMNESS.to_vec(),
@@ -120,7 +124,7 @@ async fn collect_relay_storage_proof(
 		relay_well_known_keys::upgrade_go_ahead_signal(para_id),
 		relay_well_known_keys::upgrade_restriction_signal(para_id),
 		relay_well_known_keys::para_head(para_id),
-	];
+	]);
 	relevant_keys.extend(ingress_channels.into_iter().map(|sender| {
 		relay_well_known_keys::hrmp_channels(HrmpChannelId { sender, recipient: para_id })
 	}));
@@ -129,32 +133,109 @@ async fn collect_relay_storage_proof(
 	}));
 
 	if include_authorities {
-		relevant_keys.push(relay_well_known_keys::AUTHORITIES.to_vec());
+		relevant_keys.insert(relay_well_known_keys::AUTHORITIES.to_vec());
 	}
 
 	if include_next_authorities {
-		relevant_keys.push(relay_well_known_keys::NEXT_AUTHORITIES.to_vec());
+		relevant_keys.insert(relay_well_known_keys::NEXT_AUTHORITIES.to_vec());
 	}
 
-	// Add additional relay state keys
-	let unique_keys: Vec<Vec<u8>> = additional_relay_state_keys
-		.into_iter()
-		.filter(|key| !relevant_keys.contains(key))
-		.collect();
-	relevant_keys.extend(unique_keys);
+	Some(relevant_keys)
+}
 
-	relay_chain_interface
-		.prove_read(relay_parent, &relevant_keys)
-		.await
-		.map_err(|e| {
+/// Only legacy trie nodes belong in the relay-state inherent. An incompatible
+/// proof must reject the whole collection, never silently disappear from it.
+fn merge_relay_trie_proofs(
+	proofs: impl IntoIterator<Item = StorageProof>,
+) -> Option<RelayStorageProof> {
+	let proofs = proofs.into_iter().map(StorageProof::trie_proof).collect::<Option<Vec<_>>>()?;
+	Some(RelayStorageProof::merge(proofs))
+}
+
+/// Collect the relevant relay chain state in form of a proof for putting it into the validation
+/// data inherent.
+async fn collect_relay_storage_proof(
+	relay_chain_interface: &impl RelayChainInterface,
+	para_id: ParaId,
+	relay_parent: PHash,
+	include_authorities: bool,
+	include_next_authorities: bool,
+	relay_proof_request: RelayProofRequest,
+) -> Option<RelayStorageProof> {
+	// Get static keys that are always needed.
+	let mut all_top_keys = get_static_relay_storage_keys(
+		relay_chain_interface,
+		para_id,
+		relay_parent,
+		include_authorities,
+		include_next_authorities,
+	)
+	.await?;
+
+	// Group requested keys by storage type.
+	let RelayProofRequest { keys } = relay_proof_request;
+	let mut child_keys: HashMap<Vec<u8>, HashSet<Vec<u8>>> = HashMap::new();
+
+	for key in keys {
+		match key {
+			RelayStorageKey::Top(k) => {
+				all_top_keys.insert(k);
+			},
+			RelayStorageKey::Child { storage_key, key } => {
+				child_keys.entry(storage_key).or_default().insert(key);
+			},
+		}
+	}
+
+	// Collect all storage proofs.
+	let mut all_proofs = Vec::new();
+
+	// Collect top-level storage proof.
+	let top_keys_vec: Vec<Vec<u8>> = all_top_keys.into_iter().collect();
+	match relay_chain_interface.prove_read(relay_parent, &top_keys_vec).await {
+		Ok(top_proof) => {
+			all_proofs.push(top_proof);
+		},
+		Err(e) => {
 			tracing::error!(
 				target: LOG_TARGET,
 				relay_parent = ?relay_parent,
 				error = ?e,
-				"Cannot obtain read proof from relay chain.",
+				"Cannot obtain relay chain storage proof.",
 			);
-		})
-		.ok()
+			return None;
+		},
+	}
+
+	// Collect child trie proofs.
+	for (storage_key, data_keys) in child_keys {
+		let child_info = ChildInfo::new_default(&storage_key);
+		let data_keys_vec: Vec<Vec<u8>> = data_keys.into_iter().collect();
+		match relay_chain_interface
+			.prove_child_read(relay_parent, &child_info, &data_keys_vec)
+			.await
+		{
+			Ok(child_proof) => {
+				all_proofs.push(child_proof);
+			},
+			Err(e) => {
+				tracing::error!(
+					target: LOG_TARGET,
+					relay_parent = ?relay_parent,
+					child_trie_id = ?child_info.storage_key(),
+					error = ?e,
+					"Cannot obtain child trie proof from relay chain.",
+				);
+			},
+		}
+	}
+
+	// Merge raw relay trie proofs without introducing the parachain proof tag.
+	let merged = merge_relay_trie_proofs(all_proofs);
+	if merged.is_none() {
+		tracing::error!(target: LOG_TARGET, "Relay returned a non-trie storage proof");
+	}
+	merged
 }
 
 pub struct ParachainInherentDataProvider;
@@ -169,7 +250,7 @@ impl ParachainInherentDataProvider {
 		validation_data: &PersistedValidationData,
 		para_id: ParaId,
 		relay_parent_descendants: Vec<RelayHeader>,
-		additional_relay_state_keys: Vec<Vec<u8>>,
+		relay_proof_request: RelayProofRequest,
 		collator_peer_id: PeerId,
 	) -> Option<ParachainInherentData> {
 		let collator_peer_id = ApprovedPeerId::try_from(collator_peer_id.to_bytes())
@@ -184,19 +265,17 @@ impl ParachainInherentDataProvider {
 
 		// Only include next epoch authorities when the descendants include an epoch digest.
 		// Skip the first entry because this is the relay parent itself.
-		let include_next_authorities = relay_parent_descendants.iter().skip(1).any(|header| {
-			sc_consensus_babe::find_next_epoch_digest::<RelayBlock>(header)
-				.ok()
-				.flatten()
-				.is_some()
-		});
+		let include_next_authorities = relay_parent_descendants
+			.iter()
+			.skip(1)
+			.any(sc_consensus_babe::contains_epoch_change::<RelayBlock>);
 		let relay_chain_state = collect_relay_storage_proof(
 			relay_chain_interface,
 			para_id,
 			relay_parent,
 			!relay_parent_descendants.is_empty(),
 			include_next_authorities,
-			additional_relay_state_keys,
+			relay_proof_request,
 		)
 		.await?;
 
@@ -229,9 +308,34 @@ impl ParachainInherentDataProvider {
 			downward_messages,
 			horizontal_messages,
 			validation_data: validation_data.clone(),
-			relay_chain_state: relay_chain_state.trie_proof().unwrap(),
+			relay_chain_state,
 			relay_parent_descendants,
 			collator_peer_id,
 		})
+	}
+}
+
+#[cfg(test)]
+mod relay_proof_tests {
+	use super::*;
+
+	#[test]
+	fn relay_proof_merge_preserves_all_trie_nodes_and_deduplicates() {
+		let top = RelayStorageProof::new([vec![1, 2], vec![3, 4]]);
+		let child = RelayStorageProof::new([vec![3, 4], vec![5, 6]]);
+		let merged =
+			merge_relay_trie_proofs([StorageProof::Trie(top), StorageProof::Trie(child)]).unwrap();
+		assert_eq!(merged, RelayStorageProof::new([vec![1, 2], vec![3, 4], vec![5, 6]]));
+	}
+
+	#[test]
+	fn relay_proof_merge_rejects_nomt_instead_of_dropping_it() {
+		// NOMT variant followed by empty paths, reads, writes, and keyed values.
+		// Its cryptographic validity is irrelevant: this boundary rejects its type.
+		let incompatible = StorageProof::decode(&mut &[1u8, 0, 0, 0, 0][..]).unwrap();
+		assert!(matches!(&incompatible, StorageProof::Nomt(_)));
+		let valid = StorageProof::Trie(RelayStorageProof::new([vec![1, 2]]));
+		assert!(merge_relay_trie_proofs([valid.clone(), incompatible.clone()]).is_none());
+		assert!(merge_relay_trie_proofs([incompatible, valid]).is_none());
 	}
 }

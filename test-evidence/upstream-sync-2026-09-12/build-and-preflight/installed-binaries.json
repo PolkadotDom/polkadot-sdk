@@ -1,0 +1,37 @@
+{
+  "derived": true,
+  "description": "Selected original build-before.json fields; full source manifest is archived separately with final network evidence.",
+  "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/evidence/build-before.json",
+  "source_sha256": "ce80ff8a35fa47d2b65a78956088cf1ee0b1f62b4caed16be335006742c4ad3d",
+  "created_utc": "2026-09-12T15:03:16Z",
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+  "cargo_lock_sha256": "b647b345a4e44356c2026c8be2fd1ade5e8e35ecab299062f0ae19b38dcee2b7",
+  "binaries_sha256": {
+    "zombienet": "07f793dfabd012d7908581f9ff558e9a59a8eaf0d2a283a3831ce2fad0c8bbee",
+    "polkadot": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50",
+    "polkadot-prepare-worker": "b063212ae35bae1d641709a69c27084a300e0c91607a59624b0987e67e4955da",
+    "polkadot-execute-worker": "d31e2e20cfc3b7e6ef27c1ebfc331864b52b57324bc5aadf636bb367eef65a65",
+    "parachain-template-node": "d6913bbd19fa895e8b01723d63302d195fdda8dfbae71403f03df1d6c6feb955",
+    "enomt-para-tx": "28bbd4eb98399de9c3dbe40934c8fbf47a2f114068e9d255ebab5675ce7be54a",
+    "enomt-pvf-check": "0eff1030f826283c218041c519a9c0caf086d09b3083f80524deea80cf73dfe8",
+    "enomt-para-proof": "357f0919312af781e29391156bc05749f4031e655c3a25a1406b84df83c6b989"
+  },
+  "repositories": [
+    {
+      "directory": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk",
+      "commit": "2a6cf7c3c2ac24b93cce164bcd505fa08ed3f940",
+      "branch": "enomt-parachain",
+      "index_tree": "6d690e81eae12ba5fd8d1da0f0cada5624118741",
+      "merge_parents": [
+        "b07bc46ed883db53dccf87bca8313608dcde170c"
+      ]
+    },
+    {
+      "directory": "/mnt/c/Users/Dom/Documents/Blockchain/enomt-para-db",
+      "commit": "8aaebf76f8db25fbe2528a9bad6b513f26740bee",
+      "branch": "enomt-parachain",
+      "index_tree": "d4401d50afbff07cb4fe017e0013f247795f22f3",
+      "merge_parents": []
+    }
+  ]
+}

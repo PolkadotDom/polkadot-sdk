@@ -7,17 +7,57 @@ the e-NOMT proof verifier; registration alone is not evidence of successful vali
 
 Expected binaries in `/mnt/d/CodexBuilds/enomt-parachain/bin`:
 `zombienet`, `polkadot`, `polkadot-prepare-worker`, `polkadot-execute-worker`,
-`parachain-template-node`, `enomt-para-tx`, and `enomt-para-proof`.
+`parachain-template-node`, `enomt-para-tx`, `enomt-para-proof`, and `enomt-pvf-check`.
 
 ```sh
+export CARGO_TARGET_DIR="$HOME/.cache/enomt-sdk/target"
 python3 scripts/enomt-parachain/setup-tools.py
 bash scripts/enomt-parachain/build.sh
 python3 scripts/enomt-parachain/verify-sandbox.py --out /path/to/sandbox-evidence
 python3 scripts/enomt-parachain/verify-cli.py --out /path/to/cli-evidence
 bash scripts/enomt-parachain/launch.sh
 # In another shell, once Zombienet reports the network running:
+python3 -B scripts/enomt-parachain/verify-processes.py \
+  --run /path/to/run --bin-dir /path/to/bin --out /path/to/fresh-process-result.json
 python3 scripts/enomt-parachain/verify-network.py --out /path/to/run/evidence
 ```
+
+Builds default to the native Linux home cache at `$HOME/.cache/enomt-sdk/target`.
+Target selection is `ENOMT_PARA_TARGET_DIR`, then `CARGO_TARGET_DIR`, then that
+default. The preparation preflight checks timestamp precision before Cargo;
+ordinary DrvFS targets on this installation fail that check. A mounted native
+Linux build volume may be selected when the WSL distribution drive is too small.
+The default binary and chain-data locations are unchanged. The upstream update
+passed fresh qualification using separate binary and run directories; see
+[the complete update record](../../UPSTREAM_SYNC_2026-09-12.md). Earlier showcase
+evidence continues to describe the original implementation.
+
+Run the seven focused native test groups after the Cargo target is available:
+
+```sh
+python3 -B scripts/enomt-parachain/test-focused.py \
+  --target "$CARGO_TARGET_DIR" --out /path/to/fresh-focused-evidence --jobs 3 --plan
+python3 -B scripts/enomt-parachain/test-focused.py \
+  --target "$CARGO_TARGET_DIR" --out /path/to/fresh-focused-evidence --jobs 3
+# Required after focused tests, before installation or live qualification:
+unset SKIP_WASM_BUILD
+bash scripts/enomt-parachain/build.sh
+```
+
+The runner prepares the checkout, then compiles the seven selected packages in
+one `cargo test --locked --no-run --lib --bins` invocation. This keeps their
+dependency features unified, avoiding repeated native dependency builds between
+groups. It selects exact unit-test executables from Cargo's JSON artifact output
+and runs the state-machine, state-db, client-db recovery, PVF backend, stock relay
+proof RPC format, relay proof merge, and PVF replay helper filters directly.
+Integration-test targets are not selected. It records actual pass/failure counts,
+test-binary hashes, compile diagnostics and per-group logs, stopping at the first
+failure, missing/ambiguous artifact, or unexpectedly small test count. Evidence
+must be fresh and outside source/target trees. `--plan` has no
+side effects. Focused tests set `SKIP_WASM_BUILD=1`; a passing result does not
+replace the subsequent full build with Wasm enabled or the live network checks.
+Use the same native target for testing and the following build, and align any
+`ENOMT_PARA_TARGET_DIR` override with that target.
 
 `launch.sh` creates a fresh timestamped run directory, writes the network definition,
 and starts Zombienet. Set `ENOMT_PARA_BIN_DIR` to select another binary directory;
@@ -59,6 +99,23 @@ Zombienet's default insecure-validator flag. A qualified run must also show
 both relay nodes actually starting in Secure Validator Mode; successful probes
 alone do not establish how an already-running node was configured.
 
+`verify-processes.py` binds exactly four live node processes to the selected
+run's generated names, base paths, executable paths, RPC/P2P arguments, and
+collator/follower roles. It verifies the supplied relay and both worker files
+against the pinned tool hashes and records the supplied parachain executable
+hash. Each relay must retain its original generated launcher PID, omit the
+insecure flag, and have a Secure Validator Mode startup confirmation in its
+generated log. Relay and worker executables must share the supplied binary
+directory; worker-path and worker-version-check overrides are rejected so the
+default worker lookup selects the pinned files. Output contains derived checks, process identities, hashes and
+paths; command lines, environment variables and node keys are omitted. Log
+hashes cover the recorded byte prefix because live logs can grow afterward.
+Run it before network checks and again after restart checks with a new result
+filename. Its process/argument checks complement live RPC and sandbox checks.
+All verification/restart/stop/provenance scripts require explicit `--bin-dir`
+when using an installation other than their default; they do not inherit the
+build/launch script's `ENOMT_PARA_BIN_DIR` setting.
+
 On the dedicated test network, after the transfer checks and with no concurrent
 transactions, run both restart scenarios:
 
@@ -81,6 +138,36 @@ startup failure. The harness does not stop either relay validator.
 The collator exports each real PoV with its persisted validation data using the SDK's
 standard SCALE export format in the run's `povs` directory. `ENOMT_POV_EXPORT_DIR`
 controls this output. Those files support independent PVF replay and mutation tests.
+Bind replay inputs to the selected live network before stopping its nodes:
+
+```sh
+python3 -B scripts/enomt-parachain/bind-pvf-inputs.py \
+  --run /path/to/run --bin-dir /path/to/bin --out /path/to/fresh-pvf-inputs --block 2
+/path/to/bin/enomt-pvf-check \
+  /path/to/fresh-pvf-inputs/registered-validation.wasm \
+  /path/to/fresh-pvf-inputs/candidate-2.pov /path/to/fresh-pvf-result.json \
+  > /path/to/fresh-pvf-replay.log 2>&1
+python3 -B scripts/enomt-parachain/test-evidence-binding.py
+```
+
+The binding script requires installed `libxxhash` and `libzstd`, accessed through
+Python's standard library. It selects a candidate by walking back from matching
+relay-finalized `Paras.Heads` through both parachain nodes, checks the actual
+PoV-contained header, and preserves exact input bytes. It verifies registered
+code against generated genesis Wasm and both relays' historical code hashes at
+the candidate relay parent. Both relays' `persisted_validation_data` and
+`validation_code_hash` runtime APIs, using `OccupiedCoreAssumption::Included`,
+must match the complete exported PVD and selected code. The encoded SCALE PoV
+must fit the authenticated `max_pov_size`; decompression has a separate 40 MiB
+bound matching the SDK's PoV bomb limit. Output includes raw registered Wasm,
+the selected exported PoV and `binding.json`. Use those exact files with
+`enomt-pvf-check`, retaining its stdout/stderr and JSON result separately.
+The binding checks matching local finalized RPC observations; it does not
+claim an independent cryptographic relay-finality proof or replace PVF replay.
+The offline fixture command tests changed historical code, changed API code,
+forged PVD size, insufficient authenticated size, mismatched PoV headers and
+worker overrides without accessing nodes.
+
 The genesis-head export creates temporary NOMT state so the registered header and
 collator agree; this does not change relay database configuration.
 

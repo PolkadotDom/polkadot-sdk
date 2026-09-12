@@ -48,6 +48,7 @@ chain checkout and databases.
 
 ```sh
 cd /mnt/c/Users/Dom/Documents/Blockchain/enomt-para-sdk
+export CARGO_TARGET_DIR="$HOME/.cache/enomt-sdk/target"
 python3 scripts/enomt-parachain/setup-tools.py
 bash scripts/enomt-parachain/build.sh
 bash scripts/enomt-parachain/launch.sh
@@ -62,8 +63,13 @@ keys on loopback ports 9945/9946 (relay) and 9950/9951 (parachain).
 See [network operations and checks](scripts/enomt-parachain/README.md) for output
 directories, verification commands and restart testing. All runs use fresh
 directories under `/mnt/d/CodexBuilds/enomt-parachain/runs`; existing databases
-are not deleted. Build artifacts reuse the standalone target directory, while
-parachain executables are installed into a separate `enomt-parachain/bin` directory.
+are not deleted. Build artifacts default to the native Linux home cache at
+`$HOME/.cache/enomt-sdk/target`. An explicit `ENOMT_PARA_TARGET_DIR` takes
+precedence over `CARGO_TARGET_DIR`, which takes precedence over that default.
+Use another native Linux filesystem for large builds if the WSL distribution
+drive has limited space. The preparation preflight rejects timestamp precision
+loss on incompatible Windows-mounted targets. Parachain executables are still
+installed into the separate `enomt-parachain/bin` directory.
 
 Both parachain nodes use the local relay validator's RPC endpoint for relay-chain
 context. The follower independently executes parachain blocks and maintains its
@@ -73,6 +79,11 @@ the parachain head committed there. This deployment trusts its local relay RPC
 endpoint in the same way as the SDK's normal external-relay collator mode.
 
 ## Validation evidence
+
+The results below describe the original implementation qualification. The
+upstream integration also passed fresh qualification, recorded separately in
+[the upstream integration record](UPSTREAM_SYNC_2026-09-12.md), including 86
+focused tests, 14 live network checks, eleven PVF rejections, and both restart modes.
 
 The 13 focused state-backend tests passed. They cover proof format and resource
 bounds, membership/absence, empty values, late reads and final write paths,

@@ -1,0 +1,9 @@
+2026-09-12 11:00:59 e-NOMT Parachain    
+2026-09-12 11:00:59 ✌️  version 0.0.0-2a6cf7c3c2a    
+2026-09-12 11:00:59 ❤️  by Parity Technologies <admin@parity.io>, 2020-2026    
+2026-09-12 11:00:59 📋 Chain specification: Local Testnet    
+2026-09-12 11:00:59 🏷  Node name: outstanding-pencil-6303    
+2026-09-12 11:00:59 👤 Role: FULL    
+2026-09-12 11:00:59 💾 Database: ParityDb at /tmp/substrateR7MlWz/chains/local_testnet/paritydb/full    
+Error: Service(Other("This parachain requires --database nomt"))
+2026-09-12 11:00:59 Is collating: no    

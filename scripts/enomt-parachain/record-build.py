@@ -20,13 +20,21 @@ def source_identity(repository):
     def git(*args):
         return subprocess.check_output(['git', '-c', 'core.autocrlf=input',
                                         '-c', 'core.safecrlf=false', '-C', str(repository), *args])
-    changed = set(git('ls-files', '-z', '-m', '-o', '--exclude-standard').decode().split('\0')) - {''}
+    # Include staged changes too: qualification can run before an upstream merge
+    # is committed, and ls-files -m alone compares only against the index.
+    changed = set(git('diff', '--name-only', '-z', 'HEAD', '--').decode().split('\0'))
+    changed.update(git('ls-files', '-z', '-o', '--exclude-standard').decode().split('\0'))
+    changed.discard('')
     files = {}
     for name in sorted(changed):
         path = repository / name
         files[name] = sha256(path) if path.is_file() else 'deleted'
+    merge_head = repository / git('rev-parse', '--git-path', 'MERGE_HEAD').decode().strip()
     return {'directory': str(repository), 'commit': git('rev-parse', 'HEAD').decode().strip(),
-            'branch': git('branch', '--show-current').decode().strip(), 'changed_files_sha256': files}
+            'branch': git('branch', '--show-current').decode().strip(),
+            'index_tree': git('write-tree').decode().strip(),
+            'merge_parents': merge_head.read_text().splitlines() if merge_head.exists() else [],
+            'changed_files_sha256': files}
 
 
 def main():

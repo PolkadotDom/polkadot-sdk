@@ -1,0 +1,91 @@
+{
+  "passed": true,
+  "created_utc": "2026-09-12T15:17:54Z",
+  "run": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01",
+  "generated_descriptor": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/zombie.json",
+  "generated_descriptor_sha256": "38432b3583e03a481746ce9645bed54c527acd5e4707e6b6d88e1ec01ad67384",
+  "binaries_sha256": {
+    "polkadot": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50",
+    "polkadot-prepare-worker": "b063212ae35bae1d641709a69c27084a300e0c91607a59624b0987e67e4955da",
+    "polkadot-execute-worker": "d31e2e20cfc3b7e6ef27c1ebfc331864b52b57324bc5aadf636bb367eef65a65",
+    "parachain-template-node": "d6913bbd19fa895e8b01723d63302d195fdda8dfbae71403f03df1d6c6feb955"
+  },
+  "stock_relay_and_workers_verified": true,
+  "live_node_count": 4,
+  "secure_relay_validator_count": 2,
+  "nodes": [
+    {
+      "name": "alice",
+      "role": "relay",
+      "rpc_port": 9945,
+      "p2p_port": 30341,
+      "base_path": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice/data",
+      "executable": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-bin/polkadot",
+      "binary_sha256": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50",
+      "pid": 94211,
+      "start_ticks": "1091010",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true,
+      "validator": true,
+      "insecure_validator_flag_absent": true,
+      "worker_path_and_version_overrides_absent": true,
+      "secure_mode": {
+        "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice.log",
+        "line": 47,
+        "message": "Running in Secure Validator Mode.",
+        "observed_prefix_bytes": 108733,
+        "observed_prefix_sha256": "ff11c2d173169b89fbfbd704ece3415452946fd5dc8036f5c6b36fb0a081af67"
+      }
+    },
+    {
+      "name": "bob",
+      "role": "relay",
+      "rpc_port": 9946,
+      "p2p_port": 30342,
+      "base_path": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/bob/data",
+      "executable": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-bin/polkadot",
+      "binary_sha256": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50",
+      "pid": 94235,
+      "start_ticks": "1091596",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true,
+      "validator": true,
+      "insecure_validator_flag_absent": true,
+      "worker_path_and_version_overrides_absent": true,
+      "secure_mode": {
+        "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/bob.log",
+        "line": 47,
+        "message": "Running in Secure Validator Mode.",
+        "observed_prefix_bytes": 104927,
+        "observed_prefix_sha256": "528645e21a8c9c1c1b08e37230bf87e67eb8d8e1a2932c69265223454f286d81"
+      }
+    },
+    {
+      "name": "alice-1",
+      "role": "parachain",
+      "rpc_port": 9950,
+      "p2p_port": 30343,
+      "base_path": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice-1/data",
+      "executable": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-bin/parachain-template-node",
+      "binary_sha256": "d6913bbd19fa895e8b01723d63302d195fdda8dfbae71403f03df1d6c6feb955",
+      "pid": 97349,
+      "start_ticks": "1174334",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true
+    },
+    {
+      "name": "follower",
+      "role": "parachain",
+      "rpc_port": 9951,
+      "p2p_port": 30344,
+      "base_path": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/follower/data",
+      "executable": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-bin/parachain-template-node",
+      "binary_sha256": "d6913bbd19fa895e8b01723d63302d195fdda8dfbae71403f03df1d6c6feb955",
+      "pid": 97350,
+      "start_ticks": "1174335",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true
+    }
+  ],
+  "scope": "Process identity, generated ports and secure-mode startup evidence; RPC/consensus and worker sandbox probes are separate."
+}

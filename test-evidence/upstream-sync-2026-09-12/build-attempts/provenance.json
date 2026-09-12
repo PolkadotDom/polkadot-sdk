@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "copy_policy": "Complete original failed-build logs; unedited.",
+  "files": [
+    {
+      "path": "para-build-01.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/logs/para-build-01.log",
+      "bytes": 110783,
+      "sha256": "10ab0aae7cfe1e0554f45fa65ebfc160acc87873ad342407ef40bce039468988"
+    },
+    {
+      "path": "para-build-02.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/logs/para-build-02.log",
+      "bytes": 76126,
+      "sha256": "8edc8cfd9321e650880f0071a17010d7929cb0b976c38e6544ae8124dedd6892"
+    },
+    {
+      "path": "para-build-03.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/logs/para-build-03.log",
+      "bytes": 70703,
+      "sha256": "2e62f239af2cc4f6f28e0f24b851291b21a0f0c6b58e19547134411d3c400291"
+    }
+  ]
+}

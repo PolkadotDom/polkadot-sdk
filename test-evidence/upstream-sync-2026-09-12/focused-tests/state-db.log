@@ -1,0 +1,53 @@
+
+running 48 tests
+test nomt_state_db::tests::canonicalization_is_checked_before_mutation_and_removes_descendants ... ok
+test nomt_state_db::tests::remove_and_revert_keep_the_journal_consistent ... ok
+test nomt_state_db::tests::restart_rejects_a_journal_root_mismatch ... ok
+test nomt_state_db::tests::rejects_invalid_parent_height_and_bounds_siblings ... ok
+test noncanonical::tests::canonicalize_empty_panics - should panic ... ok
+test noncanonical::tests::canonicalize_unknown_panics - should panic ... ok
+test noncanonical::tests::complex_tree ... ok
+test noncanonical::tests::created_from_empty_db ... ok
+test noncanonical::tests::index_reuse ... ok
+test noncanonical::tests::insert_ahead_panics - should panic ... ok
+test noncanonical::tests::insert_and_canonicalize ... ok
+test noncanonical::tests::insert_behind_panics - should panic ... ok
+test noncanonical::tests::insert_canonicalize_one ... ok
+test noncanonical::tests::insert_canonicalize_two ... ok
+test noncanonical::tests::insert_existing_fails ... ok
+test noncanonical::tests::insert_revert ... ok
+test noncanonical::tests::insert_same_key ... ok
+test noncanonical::tests::insert_unknown_parent_panics - should panic ... ok
+test noncanonical::tests::keeps_pinned ... ok
+test noncanonical::tests::keeps_pinned_ref_count ... ok
+test noncanonical::tests::pin_keeps_parent ... ok
+test noncanonical::tests::pins_canonicalized ... ok
+test noncanonical::tests::remove_works ... ok
+test noncanonical::tests::restore_from_journal ... ok
+test noncanonical::tests::restore_from_journal_after_canonicalize ... ok
+test noncanonical::tests::restore_from_journal_after_canonicalize_no_first ... ok
+test pruning::tests::created_from_empty_db ... ok
+test pruning::tests::db_backed_queue ... ok
+test pruning::tests::get_block_from_queue ... ok
+test pruning::tests::init_db_backed_queue ... ok
+test nomt_state_db::tests::restart_retains_ancestry_for_both_siblings ... ok
+test pruning::tests::prune_empty ... ok
+test pruning::tests::prune_one ... ok
+test pruning::tests::prune_two ... ok
+test pruning::tests::load_block_from_db ... ok
+test pruning::tests::prune_two_pending ... ok
+test pruning::tests::reinserted_ignores ... ok
+test pruning::tests::reinserted_survive_pending ... ok
+test pruning::tests::reinserted_survives ... ok
+test pruning::tests::store_correct_state_after_warp_syncing ... ok
+test tests::block_record_unavailable ... ok
+test tests::canonical_archive_keeps_canonical ... ok
+test tests::detects_incompatible_mode ... ok
+test tests::full_archive_keeps_everything ... ok
+test tests::prune_window_0 ... ok
+test tests::prune_window_1 ... ok
+test tests::prune_window_2 ... ok
+test tests::pruning_mode_compatibility ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+

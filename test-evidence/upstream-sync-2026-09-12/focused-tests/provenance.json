@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "copy_policy": "Original bytes, including original absolute paths; no sanitization or source edits.",
+  "files": [
+    {
+      "path": "client-db.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/client-db.log",
+      "bytes": 579,
+      "sha256": "d5192c4526be304206b7425f86966b56ed53f0d96eef1619b10820db16819e1e"
+    },
+    {
+      "path": "compile.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/compile.log",
+      "bytes": 1097327,
+      "sha256": "f8fdbaefa762775cdb80a027e225b5a15e0195661153c94e9d59cc7730ece25c"
+    },
+    {
+      "path": "prepare.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/prepare.log",
+      "bytes": 158,
+      "sha256": "d1202fd2f74dbfecfd04ff1dea64536ad5030d4e2e3859432374f97162bad877"
+    },
+    {
+      "path": "pvf-backend.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/pvf-backend.log",
+      "bytes": 1233,
+      "sha256": "f092a2d184b9c32fe0df1596563ea39c8842f8acec467c33a545f236a3b75e42"
+    },
+    {
+      "path": "pvf-check.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/pvf-check.log",
+      "bytes": 369,
+      "sha256": "d81351e9c610af2c5f57db2effd44158655573c014d5a306e46da7759ab2dab9"
+    },
+    {
+      "path": "relay-proof-merge.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/relay-proof-merge.log",
+      "bytes": 289,
+      "sha256": "cd4b965bebe71d35ca81efec9241280aa2e2f6a199e73580d1bc6a737cbc20f5"
+    },
+    {
+      "path": "relay-rpc.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/relay-rpc.log",
+      "bytes": 184,
+      "sha256": "a6806b7b3c84c628fd72eb1d47dda11762f2b18edf3e185df39e78ee5c684d2e"
+    },
+    {
+      "path": "result.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/result.json",
+      "bytes": 11399,
+      "sha256": "82f1076f589d35014ec2247e4ed2f16f4b34c7387c63a68bfa8e80fcbea9da5b"
+    },
+    {
+      "path": "state-backend.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/state-backend.log",
+      "bytes": 1288,
+      "sha256": "aab9c2f4bdc2453029bc7a5bdf155b250d1b6bd6ab96d2155f6e1e9c75582659"
+    },
+    {
+      "path": "state-db.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests-unified-01/state-db.log",
+      "bytes": 2780,
+      "sha256": "1b665ed781c72ff64abd9ec4badd3f7242e70f2f6400f459c8d1a38c684ce3d3"
+    },
+    {
+      "path": "interrupted-01/client-db.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests/client-db.log",
+      "bytes": 58741,
+      "sha256": "3c153689910bf5f1c8650d4477144d2c261cd117cab2b81b50a9aec506dbc886"
+    },
+    {
+      "path": "interrupted-01/prepare.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests/prepare.log",
+      "bytes": 158,
+      "sha256": "d1202fd2f74dbfecfd04ff1dea64536ad5030d4e2e3859432374f97162bad877"
+    },
+    {
+      "path": "interrupted-01/pvf-backend.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests/pvf-backend.log",
+      "bytes": 24744,
+      "sha256": "a0397fd7fb91c251adcdbd966281fd80bcfa80ff619c6afa258f21aa868f16e3"
+    },
+    {
+      "path": "interrupted-01/relay-rpc.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests/relay-rpc.log",
+      "bytes": 35063,
+      "sha256": "7da976193feb87f6db23c6d4359602436c004f06c701437cbb1c1a376ce2e47c"
+    },
+    {
+      "path": "interrupted-01/result.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests/result.json",
+      "bytes": 5109,
+      "sha256": "a4ed1188bc344f31458433db64045b8a4101ab86be95fce4275f3283d319b8db"
+    },
+    {
+      "path": "interrupted-01/state-backend.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests/state-backend.log",
+      "bytes": 33430,
+      "sha256": "e4d210f6b269e17e3c8b1e92592ad0c3e180d3b2503ba08d39ba320172b7ba66"
+    },
+    {
+      "path": "interrupted-01/state-db.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-focused-tests/state-db.log",
+      "bytes": 7732,
+      "sha256": "5917f11a1770b578c7e2c1373a0cc7b2cf3ec33d8202d05ed30833c8864cada1"
+    }
+  ]
+}

@@ -16,10 +16,14 @@
 
 //! Pallet to handle parachain registration and related fund management.
 //! In essence this is a simple wrapper around `paras`.
+//!
+//! Registration is either local, with the deposit reserved here, or driven by a remote control
+//! plane that holds the deposit itself — see the [`registrar_primitives::ParachainRegistrar`]
+//! impl.
 
 pub mod migration;
 
-use alloc::{vec, vec::Vec};
+use alloc::vec::Vec;
 use core::result;
 use frame_support::{
 	dispatch::DispatchResult,
@@ -27,7 +31,7 @@ use frame_support::{
 	pallet_prelude::Weight,
 	traits::{Currency, Get, ReservableCurrency},
 };
-use frame_system::{self, ensure_root, ensure_signed};
+use frame_system::{self, ensure_root, ensure_signed, pallet_prelude::BlockNumberFor};
 use polkadot_primitives::{
 	HeadData, Id as ParaId, ValidationCode, LOWEST_PUBLIC_ID, MIN_CODE_SIZE,
 };
@@ -43,8 +47,8 @@ pub use pallet::*;
 use polkadot_runtime_parachains::paras::{OnNewHead, ParaKind};
 use scale_info::TypeInfo;
 use sp_runtime::{
-	traits::{CheckedSub, Saturating},
-	RuntimeDebug,
+	traits::{CheckedSub, Saturating, Zero},
+	Debug,
 };
 
 #[derive(
@@ -54,7 +58,7 @@ use sp_runtime::{
 	PartialEq,
 	Eq,
 	Default,
-	RuntimeDebug,
+	Debug,
 	TypeInfo,
 	MaxEncodedLen,
 	DecodeWithMemTracking,
@@ -547,14 +551,14 @@ impl<T: Config> Registrar for Pallet<T> {
 	fn worst_head_data() -> HeadData {
 		let max_head_size = configuration::ActiveConfig::<T>::get().max_head_data_size;
 		assert!(max_head_size > 0, "max_head_data can't be zero for generating worst head data.");
-		vec![0u8; max_head_size as usize].into()
+		alloc::vec![0u8; max_head_size as usize].into()
 	}
 
 	#[cfg(any(feature = "runtime-benchmarks", test))]
 	fn worst_validation_code() -> ValidationCode {
 		let max_code_size = configuration::ActiveConfig::<T>::get().max_code_size;
 		assert!(max_code_size > 0, "max_code_size can't be zero for generating worst code data.");
-		let validation_code = vec![0u8; max_code_size as usize];
+		let validation_code = alloc::vec![0u8; max_code_size as usize];
 		validation_code.into()
 	}
 
@@ -563,6 +567,47 @@ impl<T: Config> Registrar for Pallet<T> {
 		use polkadot_runtime_parachains::shared;
 		shared::Pallet::<T>::set_session_index(shared::Pallet::<T>::scheduled_session());
 		paras::Pallet::<T>::test_on_new_session();
+	}
+}
+
+/// Exposes this pallet's registry to a remote registration control plane.
+///
+/// Registration can be driven by another pallet — typically on another trusted chain — that
+/// owns the manager relationship and holds the deposit. This impl is the seam: it does the
+/// registry work and nothing else, so where the deposit lives and how the request arrived
+/// are outside this pallet's concern.
+///
+/// The trait is stated in plain `u32`/`Vec<u8>` so its definition carries no dependency on
+/// Polkadot's parachain primitives; conversion to [`ParaId`], [`HeadData`] and [`ValidationCode`]
+/// happens here.
+impl<T: Config> registrar_primitives::ParachainRegistrar for Pallet<T> {
+	type AccountId = T::AccountId;
+
+	fn check_onboarding(head_len: u32, code_len: u32) -> Result<(), ()> {
+		let config = configuration::ActiveConfig::<T>::get();
+		Self::validate_onboarding_sizes(&config, head_len as usize, code_len as usize)
+			.map_err(|_| ())
+	}
+
+	fn is_registered(para_id: u32) -> bool {
+		let id = ParaId::from(para_id);
+		Paras::<T>::contains_key(id) || paras::Pallet::<T>::lifecycle(id).is_some()
+	}
+
+	fn register(
+		manager: T::AccountId,
+		para_id: u32,
+		genesis_head: Vec<u8>,
+		validation_code: Vec<u8>,
+	) -> DispatchResult {
+		Self::do_register(
+			manager,
+			Some(BalanceOf::<T>::zero()),
+			ParaId::from(para_id),
+			HeadData(genesis_head),
+			ValidationCode(validation_code),
+			false,
+		)
 	}
 }
 
@@ -578,7 +623,7 @@ impl<T: Config> Pallet<T> {
 
 			if para_info.manager == who {
 				ensure!(!para_info.is_locked(), Error::<T>::ParaLocked);
-				return Ok(())
+				return Ok(());
 			}
 		}
 
@@ -591,7 +636,7 @@ impl<T: Config> Pallet<T> {
 		id: ParaId,
 	) -> DispatchResult {
 		if ensure_root(origin.clone()).is_ok() {
-			return Ok(())
+			return Ok(());
 		}
 
 		let caller_id = ensure_parachain(<T as Config>::RuntimeOrigin::from(origin))?;
@@ -684,12 +729,7 @@ impl<T: Config> Pallet<T> {
 		para_kind: ParaKind,
 	) -> Result<(ParaGenesisArgs, BalanceOf<T>), sp_runtime::DispatchError> {
 		let config = configuration::ActiveConfig::<T>::get();
-		ensure!(validation_code.0.len() >= MIN_CODE_SIZE as usize, Error::<T>::InvalidCode);
-		ensure!(validation_code.0.len() <= config.max_code_size as usize, Error::<T>::CodeTooLarge);
-		ensure!(
-			genesis_head.0.len() <= config.max_head_data_size as usize,
-			Error::<T>::HeadDataTooLarge
-		);
+		Self::validate_onboarding_sizes(&config, genesis_head.0.len(), validation_code.0.len())?;
 
 		let per_byte_fee = T::DataDepositPerByte::get();
 		let deposit = T::ParaDeposit::get()
@@ -697,6 +737,18 @@ impl<T: Config> Pallet<T> {
 			.saturating_add(per_byte_fee.saturating_mul(config.max_code_size.into()));
 
 		Ok((ParaGenesisArgs { genesis_head, validation_code, para_kind }, deposit))
+	}
+
+	/// Check onboarding head and code sizes against the given configuration.
+	fn validate_onboarding_sizes(
+		config: &configuration::HostConfiguration<BlockNumberFor<T>>,
+		head_len: usize,
+		code_len: usize,
+	) -> DispatchResult {
+		ensure!(code_len >= MIN_CODE_SIZE as usize, Error::<T>::InvalidCode);
+		ensure!(code_len <= config.max_code_size as usize, Error::<T>::CodeTooLarge);
+		ensure!(head_len <= config.max_head_data_size as usize, Error::<T>::HeadDataTooLarge);
+		Ok(())
 	}
 
 	/// Swap a lease holding parachain and parathread (on-demand parachain), which involves

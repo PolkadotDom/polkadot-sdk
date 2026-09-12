@@ -9,6 +9,7 @@ name = "enomt-para-proof"
 path = "../../templates/solochain/node/src/bin/enomt-solo-proof.rs"
 
 [dependencies]
+sp-crypto-hashing = { workspace = true, default-features = true }
 codec = { workspace = true, default-features = true }
 nomt-core = { workspace = true, features = ["std", "serde"] }
 cumulus-primitives-core = { workspace = true, default-features = true }

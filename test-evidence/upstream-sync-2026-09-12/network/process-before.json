@@ -1,0 +1,89 @@
+{
+  "passed": true,
+  "created_utc": "2026-09-12T15:03:57Z",
+  "run": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01",
+  "generated_descriptor": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/zombie.json",
+  "generated_descriptor_sha256": "38432b3583e03a481746ce9645bed54c527acd5e4707e6b6d88e1ec01ad67384",
+  "binaries_sha256": {
+    "polkadot": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50",
+    "polkadot-prepare-worker": "b063212ae35bae1d641709a69c27084a300e0c91607a59624b0987e67e4955da",
+    "polkadot-execute-worker": "d31e2e20cfc3b7e6ef27c1ebfc331864b52b57324bc5aadf636bb367eef65a65",
+    "parachain-template-node": "d6913bbd19fa895e8b01723d63302d195fdda8dfbae71403f03df1d6c6feb955"
+  },
+  "stock_relay_and_workers_verified": true,
+  "live_node_count": 4,
+  "secure_relay_validator_count": 2,
+  "nodes": [
+    {
+      "name": "alice",
+      "role": "relay",
+      "rpc_port": 9945,
+      "p2p_port": 30341,
+      "base_path": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice/data",
+      "executable": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-bin/polkadot",
+      "binary_sha256": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50",
+      "pid": 94211,
+      "start_ticks": "1091010",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true,
+      "validator": true,
+      "insecure_validator_flag_absent": true,
+      "secure_mode": {
+        "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice.log",
+        "line": 47,
+        "message": "Running in Secure Validator Mode.",
+        "observed_prefix_bytes": 13761,
+        "observed_prefix_sha256": "2df2ceaa637b008fc34e4c3af586f79d0fcdc75b7ffd39341b652604c61ca645"
+      }
+    },
+    {
+      "name": "bob",
+      "role": "relay",
+      "rpc_port": 9946,
+      "p2p_port": 30342,
+      "base_path": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/bob/data",
+      "executable": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-bin/polkadot",
+      "binary_sha256": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50",
+      "pid": 94235,
+      "start_ticks": "1091596",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true,
+      "validator": true,
+      "insecure_validator_flag_absent": true,
+      "secure_mode": {
+        "log": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/bob.log",
+        "line": 47,
+        "message": "Running in Secure Validator Mode.",
+        "observed_prefix_bytes": 11837,
+        "observed_prefix_sha256": "82010b3e48153a9ca3a5ecf9d52bfce5517bf72c4dfe536141095142da342ff0"
+      }
+    },
+    {
+      "name": "alice-1",
+      "role": "parachain",
+      "rpc_port": 9950,
+      "p2p_port": 30343,
+      "base_path": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/alice-1/data",
+      "executable": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-bin/parachain-template-node",
+      "binary_sha256": "d6913bbd19fa895e8b01723d63302d195fdda8dfbae71403f03df1d6c6feb955",
+      "pid": 94259,
+      "start_ticks": "1091949",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true
+    },
+    {
+      "name": "follower",
+      "role": "parachain",
+      "rpc_port": 9951,
+      "p2p_port": 30344,
+      "base_path": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01/network/follower/data",
+      "executable": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-bin/parachain-template-node",
+      "binary_sha256": "d6913bbd19fa895e8b01723d63302d195fdda8dfbae71403f03df1d6c6feb955",
+      "pid": 94274,
+      "start_ticks": "1092559",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true
+    }
+  ],
+  "scope": "Process identity, generated ports and secure-mode startup evidence; RPC/consensus and worker sandbox probes are separate."
+}

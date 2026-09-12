@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "run": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-network-01",
+  "launcher": {
+    "pid": 93956,
+    "start_ticks": "1085290",
+    "exe": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/para-bin/zombienet",
+    "argv_hash": "2cb930b3dec1a78e093cb78533ab76e6435a0c36ede5e18c4ff88da33e34f81b"
+  }
+}

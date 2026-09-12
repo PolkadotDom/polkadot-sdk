@@ -1,0 +1,67 @@
+{
+  "derived": true,
+  "network_checks": 14,
+  "secure_prefixes_verified": [
+    {
+      "snapshot": "process-before.json",
+      "node": "alice",
+      "bytes": 13761,
+      "sha256": "2df2ceaa637b008fc34e4c3af586f79d0fcdc75b7ffd39341b652604c61ca645"
+    },
+    {
+      "snapshot": "process-before.json",
+      "node": "bob",
+      "bytes": 11837,
+      "sha256": "82010b3e48153a9ca3a5ecf9d52bfce5517bf72c4dfe536141095142da342ff0"
+    },
+    {
+      "snapshot": "process-after.json",
+      "node": "alice",
+      "bytes": 108733,
+      "sha256": "ff11c2d173169b89fbfbd704ece3415452946fd5dc8036f5c6b36fb0a081af67"
+    },
+    {
+      "snapshot": "process-after.json",
+      "node": "bob",
+      "bytes": 104927,
+      "sha256": "528645e21a8c9c1c1b08e37230bf87e67eb8d8e1a2932c69265223454f286d81"
+    }
+  ],
+  "restarts": [
+    {
+      "mode": "clean",
+      "minimum_new_height": 30,
+      "after_finalized_height": 30,
+      "accounts_preserved": true
+    },
+    {
+      "mode": "kill",
+      "minimum_new_height": 35,
+      "after_finalized_height": 35,
+      "accounts_preserved": true
+    }
+  ],
+  "pvf_engine_status": "PASSED: 3 positive checks and 11 expected Wasm unreachable rejections",
+  "strengthened_inputs_equal_initial_helper_inputs": true,
+  "known_generated_secrets_excluded": true,
+  "pvf_positive_checks": [
+    "actual exported candidate validates",
+    "validated head equals exported head",
+    "canonical reconstruction validates"
+  ],
+  "pvf_rejection_cases": [
+    "omitted present value",
+    "false absence",
+    "forged value",
+    "unsupported proof version",
+    "wrong parent state root with valid linkage and Aura seal",
+    "wrong relay storage root",
+    "forged post-state root with valid Aura seal",
+    "truncated witness",
+    "missing Aura seal",
+    "corrupt Aura signature",
+    "duplicate Aura seal"
+  ],
+  "pvf_inputs_match_strengthened_binding": true,
+  "before_after_provenance_comparison": "provenance-comparison.json"
+}

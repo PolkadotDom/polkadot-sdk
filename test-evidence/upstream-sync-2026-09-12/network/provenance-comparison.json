@@ -1,0 +1,278 @@
+{
+  "derived": true,
+  "scope": "Comparison of these two captured manifests only; later documentation/evidence additions are outside this interval.",
+  "before": {
+    "file": "build-before.json",
+    "sha256": "ce80ff8a35fa47d2b65a78956088cf1ee0b1f62b4caed16be335006742c4ad3d",
+    "created_utc": "2026-09-12T15:03:16Z"
+  },
+  "after": {
+    "file": "build-after.json",
+    "sha256": "03db894262999e31df2f9b5dfb19905f200920af62729fa16ca7d950953d0af0",
+    "created_utc": "2026-09-12T15:24:19Z"
+  },
+  "all_8_binary_hashes_unchanged": true,
+  "cargo_lock_unchanged": true,
+  "allowed_sdk_changes": "Paths under scripts/ or test-evidence/, or ending in .md; no implementation source paths changed.",
+  "repositories": [
+    {
+      "repository": "enomt-para-sdk",
+      "changed_path_count": 48,
+      "all_changes_within_allowed_scope": true,
+      "head_branch_merge_parents_unchanged": true,
+      "index_tree_before": "6d690e81eae12ba5fd8d1da0f0cada5624118741",
+      "index_tree_after": "4ecf6cb0962debc59067c4e9dbf05b90ab20fb06",
+      "changed_paths": [
+        {
+          "path": "scripts/enomt-parachain/README.md",
+          "before_sha256": "bfde78fa6c837bb04fcb1248dfceb81cf0735161a0d5b6c26beb7def0dfad321",
+          "after_sha256": "9360eb3ef20e61777b1f3a449e87df541a1f3b30f0469677e3f942750fab2596"
+        },
+        {
+          "path": "scripts/enomt-parachain/bind-pvf-inputs.py",
+          "before_sha256": null,
+          "after_sha256": "e902ae6d547a4eb9c77f67cb9b5341da04151bacf4b52b869a4bc06ab9d7ea33"
+        },
+        {
+          "path": "scripts/enomt-parachain/test-evidence-binding.py",
+          "before_sha256": null,
+          "after_sha256": "f0aff4067a90fd11a40be1bffa0a41669b407505c72975ef7903ddb017ffe698"
+        },
+        {
+          "path": "scripts/enomt-parachain/verify-processes.py",
+          "before_sha256": "efa995161b8a0396404a89561bcf715629a2f372bbe3ce746725a13ba8a92333",
+          "after_sha256": "2ee1af102ab1cda77966a059fde2b0dafc2bb15a0e9637eedda1de4395882307"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/.gitattributes",
+          "before_sha256": null,
+          "after_sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/README.md",
+          "before_sha256": null,
+          "after_sha256": "f0f7abd59cba0bb86e0049ae98a4acf97ccc3e9cfabd83cf97b348b9687b290d"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/SHA256SUMS",
+          "before_sha256": null,
+          "after_sha256": "2ecb859b6b1018ee2982408ca729b03b34f0241f2efd23a292581e5231cb0bc1"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/alternate-database.log",
+          "before_sha256": null,
+          "after_sha256": "6984d942b5b8119a6996457396024a5eae13634c5c3c508e5260c1a6b8789e31"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/archive-state.log",
+          "before_sha256": null,
+          "after_sha256": "ba48249ff629ca28947d35b0f5f8d2b9fada6137e39f07a082604f4cb07e33b3"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/cli-result.json",
+          "before_sha256": null,
+          "after_sha256": "600ede4fad56385daceeabf0ba9f233bc2c753702a88d23e3dfe3421a96fd204"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/installed-binaries.json",
+          "before_sha256": null,
+          "after_sha256": "c1898e935422f4dfa058d01337e8ba70842a61ca77a1e72694e2b8a797292ab0"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/para-build-final-01.log",
+          "before_sha256": null,
+          "after_sha256": "ff2b5962b770e396035d5a9172d600f6ba70e82f0099cbaeb494c7f4481c68df"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/para-cli-01.log",
+          "before_sha256": null,
+          "after_sha256": "f02ad97323c8d400dcc6256d1208d00b92ae426118c9b839d6924a83bf1dc4dd"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/provenance.json",
+          "before_sha256": null,
+          "after_sha256": "784c5eed32a787c27c2166b9817b6ad07db074b1fe6caefa8518d19f72cc8974"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/pruned-block-bodies.log",
+          "before_sha256": null,
+          "after_sha256": "7e2c4ddf1522d09ec41849f9cc987c65f58dd9ac8e82fd59e79842a7a8702b6a"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/sandbox-result.json",
+          "before_sha256": null,
+          "after_sha256": "3fc969a44b2ecb060178558c5544df0745314f7640fdde4fe6bc4daafee4aca8"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/tools-manifest.json",
+          "before_sha256": null,
+          "after_sha256": "6e8599b070ef8781de5e5c2644d8e1ecec4dbfcc15bf5df248f878864f0922fa"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/build-and-preflight/warp-sync.log",
+          "before_sha256": null,
+          "after_sha256": "2b0f7b59b5c61b0110df640aec37b42cd1aebfdeec567c370627ac54ed61d77a"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/.gitattributes",
+          "before_sha256": null,
+          "after_sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/README.md",
+          "before_sha256": null,
+          "after_sha256": "0ce888ae9fe23cc566cd7bcd0f261f1d67096c919c61b87763f36513721ae9ef"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/SHA256SUMS",
+          "before_sha256": null,
+          "after_sha256": "4395d305f8ccc44cd9b6cfef42e953295f44ef92c5a202e913f42c94e852d62a"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/archive-checks.json",
+          "before_sha256": null,
+          "after_sha256": "b46cc52263eb9fec5f235a7bd3d1d1082c7d1466549a53fad65fce78f1b11aff"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/build-before.json",
+          "before_sha256": null,
+          "after_sha256": "ce80ff8a35fa47d2b65a78956088cf1ee0b1f62b4caed16be335006742c4ad3d"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/network-result.json",
+          "before_sha256": null,
+          "after_sha256": "a206124c2dbda4b2c54e5cd7356555dedd95fb163a7b2badcbf6a28925ba8b4a"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/original-node-logs/alice-1.log",
+          "before_sha256": null,
+          "after_sha256": "25b451d65464900a68f7002625a0b7f78becda53eeb2ad8de66a06e61d6395e7"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/original-node-logs/alice.log",
+          "before_sha256": null,
+          "after_sha256": "b458e48495307bbbb03afcf0d89a57f13f93b95fad162ab45aa624bea4aa7860"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/original-node-logs/bob.log",
+          "before_sha256": null,
+          "after_sha256": "280f62079f13eeb6523e474f0e5d7a792e9c75954f5ba25bea4063b31da5bdd2"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/original-node-logs/follower.log",
+          "before_sha256": null,
+          "after_sha256": "297ff749682432285d046a0b48c4aba7ab8d9547f22c6900d6eed97f5560779b"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/process-after.json",
+          "before_sha256": null,
+          "after_sha256": "16984d93de0720bd20da30bec23dbbe7c2382e7701aa6b94b5446b728372ad62"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/process-before.json",
+          "before_sha256": null,
+          "after_sha256": "eea0a71f89e90294da1c91e3739eee5c2da6ab36ba83cfc555d7bcab9e27a145"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/provenance.json",
+          "before_sha256": null,
+          "after_sha256": "3f2394339802b35541756d49dabce6ee169888448a21db65479ab0c7efa7531e"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/pvf-inputs-verified/binding.json",
+          "before_sha256": null,
+          "after_sha256": "0aa708bf7caec07ed1dea67f9e8312a5ff37e5bbd21ed4eb63b88417ec5f1bf3"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/pvf-inputs-verified/candidate-2.pov",
+          "before_sha256": null,
+          "after_sha256": "1975c9ace2cd15751e57a8fe8f8b23495a2e36d714680d2cdebfb06653edd98c"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/pvf-inputs-verified/registered-validation.wasm",
+          "before_sha256": null,
+          "after_sha256": "35a050d85d474449f112ddea1237f6bdbe341fe92aee06aba3a4b543ca763062"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/restart-clean/node-9950.log",
+          "before_sha256": null,
+          "after_sha256": "f0a2694f1b4921417d6890bf81520135b7aeca4249c6b0e948c3b748a2bcc890"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/restart-clean/node-9951.log",
+          "before_sha256": null,
+          "after_sha256": "6dda72265b2d118c104744ba972f1c39f7254689538fbd12e9708e986b6e1d60"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/restart-clean/restart-result.json",
+          "before_sha256": null,
+          "after_sha256": "35d09d611863d301774e3c94f4519868c42119f0ea9675ee31f7e24934430a7c"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/restart-kill/node-9950.log",
+          "before_sha256": null,
+          "after_sha256": "ad399b90f79b9bc5db001328ffbed0794a038240348f220ce8a9d58b4bf8155d"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/restart-kill/node-9951.log",
+          "before_sha256": null,
+          "after_sha256": "d499b5c0317ce958c66a11858f9c08950a097f77b4788f682fc1dd8b85dbc761"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/restart-kill/restart-result.json",
+          "before_sha256": null,
+          "after_sha256": "d30a98c59387d063a49bbafcd4ad48ab1e93d01a913efc45cc5c599d02bc430b"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/runner-logs/para-network-01-verify.log",
+          "before_sha256": null,
+          "after_sha256": "15321e2bc0b8b739ad17a3984bfa783d5626f3e4a47bd563affd4affa070717b"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/runner-logs/para-restart-clean-01.log",
+          "before_sha256": null,
+          "after_sha256": "4c7253aa0d80dbdbd61298d29d5e0e9ab5d046a2962fa96725cec20fe24049fd"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/runner-logs/para-restart-kill-01.log",
+          "before_sha256": null,
+          "after_sha256": "011af7fb7c03607133817d8dc9419a0c84509888a65258c6e27e0f1465c5a6aa"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/runner-logs/para-stop-01.log",
+          "before_sha256": null,
+          "after_sha256": "6e78536373401e9f32e44e9ca9e3ee297cb7d4067003638f61f6de7fb2ae0951"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/stop-result.json",
+          "before_sha256": null,
+          "after_sha256": "10b469113de6d56242189a36137d54789d4331541c1b9691e3caea3e8eb4ecc5"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/transfer-header.json",
+          "before_sha256": null,
+          "after_sha256": "e8826df1292224d3e7256cded14c439db7fd4f90d2ef5693e5887dcf6f68d843"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/transfer-proof.json",
+          "before_sha256": null,
+          "after_sha256": "22ff986865d758af87349ad0416608ed9d2c74edb69d32e8ede0c57f296916fd"
+        },
+        {
+          "path": "test-evidence/upstream-sync-2026-09-12/network/transfer-witness.json",
+          "before_sha256": null,
+          "after_sha256": "36372615dcca542427fd0f9f439476212df0d33a0072b81299e4199da25f2e02"
+        }
+      ]
+    },
+    {
+      "repository": "enomt-para-db",
+      "changed_path_count": 0,
+      "all_changes_within_allowed_scope": true,
+      "head_branch_merge_parents_unchanged": true,
+      "index_tree_before": "d4401d50afbff07cb4fe017e0013f247795f22f3",
+      "index_tree_after": "d4401d50afbff07cb4fe017e0013f247795f22f3",
+      "changed_paths": []
+    }
+  ]
+}

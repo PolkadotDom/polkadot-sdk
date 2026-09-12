@@ -5,7 +5,7 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 sdk_dir="$(cd -- "$script_dir/../.." && pwd)"
 bin_dir="${ENOMT_PARA_BIN_DIR:-/mnt/d/CodexBuilds/enomt-parachain/bin}"
 cd "$sdk_dir"
-export CARGO_TARGET_DIR="${ENOMT_PARA_TARGET_DIR:-/mnt/d/CodexBuilds/enomt-solo/target}"
+export CARGO_TARGET_DIR="${ENOMT_PARA_TARGET_DIR:-${CARGO_TARGET_DIR:-$HOME/.cache/enomt-sdk/target}}"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
 export CARGO_PROFILE_DEV_DEBUG=0
 export CARGO_INCREMENTAL=0

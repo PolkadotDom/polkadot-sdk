@@ -1,0 +1,22 @@
+[
+  {
+    "name": "polkadot",
+    "url": "https://github.com/paritytech/polkadot-sdk/releases/download/polkadot-stable2512/polkadot",
+    "sha256": "2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50"
+  },
+  {
+    "name": "polkadot-prepare-worker",
+    "url": "https://github.com/paritytech/polkadot-sdk/releases/download/polkadot-stable2512/polkadot-prepare-worker",
+    "sha256": "b063212ae35bae1d641709a69c27084a300e0c91607a59624b0987e67e4955da"
+  },
+  {
+    "name": "polkadot-execute-worker",
+    "url": "https://github.com/paritytech/polkadot-sdk/releases/download/polkadot-stable2512/polkadot-execute-worker",
+    "sha256": "d31e2e20cfc3b7e6ef27c1ebfc331864b52b57324bc5aadf636bb367eef65a65"
+  },
+  {
+    "name": "zombienet",
+    "url": "https://github.com/paritytech/zombienet/releases/download/v1.3.138/zombienet-linux-x64",
+    "sha256": "07f793dfabd012d7908581f9ff558e9a59a8eaf0d2a283a3831ce2fad0c8bbee"
+  }
+]

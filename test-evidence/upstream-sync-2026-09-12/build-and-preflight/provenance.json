@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "copy_policy": "Listed files are exact original bytes, including original paths. installed-binaries.json is explicitly derived.",
+  "original_files": [
+    {
+      "path": "alternate-database.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-preflight/cli-01/alternate-database.log",
+      "bytes": 565,
+      "sha256": "6984d942b5b8119a6996457396024a5eae13634c5c3c508e5260c1a6b8789e31"
+    },
+    {
+      "path": "archive-state.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-preflight/cli-01/archive-state.log",
+      "bytes": 585,
+      "sha256": "ba48249ff629ca28947d35b0f5f8d2b9fada6137e39f07a082604f4cb07e33b3"
+    },
+    {
+      "path": "cli-result.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-preflight/cli-01/cli-result.json",
+      "bytes": 548,
+      "sha256": "600ede4fad56385daceeabf0ba9f233bc2c753702a88d23e3dfe3421a96fd204"
+    },
+    {
+      "path": "para-build-final-01.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/logs/para-build-final-01.log",
+      "bytes": 36736,
+      "sha256": "ff2b5962b770e396035d5a9172d600f6ba70e82f0099cbaeb494c7f4481c68df"
+    },
+    {
+      "path": "para-cli-01.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/logs/para-cli-01.log",
+      "bytes": 590,
+      "sha256": "f02ad97323c8d400dcc6256d1208d00b92ae426118c9b839d6924a83bf1dc4dd"
+    },
+    {
+      "path": "pruned-block-bodies.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-preflight/cli-01/pruned-block-bodies.log",
+      "bytes": 563,
+      "sha256": "7e2c4ddf1522d09ec41849f9cc987c65f58dd9ac8e82fd59e79842a7a8702b6a"
+    },
+    {
+      "path": "sandbox-result.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-preflight/sandbox-current-boot/sandbox-result.json",
+      "bytes": 558,
+      "sha256": "3fc969a44b2ecb060178558c5544df0745314f7640fdde4fe6bc4daafee4aca8"
+    },
+    {
+      "path": "tools-manifest.json",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/tools-manifest.json",
+      "bytes": 933,
+      "sha256": "6e8599b070ef8781de5e5c2644d8e1ecec4dbfcc15bf5df248f878864f0922fa"
+    },
+    {
+      "path": "warp-sync.log",
+      "source": "D:/CodexBuilds/enomt-upstream-sync-20260912/para-preflight/cli-01/warp-sync.log",
+      "bytes": 553,
+      "sha256": "2b0f7b59b5c61b0110df640aec37b42cd1aebfdeec567c370627ac54ed61d77a"
+    }
+  ]
+}
