@@ -1,0 +1,34 @@
+2026-09-12 11:36:03 e-NOMT Solo    
+2026-09-12 11:36:03 ✌️  version 0.0.0-615b1474490    
+2026-09-12 11:36:03 ❤️  by Parity Technologies <admin@parity.io>, 2017-2026    
+2026-09-12 11:36:03 📋 Chain specification: e-NOMT Solo Local    
+2026-09-12 11:36:03 🏷  Node name: Bob    
+2026-09-12 11:36:03 👤 Role: AUTHORITY    
+2026-09-12 11:36:03 💾 Database: Nomt at /mnt/d/CodexBuilds/enomt-upstream-sync-20260912/solo-smoke-01/bob/chains/enomt_solo_local/dbs/full/nomt    
+2026-09-12 11:36:04 Reading uncanonicalized journal #7 (0xcee320da5d0768eb134378745169c240332a0608e4022ddccd1bdf7e7803a3cb)    
+2026-09-12 11:36:04 Finished reading uncanonicalized journal, 10 entries    
+2026-09-12 11:36:21 Creating transaction pool txpool_type=ForkAware ready=Limit { count: 8192, total_bytes: 20971520 } future=Limit { count: 819, total_bytes: 2097152 }
+2026-09-12 11:36:21 Gap sync body policy: All    
+2026-09-12 11:36:21 Local node identity is: 12D3KooWLdJAwPtyQ5RFnr9wGXsQzpf3P2SeqFbYkqbfVehLu4Ns    
+2026-09-12 11:36:21 Running litep2p network backend    
+2026-09-12 11:36:22 🔍 Discovered new external address for our node: /ip4/127.0.0.1/tcp/30338/p2p/12D3KooWLdJAwPtyQ5RFnr9wGXsQzpf3P2SeqFbYkqbfVehLu4Ns    
+2026-09-12 11:36:29 💻 Operating system: linux    
+2026-09-12 11:36:29 💻 CPU architecture: x86_64    
+2026-09-12 11:36:29 💻 Target environment: gnu    
+2026-09-12 11:36:29 💻 CPU: Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz    
+2026-09-12 11:36:29 💻 CPU cores: 4    
+2026-09-12 11:36:29 💻 Memory: 15975MB    
+2026-09-12 11:36:29 💻 Kernel: 6.18.33.2-microsoft-standard-WSL2    
+2026-09-12 11:36:29 💻 Linux distribution: Ubuntu 22.04.1 LTS    
+2026-09-12 11:36:29 💻 Virtual machine: yes    
+2026-09-12 11:36:29 📦 Highest known block at #17    
+2026-09-12 11:36:29 Running JSON-RPC server: addr=127.0.0.1:9958,[::1]:9958    
+2026-09-12 11:36:29 🏆 Imported #18 (0x229c…0ed6 → 0xad36…768b)    
+2026-09-12 11:36:30 🙌 Starting consensus session on top of parent 0xad363c3e040ad5f956281d237fb0e38f03554804cbe31ba40b2bdcb22402768b (#18)    
+2026-09-12 11:36:31 🎁 Prepared block for proposing at 19 (871 ms) hash: 0xf03e56d6dceb8430a171feb288a3fab1fde67f6b6755a1ab380a9d61030c2564; parent_hash: 0xad36…768b; end: NoMoreTransactions; extrinsics_count: 1    
+2026-09-12 11:36:31 🔖 Pre-sealed block for proposal at 19. Hash now 0x6ab4ea2f76979888e069c425a2732d10aa08d5f86d78fc47362c92f2eb0ba1e8, previously 0xf03e56d6dceb8430a171feb288a3fab1fde67f6b6755a1ab380a9d61030c2564.    
+2026-09-12 11:36:31 🏆 Imported #19 (0xad36…768b → 0x6ab4…a1e8)    
+2026-09-12 11:36:34 💤 Idle (1 peers), best: #19 (0x6ab4…a1e8), finalized #17 (0x229c…0ed6), ⬇ 1.1kiB/s ⬆ 1.0kiB/s    
+2026-09-12 11:36:37 🏆 Imported #20 (0x6ab4…a1e8 → 0x412b…c0b7)    
+2026-09-12 11:36:39 💤 Idle (1 peers), best: #20 (0x412b…c0b7), finalized #18 (0xad36…768b), ⬇ 0.6kiB/s ⬆ 0.5kiB/s    
+2026-09-12 11:36:39 Essential task `txpool-background` failed. Shutting down service.    

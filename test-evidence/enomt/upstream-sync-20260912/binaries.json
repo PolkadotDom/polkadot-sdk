@@ -1,0 +1,9 @@
+{
+  "qualification": "solo-qualification-02/result.json",
+  "binaries_sha256": {
+    "solochain-template-node": "672863847e6e4a21c2498a7ed5caeaebd52186b1c2fbe3b908827da76648f593",
+    "enomt-solo-tx": "abcc088d05a3281f439a76560f6ae77451492c0509b5c57c368bd1668ea7483c",
+    "enomt-solo-proof": "778cdf20bc596c4f83ddd608ce77e4131e56fd53911c2a709a1861f99be16ecb",
+    "enomt-solo-block": "d33734e3b3e8f006830112e5aa009e60b733b1af5f1621b507292c2c9fc79b7c"
+  }
+}

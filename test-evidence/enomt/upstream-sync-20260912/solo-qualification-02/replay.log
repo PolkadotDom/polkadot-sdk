@@ -1,0 +1,11 @@
+PASS fixture changes only state root and Aura seal
+PASS valid prefix imports through full execution
+PASS invalid state-root import exits normally with failure
+PASS failure specifically identifies computed state-root mismatch
+PASS original final block imports after rejection
+PASS replayed best hash equals exported final block
+PASS persisted final header equals source
+PASS rejected header is absent from persisted chain
+PASS replayed account state is readable
+PASS replayed state authenticates against original header root
+Evidence: /mnt/d/CodexBuilds/enomt-upstream-sync-20260912/solo-replay-01/result.json

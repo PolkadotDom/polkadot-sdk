@@ -47,6 +47,7 @@ schnellru = { workspace = true }
 
 [dev-dependencies]
 futures-timer = { workspace = true }
+tokio = { features = ["macros"], workspace = true }
 
 # Substrate
 sp-tracing = { workspace = true, default-features = true }
@@ -54,3 +55,4 @@ sp-tracing = { workspace = true, default-features = true }
 # Cumulus
 cumulus-test-client = { workspace = true }
 cumulus-test-relay-sproof-builder = { workspace = true, default-features = true }
+substrate-test-runtime = { workspace = true }

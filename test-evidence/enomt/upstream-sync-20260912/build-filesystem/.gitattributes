@@ -1,0 +1,4 @@
+# Preserve the copied evidence and runners byte-for-byte across checkout styles.
+*.json -text
+*.log -text
+*.py -text

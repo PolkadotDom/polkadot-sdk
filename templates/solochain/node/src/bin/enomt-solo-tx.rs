@@ -12,9 +12,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		} else {
 			Sr25519Keyring::Alice.to_account_id()
 		};
-		let mut key = sp_core::hashing::twox_128(b"System").to_vec();
-		key.extend_from_slice(&sp_core::hashing::twox_128(b"Account"));
-		key.extend_from_slice(&sp_core::hashing::blake2_128(account.as_ref()));
+		let mut key = sp_crypto_hashing::twox_128(b"System").to_vec();
+		key.extend_from_slice(&sp_crypto_hashing::twox_128(b"Account"));
+		key.extend_from_slice(&sp_crypto_hashing::blake2_128(account.as_ref()));
 		key.extend_from_slice(account.as_ref());
 		print!("0x");
 		for byte in key {

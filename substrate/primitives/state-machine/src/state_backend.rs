@@ -841,6 +841,14 @@ pub enum ProofRecorder<H: Hasher> {
 	Nomt(NomtReadRecorder),
 }
 
+// Upstream callers that do not select a backend explicitly use legacy trie proofs.
+// NOMT callers must construct the recorder with BackendType::Nomt.
+impl<H: Hasher> Default for ProofRecorder<H> {
+	fn default() -> Self {
+		Self::new(BackendType::Trie)
+	}
+}
+
 #[derive(Clone)]
 pub struct NomtReadRecorder {
 	shared: Arc<Mutex<SharedNomtReadRecorder>>,
@@ -1377,10 +1385,10 @@ mod tests {
 		use rand::{seq::SliceRandom, SeedableRng};
 
 		fn account_key(index: u32) -> Vec<u8> {
-			let account = sp_core::blake2_256(&index.to_le_bytes());
-			let mut key = sp_core::twox_128(b"System").to_vec();
-			key.extend(sp_core::twox_128(b"Account"));
-			key.extend(sp_core::blake2_128(&account));
+			let account = sp_crypto_hashing::blake2_256(&index.to_le_bytes());
+			let mut key = sp_crypto_hashing::twox_128(b"System").to_vec();
+			key.extend(sp_crypto_hashing::twox_128(b"Account"));
+			key.extend(sp_crypto_hashing::blake2_128(&account));
 			key.extend(account);
 			key
 		}
@@ -1392,8 +1400,8 @@ mod tests {
 				let key = if index < 32 {
 					account_key(index)
 				} else {
-					let mut key = sp_core::twox_128(format!("Pallet{index}").as_bytes()).to_vec();
-					key.extend(sp_core::twox_128(b"Storage"));
+					let mut key = sp_crypto_hashing::twox_128(format!("Pallet{index}").as_bytes()).to_vec();
+					key.extend(sp_crypto_hashing::twox_128(b"Storage"));
 					key
 				};
 				(key, vec![index as u8; 40 + index as usize % 3])

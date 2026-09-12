@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "python": "3.10.6",
+  "filesystems": [
+    {
+      "directory": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912",
+      "mount": "/mnt/d 9p     rw,noatime,aname=drvfs;path=D:\\;uid=1000;gid=1000;symlinkroot=/mnt/,cache=0x5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+      "natural_write_mtime_ns": 1789219755828890400,
+      "natural_write_fraction_ns": 828890400,
+      "utime_samples": [
+        {
+          "requested_ns": 1789219296000000001,
+          "observed_ns": 1789219296000000000,
+          "difference_ns": -1,
+          "exact": false,
+          "observed_fraction_ns": 0
+        },
+        {
+          "requested_ns": 1789219296123456700,
+          "observed_ns": 1789219296000000000,
+          "difference_ns": -123456700,
+          "exact": false,
+          "observed_fraction_ns": 0
+        },
+        {
+          "requested_ns": 1789219296123456789,
+          "observed_ns": 1789219296000000000,
+          "difference_ns": -123456789,
+          "exact": false,
+          "observed_fraction_ns": 0
+        },
+        {
+          "requested_ns": 1789219296500000000,
+          "observed_ns": 1789219296000000000,
+          "difference_ns": -500000000,
+          "exact": false,
+          "observed_fraction_ns": 0
+        },
+        {
+          "requested_ns": 1789219296999999999,
+          "observed_ns": 1789219296000000000,
+          "difference_ns": -999999999,
+          "exact": false,
+          "observed_fraction_ns": 0
+        }
+      ],
+      "all_explicit_samples_preserved": false,
+      "all_explicit_samples_have_zero_fraction": true,
+      "temporary_files_removed": true
+    },
+    {
+      "directory": "/tmp",
+      "mount": "/      ext4   rw,relatime,discard,errors=remount-ro,data=ordered",
+      "natural_write_mtime_ns": 1789219755867592632,
+      "natural_write_fraction_ns": 867592632,
+      "utime_samples": [
+        {
+          "requested_ns": 1789219296000000001,
+          "observed_ns": 1789219296000000001,
+          "difference_ns": 0,
+          "exact": true,
+          "observed_fraction_ns": 1
+        },
+        {
+          "requested_ns": 1789219296123456700,
+          "observed_ns": 1789219296123456700,
+          "difference_ns": 0,
+          "exact": true,
+          "observed_fraction_ns": 123456700
+        },
+        {
+          "requested_ns": 1789219296123456789,
+          "observed_ns": 1789219296123456789,
+          "difference_ns": 0,
+          "exact": true,
+          "observed_fraction_ns": 123456789
+        },
+        {
+          "requested_ns": 1789219296500000000,
+          "observed_ns": 1789219296500000000,
+          "difference_ns": 0,
+          "exact": true,
+          "observed_fraction_ns": 500000000
+        },
+        {
+          "requested_ns": 1789219296999999999,
+          "observed_ns": 1789219296999999999,
+          "difference_ns": 0,
+          "exact": true,
+          "observed_fraction_ns": 999999999
+        }
+      ],
+      "all_explicit_samples_preserved": true,
+      "all_explicit_samples_have_zero_fraction": false,
+      "temporary_files_removed": true
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "created_utc": "2026-09-12T15:42:51Z",
+  "mount": "/mnt/enomt-upstream-build",
+  "image_preserved": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/sdk-build.ext4",
+  "image_exists": true,
+  "normal_unmount": true,
+  "verified_keeper_pid": 58,
+  "verified_keeper_start_ticks": "552593",
+  "keeper_stop_signal_sent": true
+}

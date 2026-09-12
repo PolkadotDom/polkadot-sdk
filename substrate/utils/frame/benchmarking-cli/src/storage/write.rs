@@ -21,11 +21,11 @@ use log::{debug, info, trace, warn};
 use rand::prelude::*;
 use sc_cli::Result;
 use sc_client_api::{Backend as ClientBackend, StorageProvider, UsageProvider};
-use sc_client_db::{DbHash, DbState, DbStateBuilder};
+use sc_client_db::DbHash;
 use sp_blockchain::HeaderBackend;
 use sp_database::{ColumnId, Transaction};
 use sp_runtime::traits::{Block as BlockT, HashingFor, Header as HeaderT};
-use sp_state_machine::{Backend as StateBackend, BackendTransaction};
+use sp_state_machine::Backend as StateBackend;
 use sp_storage::{ChildInfo, StateVersion};
 use sp_trie::{recorder::Recorder, PrefixedMemoryDB};
 use std::{
@@ -34,11 +34,18 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use super::{cmd::StorageCmd, get_wasm_module, MAX_BATCH_SIZE_FOR_BLOCK_VALIDATION};
-use crate::shared::{new_rng, BenchRecord};
+use super::{
+	cmd::StorageCmd,
+	get_wasm_module,
+	keys_selection::{select_entries, EmptyStorage as SelectEntriesEmptyStorage},
+	MAX_BATCH_SIZE_FOR_BLOCK_VALIDATION,
+};
+use crate::shared::BenchRecord;
 
-use nomt::{hasher::Blake3Hasher, Nomt};
-use parking_lot::{Mutex, RwLock};
+// This benchmark is restricted to the legacy trie backend by StorageCmd::run.
+type DbState<H> = sp_state_machine::TrieBackend<Arc<dyn sp_state_machine::Storage<H>>, H>;
+type DbStateBuilder<H> =
+	sp_state_machine::TrieBackendBuilder<Arc<dyn sp_state_machine::Storage<H>>, H>;
 
 impl StorageCmd {
 	/// Benchmarks the time it takes to write a single Storage item.
@@ -52,7 +59,6 @@ impl StorageCmd {
 		&self,
 		client: Arc<C>,
 		(db, state_col): (Arc<dyn sp_database::Database<DbHash>>, ColumnId),
-		nomt_db: Option<Arc<RwLock<Nomt<Blake3Hasher>>>>,
 		storage: Arc<dyn sp_state_machine::Storage<HashingFor<Block>>>,
 		shared_trie_cache: Option<sp_trie::cache::SharedTrieCache<HashingFor<Block>>>,
 	) -> Result<BenchRecord>
@@ -63,12 +69,12 @@ impl StorageCmd {
 		C: UsageProvider<Block> + HeaderBackend<Block> + StorageProvider<Block, BA>,
 	{
 		if self.params.is_validate_block_mode() && self.params.disable_pov_recorder {
-			return Err("PoV recorder must be activated to provide a storage proof for block validation at runtime. Remove `--disable-pov-recorder`.".into())
+			return Err("PoV recorder must be activated to provide a storage proof for block validation at runtime. Remove `--disable-pov-recorder`.".into());
 		}
-		if self.params.is_validate_block_mode() &&
-			self.params.batch_size > MAX_BATCH_SIZE_FOR_BLOCK_VALIDATION
+		if self.params.is_validate_block_mode()
+			&& self.params.batch_size > MAX_BATCH_SIZE_FOR_BLOCK_VALIDATION
 		{
-			return Err(format!("Batch size is too large. This may cause problems with runtime memory allocation. Better set `--batch-size {}` or less.", MAX_BATCH_SIZE_FOR_BLOCK_VALIDATION).into())
+			return Err(format!("Batch size is too large. This may cause problems with runtime memory allocation. Better set `--batch-size {}` or less.", MAX_BATCH_SIZE_FOR_BLOCK_VALIDATION).into());
 		}
 
 		// Store the time that it took to write each value.
@@ -78,21 +84,24 @@ impl StorageCmd {
 		let header = client.header(best_hash)?.ok_or("Header not found")?;
 		let original_root = *header.state_root();
 
-		let (backend, _) = self.create_state_backend::<Block, H>(
+		let (trie, _) = self.create_trie_backend::<Block, H>(
 			original_root,
 			&storage,
-			nomt_db.clone(),
 			shared_trie_cache.as_ref(),
 		);
 
 		info!("Preparing keys from block {}", best_hash);
-		// Load all KV pairs and randomly shuffle them.
-		let mut kvs: Vec<_> = backend.pairs(Default::default())?.collect();
-		let (mut rng, _) = new_rng(None);
-		kvs.shuffle(&mut rng);
-		if kvs.is_empty() {
-			return Err("Can't process benchmarking with empty storage".into())
-		}
+		let (kvs, mut rng) = select_entries(
+			self.params.keys_limit,
+			self.params.random_seed,
+			|first_key_ref| {
+				let mut iter_args = sp_state_machine::IterArgs::default();
+				iter_args.start_at = first_key_ref;
+				Ok(trie.pairs(iter_args)?)
+			},
+			|| Ok(trie.pairs(Default::default())?),
+			|r| r.as_ref().map(|(k, _)| k.as_slice()).unwrap_or(&[]),
+		)?;
 
 		info!("Writing {} keys in batches of {}", kvs.len(), self.params.batch_size);
 		let remainder = kvs.len() % self.params.batch_size;
@@ -105,29 +114,33 @@ impl StorageCmd {
 		// Generate all random values first; Make sure there are no collisions with existing
 		// db entries, so we can rollback all additions without corrupting existing entries.
 
-		let backend = if nomt_db.is_some() {
-			// Nomt requires the backend session to be dropped before starting
-			//  to modify the underlying database.
-			drop(backend);
-			None
-		} else {
-			Some(backend)
-		};
-
-		let mut storage_root_duration_sum = Duration::new(0, 0);
-		let mut commit_duration_sum = Duration::new(0, 0);
-		let mut n_batches = 0;
-
 		for key_value in kvs {
 			let (k, original_v) = key_value?;
 			match (self.params.include_child_trees, self.is_child_key(k.to_vec())) {
 				(true, Some(info)) => {
-					// TODO: handle child tries
-					todo!();
-					let child_keys = client
-						.child_storage_keys(best_hash, info.clone(), None, None)?
-						.collect::<Vec<_>>();
-					child_nodes.push((child_keys, info.clone()));
+					match select_entries(
+						self.params.child_keys_limit,
+						self.params.random_seed,
+						|first_key_ref| {
+							let fk = first_key_ref.map(|b| sp_storage::StorageKey(b.to_vec()));
+							Ok(client
+								.child_storage_keys(best_hash, info.clone(), None, fk.as_ref())?
+								.map(|ck| (ck, info.clone())))
+						},
+						|| {
+							Ok(client
+								.child_storage_keys(best_hash, info.clone(), None, None)?
+								.map(|ck| (ck, info.clone())))
+						},
+						|(key, _): &(sp_storage::StorageKey, ChildInfo)| key.0.as_slice(),
+					) {
+						Ok((entries, _)) => child_nodes.push((
+							entries.into_iter().map(|(ck, _)| ck).collect::<Vec<_>>(),
+							info.clone(),
+						)),
+						Err(SelectEntriesEmptyStorage::Input(_)) => {},
+						Err(e) => return Err(e),
+					}
 				},
 				_ => {
 					// regular key
@@ -140,97 +153,135 @@ impl StorageCmd {
 						rng.fill_bytes(&mut new_v[..]);
 						if check_new_value::<Block>(
 							db.clone(),
-							nomt_db.clone(),
-							backend.as_ref(),
+							&trie,
 							&k.to_vec(),
 							&new_v,
 							self.state_version(),
 							state_col,
 							None,
 						) {
-							break
+							break;
 						}
 					}
 
 					batched_keys.push((k.to_vec(), new_v.to_vec()));
 					if batched_keys.len() < self.params.batch_size {
-						continue
+						continue;
 					}
 
 					// Write each value in one commit.
-					let ((size, full_duration), storage_root_duration, commit_duration) =
-						if self.params.is_validate_block_mode() {
-							// TODO: handle validate block mode
-							todo!();
+					let (size, duration) = if self.params.is_validate_block_mode() {
+						self.measure_per_key_amortised_validate_block_write_cost::<Block, H>(
+							original_root,
+							&storage,
+							shared_trie_cache.as_ref(),
+							batched_keys.clone(),
+							None,
+						)?
+					} else {
+						self.measure_per_key_amortised_import_block_write_cost::<Block, H>(
+							original_root,
+							&storage,
+							shared_trie_cache.as_ref(),
+							db.clone(),
+							batched_keys.clone(),
+							self.state_version(),
+							state_col,
+							None,
+						)?
+					};
+					record.append(size, duration)?;
+					batched_keys.clear();
+				},
+			}
+		}
+
+		if self.params.include_child_trees && !child_nodes.is_empty() {
+			info!("Writing {} child keys", child_nodes.iter().map(|(c, _)| c.len()).sum::<usize>());
+			for (mut child_keys, info) in child_nodes {
+				if child_keys.len() < self.params.batch_size {
+					warn!(
+						"{} child keys will be skipped because it's less than batch size",
+						child_keys.len()
+					);
+					continue;
+				}
+
+				child_keys.shuffle(&mut rng);
+
+				for key in child_keys {
+					if let Some(original_v) = client
+						.child_storage(best_hash, &info, &key)
+						.expect("Checked above to exist")
+					{
+						let mut new_v = vec![0; original_v.0.len()];
+
+						loop {
+							rng.fill_bytes(&mut new_v[..]);
+							if check_new_value::<Block>(
+								db.clone(),
+								&trie,
+								&key.0,
+								&new_v,
+								self.state_version(),
+								state_col,
+								Some(&info),
+							) {
+								break;
+							}
+						}
+						batched_keys.push((key.0, new_v.to_vec()));
+						if batched_keys.len() < self.params.batch_size {
+							continue;
+						}
+
+						let (size, duration) = if self.params.is_validate_block_mode() {
+							self.measure_per_key_amortised_validate_block_write_cost::<Block, H>(
+								original_root,
+								&storage,
+								shared_trie_cache.as_ref(),
+								batched_keys.clone(),
+								None,
+							)?
 						} else {
 							self.measure_per_key_amortised_import_block_write_cost::<Block, H>(
 								original_root,
 								&storage,
 								shared_trie_cache.as_ref(),
 								db.clone(),
-								nomt_db.clone(),
 								batched_keys.clone(),
 								self.state_version(),
 								state_col,
-								None,
+								Some(&info),
 							)?
 						};
-
-					storage_root_duration_sum += storage_root_duration;
-					commit_duration_sum += commit_duration;
-					n_batches += 1;
-
-					record.append(size, full_duration)?;
-					batched_keys.clear();
-
-					// NOTE: To make benchmarks a lot faster while still being really close to
-					// reality, just stop after collecting over 50 measurements.
-					if n_batches > 50 {
-						break
+						record.append(size, duration)?;
+						batched_keys.clear();
 					}
-				},
+				}
 			}
-		}
-
-		if n_batches > 0 {
-			log::info!("storage root: {} [us]", storage_root_duration_sum.as_micros() / n_batches);
-			log::info!("commit: {} [us]", commit_duration_sum.as_micros() / n_batches);
 		}
 
 		Ok(record)
 	}
 
-	pub fn create_state_backend<Block, H>(
+	fn create_trie_backend<Block, H>(
 		&self,
 		original_root: Block::Hash,
 		storage: &Arc<dyn sp_state_machine::Storage<HashingFor<Block>>>,
-		nomt_db: Option<Arc<RwLock<Nomt<Blake3Hasher>>>>,
 		shared_trie_cache: Option<&sp_trie::cache::SharedTrieCache<HashingFor<Block>>>,
 	) -> (DbState<HashingFor<Block>>, Option<Recorder<HashingFor<Block>>>)
 	where
 		Block: BlockT<Header = H, Hash = DbHash> + Debug,
 		H: HeaderT<Hash = DbHash>,
 	{
-		if nomt_db.is_some() {
-			let nomt_storage = RwLock::read_arc(nomt_db.as_ref().unwrap());
-			let mut nomt_backend_builder =
-				DbStateBuilder::<HashingFor<Block>>::new_nomt(nomt_storage);
+		let recorder = (!self.params.disable_pov_recorder).then(|| Default::default());
+		let trie = DbStateBuilder::<HashingFor<Block>>::new(storage.clone(), original_root)
+			.with_optional_cache(shared_trie_cache.map(|c| c.local_cache_trusted()))
+			.with_optional_recorder(recorder.clone())
+			.build();
 
-			// TODO: adapt code to NomtReadRecorder.
-			// if !self.params.disable_pov_recorder {
-			// 	nomt_backend_builder = nomt_backend_builder.with_nomt_recorder();
-			// }
-			// (nomt_backend_builder.build(), None)
-			todo!()
-		} else {
-			let recorder = (!self.params.disable_pov_recorder).then(|| Default::default());
-			let trie_backend =
-				DbStateBuilder::<HashingFor<Block>>::new_trie(storage.clone(), original_root)
-					.with_trie_optional_cache(shared_trie_cache.map(|c| c.local_cache_trusted()))
-					.with_trie_optional_recorder(recorder.clone())
-					.build();
-			(trie_backend, recorder)
-		}
+		(trie, recorder)
 	}
 
 	/// Measures write benchmark
@@ -241,12 +292,11 @@ impl StorageCmd {
 		storage: &Arc<dyn sp_state_machine::Storage<HashingFor<Block>>>,
 		shared_trie_cache: Option<&sp_trie::cache::SharedTrieCache<HashingFor<Block>>>,
 		db: Arc<dyn sp_database::Database<DbHash>>,
-		nomt_db: Option<Arc<RwLock<Nomt<Blake3Hasher>>>>,
 		changes: Vec<(Vec<u8>, Vec<u8>)>,
 		version: StateVersion,
 		col: ColumnId,
 		child_info: Option<&ChildInfo>,
-	) -> Result<((usize, Duration), Duration, Duration)>
+	) -> Result<(usize, Duration)>
 	where
 		Block: BlockT<Header = H, Hash = DbHash> + Debug,
 		H: HeaderT<Hash = DbHash>,
@@ -255,33 +305,10 @@ impl StorageCmd {
 		let average_len = changes.iter().map(|(_, v)| v.len()).sum::<usize>() / batch_size;
 		// For every batched write use a different trie instance and recorder, so we
 		// don't benefit from past runs.
-		let (backend, _recorder) = self.create_state_backend::<Block, H>(
-			original_root,
-			storage,
-			nomt_db.clone(),
-			shared_trie_cache,
-		);
-
-		let priors = if nomt_db.is_some() {
-			let nomt_db = nomt_db.as_ref().unwrap().read();
-			let session = nomt_db.begin_session(nomt::SessionParams::default());
-			let mut priors = vec![];
-			for (key, _) in changes.iter() {
-				priors.push((
-					key.to_vec(),
-					nomt::KeyReadWrite::Write(session.read(key.to_vec()).unwrap()),
-				));
-			}
-			priors.sort_by(|(k1, _), (k2, _)| k1.cmp(k2));
-			Some(priors)
-		} else {
-			None
-		};
+		let (trie, _recorder) =
+			self.create_trie_backend::<Block, H>(original_root, storage, shared_trie_cache);
 
 		let start = Instant::now();
-		let storage_root_duration;
-		let commit_duration;
-
 		// Create a TX that will modify the Trie in the DB and
 		// calculate the root hash of the Trie after the modification.
 		let replace = changes
@@ -290,142 +317,106 @@ impl StorageCmd {
 			.collect::<Vec<_>>();
 		let stx = match child_info {
 			Some(info) => {
-				// TOOD: handle child tries
-				todo!();
+				trie.child_storage_root(info, replace.iter().cloned(), version)
+					.expect("Trie backend supports child storage")
+					.2
 			},
-			None => {
-				let time = Instant::now();
-				let res = backend.storage_root(replace.iter().cloned(), version).1;
-				storage_root_duration = time.elapsed();
-				res
-			},
+			None => trie.storage_root(replace.iter().cloned(), version).1,
 		};
-
-		// Free nomt lock
-		drop(backend);
-
 		// Only the keep the insertions, since we do not want to benchmark pruning.
-		if nomt_db.is_some() {
-			let result = {
-				let nomt_db = nomt_db.as_ref().unwrap().write();
+		let tx = convert_tx::<Block>(db.clone(), stx.clone().trie_transaction(), false, col);
+		db.commit(tx).map_err(|e| format!("Writing to the Database: {}", e))?;
+		let result = (average_len, start.elapsed() / batch_size as u32);
 
-				let overlay = stx.nomt_transaction().transaction;
+		// Now undo the changes by removing what was added.
+		let tx = convert_tx::<Block>(db.clone(), stx.trie_transaction(), true, col);
+		db.commit(tx).map_err(|e| format!("Writing to the Database: {}", e))?;
 
-				let time = Instant::now();
-				overlay.try_commit_nonblocking(&nomt_db).unwrap();
-				commit_duration = time.elapsed();
-				(average_len, start.elapsed() / batch_size as u32)
-			};
-
-			let finished_prior_session = {
-				let nomt_db = nomt_db.as_ref().unwrap().write();
-				let mut session = nomt_db.begin_session(nomt::SessionParams::default());
-				session.finish(priors.unwrap()).unwrap()
-			};
-
-			let nomt_db = nomt_db.as_ref().unwrap().write();
-			finished_prior_session.commit(&nomt_db);
-
-			Ok((result, storage_root_duration, commit_duration))
-		} else {
-			let tx = convert_tx::<Block>(db.clone(), nomt_db.clone(), stx.clone(), false, col);
-
-			let time = Instant::now();
-			db.commit(tx).map_err(|e| format!("Writing to the Database: {}", e))?;
-			commit_duration = time.elapsed();
-
-			let result = (average_len, start.elapsed() / batch_size as u32);
-			let tx = convert_tx::<Block>(db.clone(), nomt_db.clone(), stx.clone(), true, col);
-			db.commit(tx).map_err(|e| format!("Writing to the Database: {}", e))?;
-			Ok((result, storage_root_duration, commit_duration))
-		}
+		Ok(result)
 	}
 
-	// Measures write benchmark on block validation
-	// if `child_info` exist then it means this is a child tree key
-	// fn measure_per_key_amortised_validate_block_write_cost<Block, H>(
-	// 	&self,
-	// 	original_root: Block::Hash,
-	// 	storage: &Arc<dyn sp_state_machine::Storage<HashingFor<Block>>>,
-	// 	nomt_db: Option<Arc<RwLock<Nomt<Blake3Hasher>>>>,
-	// 	shared_trie_cache: Option<&sp_trie::cache::SharedTrieCache<HashingFor<Block>>>,
-	// 	changes: Vec<(Vec<u8>, Vec<u8>)>,
-	// 	maybe_child_info: Option<&ChildInfo>,
-	// ) -> Result<(usize, Duration)>
-	// where
-	// 	Block: BlockT<Header = H, Hash = DbHash> + Debug,
-	// 	H: HeaderT<Hash = DbHash>,
-	// {
-	// 	let batch_size = changes.len();
-	// 	let average_len = changes.iter().map(|(_, v)| v.len()).sum::<usize>() / batch_size;
-	// 	let (backend, recorder) = self.create_state_backend::<Block, H>(
-	// 		original_root,
-	// 		storage,
-	// 		nomt_db.clone(),
-	// 		shared_trie_cache,
-	// 	);
-	// 	for (key, _) in changes.iter() {
-	// 		let _v = backend
-	// 			.storage(key)
-	// 			.expect("Checked above to exist")
-	// 			.ok_or("Value unexpectedly empty")?;
-	// 	}
-	// 	let storage_proof = recorder
-	// 		.map(|r| r.drain_storage_proof())
-	// 		.expect("Storage proof must exist for block validation");
-	// 	let root = backend.root();
-	// 	debug!(
-	// 		"POV: len {:?} {:?}",
-	// 		storage_proof.len(),
-	// 		storage_proof.clone().encoded_compact_size::<HashingFor<Block>>(*root)
-	// 	);
-	// 	let params = StorageAccessParams::<Block>::new_write(
-	// 		*root,
-	// 		storage_proof,
-	// 		(changes, maybe_child_info.cloned()),
-	// 	);
+	/// Measures write benchmark on block validation
+	/// if `child_info` exist then it means this is a child tree key
+	fn measure_per_key_amortised_validate_block_write_cost<Block, H>(
+		&self,
+		original_root: Block::Hash,
+		storage: &Arc<dyn sp_state_machine::Storage<HashingFor<Block>>>,
+		shared_trie_cache: Option<&sp_trie::cache::SharedTrieCache<HashingFor<Block>>>,
+		changes: Vec<(Vec<u8>, Vec<u8>)>,
+		maybe_child_info: Option<&ChildInfo>,
+	) -> Result<(usize, Duration)>
+	where
+		Block: BlockT<Header = H, Hash = DbHash> + Debug,
+		H: HeaderT<Hash = DbHash>,
+	{
+		let batch_size = changes.len();
+		let average_len = changes.iter().map(|(_, v)| v.len()).sum::<usize>() / batch_size;
+		let (trie, recorder) =
+			self.create_trie_backend::<Block, H>(original_root, storage, shared_trie_cache);
+		for (key, _) in changes.iter() {
+			let _v = trie
+				.storage(key)
+				.expect("Checked above to exist")
+				.ok_or("Value unexpectedly empty")?;
+		}
+		let storage_proof = recorder
+			.map(|r| r.drain_storage_proof())
+			.expect("Storage proof must exist for block validation");
+		let root = trie.root();
+		debug!(
+			"POV: len {:?} {:?}",
+			storage_proof.len(),
+			storage_proof.clone().encoded_compact_size::<HashingFor<Block>>(*root)
+		);
+		let params = StorageAccessParams::<Block>::new_write(
+			*root,
+			sp_state_machine::StorageProof::Trie(storage_proof),
+			(changes, maybe_child_info.cloned()),
+		);
 
-	// 	let mut durations_in_nanos = Vec::new();
-	// 	let wasm_module = get_wasm_module();
-	// 	let mut instance = wasm_module.new_instance().expect("Failed to create wasm instance");
-	// 	let dry_run_encoded = params.as_dry_run().encode();
-	// 	let encoded = params.encode();
+		let mut durations_in_nanos = Vec::new();
+		let wasm_module = get_wasm_module();
+		let mut instance = wasm_module
+			.new_instance(sc_executor_common::wasm_runtime::DEFAULT_HEAP_ALLOC_STRATEGY)
+			.expect("Failed to create wasm instance");
+		let dry_run_encoded = params.as_dry_run().encode();
+		let encoded = params.encode();
 
-	// 	for i in 1..=self.params.validate_block_rounds {
-	// 		info!(
-	// 			"validate_block with {} keys, round {}/{}",
-	// 			batch_size, i, self.params.validate_block_rounds
-	// 		);
+		for i in 1..=self.params.validate_block_rounds {
+			info!(
+				"validate_block with {} keys, round {}/{}",
+				batch_size, i, self.params.validate_block_rounds
+			);
 
-	// 		// Dry run to get the time it takes without storage access
-	// 		let dry_run_start = Instant::now();
-	// 		instance
-	// 			.call_export("validate_block", &dry_run_encoded)
-	// 			.expect("Failed to call validate_block");
-	// 		let dry_run_elapsed = dry_run_start.elapsed();
-	// 		debug!("validate_block dry-run time {:?}", dry_run_elapsed);
+			// Dry run to get the time it takes without storage access
+			let dry_run_start = Instant::now();
+			instance
+				.call_export("validate_block", &dry_run_encoded)
+				.expect("Failed to call validate_block");
+			let dry_run_elapsed = dry_run_start.elapsed();
+			debug!("validate_block dry-run time {:?}", dry_run_elapsed);
 
-	// 		let start = Instant::now();
-	// 		instance
-	// 			.call_export("validate_block", &encoded)
-	// 			.expect("Failed to call validate_block");
-	// 		let elapsed = start.elapsed();
-	// 		debug!("validate_block time {:?}", elapsed);
+			let start = Instant::now();
+			instance
+				.call_export("validate_block", &encoded)
+				.expect("Failed to call validate_block");
+			let elapsed = start.elapsed();
+			debug!("validate_block time {:?}", elapsed);
 
-	// 		durations_in_nanos.push(
-	// 			elapsed.saturating_sub(dry_run_elapsed).as_nanos() as u64 / batch_size as u64,
-	// 		);
-	// 	}
+			durations_in_nanos.push(
+				elapsed.saturating_sub(dry_run_elapsed).as_nanos() as u64 / batch_size as u64,
+			);
+		}
 
-	// 	let result = (
-	// 		average_len,
-	// 		std::time::Duration::from_nanos(
-	// 			durations_in_nanos.iter().sum::<u64>() / durations_in_nanos.len() as u64,
-	// 		),
-	// 	);
+		let result = (
+			average_len,
+			std::time::Duration::from_nanos(
+				durations_in_nanos.iter().sum::<u64>() / durations_in_nanos.len() as u64,
+			),
+		);
 
-	// 	Ok(result)
-	// }
+		Ok(result)
+	}
 }
 
 /// Converts a Trie transaction into a DB transaction.
@@ -433,31 +424,13 @@ impl StorageCmd {
 /// `invert_inserts` replaces all inserts with removals.
 fn convert_tx<B: BlockT>(
 	db: Arc<dyn sp_database::Database<DbHash>>,
-	nomt_db: Option<Arc<RwLock<Nomt<Blake3Hasher>>>>,
-	mut tx: BackendTransaction<HashingFor<B>>,
+	mut tx: PrefixedMemoryDB<HashingFor<B>>,
 	invert_inserts: bool,
 	col: ColumnId,
 ) -> Transaction<DbHash> {
 	let mut ret = Transaction::<DbHash>::default();
 
-	if nomt_db.is_some() {
-		if invert_inserts {
-			unreachable!("Nomt should be rolled back");
-		}
-
-		let mut lock = Arc::new(Mutex::new(()));
-		let guard = lock.lock_arc();
-		let nomt_overlay = tx.nomt_transaction();
-		let nomt_changes = sp_database::NomtChanges {
-			overlay: Arc::new(nomt_overlay.transaction),
-			_canonicalization_guard: guard,
-		};
-		ret.set_nomt_changes(nomt_changes);
-
-		return ret
-	}
-
-	for (mut k, (v, rc)) in tx.trie_transaction().drain().into_iter() {
+	for (mut k, (v, rc)) in tx.drain().into_iter() {
 		if rc > 0 {
 			db.sanitize_key(&mut k);
 			if invert_inserts {
@@ -477,34 +450,28 @@ fn convert_tx<B: BlockT>(
 /// if `child_info` exist then it means this is a child tree key
 fn check_new_value<Block: BlockT>(
 	db: Arc<dyn sp_database::Database<DbHash>>,
-	nomt_db: Option<Arc<RwLock<Nomt<Blake3Hasher>>>>,
-	trie_backend: Option<&DbState<HashingFor<Block>>>,
+	trie: &DbState<HashingFor<Block>>,
 	key: &Vec<u8>,
 	new_v: &Vec<u8>,
 	version: StateVersion,
 	col: ColumnId,
 	child_info: Option<&ChildInfo>,
 ) -> bool {
-	// This function makes sure that a new inserted value
-	// will not touch already existing trie nodes.
-	// This is not a thing in nomt, given its disruptive nature.
-	if let Some(ref nomt) = nomt_db {
-		return true;
-	};
-
-	let trie = trie_backend.unwrap();
 	let new_kv = vec![(key.as_ref(), Some(new_v.as_ref()))];
-	let mut stx = match child_info {
-		Some(info) => trie.child_storage_root(info, new_kv.iter().cloned(), version).unwrap().2,
+	let stx = match child_info {
+		Some(info) => {
+			trie.child_storage_root(info, new_kv.iter().cloned(), version)
+				.expect("Trie backend supports child storage")
+				.2
+		},
 		None => trie.storage_root(new_kv.iter().cloned(), version).1,
 	};
-
 	for (mut k, (_, rc)) in stx.trie_transaction().drain().into_iter() {
 		if rc > 0 {
 			db.sanitize_key(&mut k);
 			if db.get(col, &k).is_some() {
 				trace!("Benchmark-store key creation: Key collision detected, retry");
-				return false
+				return false;
 			}
 		}
 	}

@@ -1,0 +1,18 @@
+[
+  {
+    "repository": "enomt-solo-sdk",
+    "native_helper_exit": 0,
+    "native_output": "Cargo target timestamp preflight passed: /mnt/enomt-upstream-build/sdk-target",
+    "drvfs_real_script_exit": 1,
+    "drvfs_error": "Cargo target timestamp precision check failed: /mnt/d/CodexBuilds/enomt-upstream-sync-20260912/enomt-preflight-validation-8dhtb_sg/fresh-target; natural mtime 1789220257671735500 ns became 1789220257000000000 ns after os.utime. This can trigger repeated Cargo rebuilds. Choose a CARGO_TARGET_DIR on a native Linux filesystem (for example, the mounted /mnt/enomt-upstream-build/sdk-target), then rerun preparation before Cargo.",
+    "all_probe_files_removed": true
+  },
+  {
+    "repository": "enomt-para-sdk",
+    "native_helper_exit": 0,
+    "native_output": "Cargo target timestamp preflight passed: /mnt/enomt-upstream-build/sdk-target",
+    "drvfs_real_script_exit": 1,
+    "drvfs_error": "Cargo target timestamp precision check failed: /mnt/d/CodexBuilds/enomt-upstream-sync-20260912/enomt-preflight-validation-ffvcxwme/fresh-target; natural mtime 1789220257883799300 ns became 1789220257000000000 ns after os.utime. This can trigger repeated Cargo rebuilds. Choose a CARGO_TARGET_DIR on a native Linux filesystem (for example, the mounted /mnt/enomt-upstream-build/sdk-target), then rerun preparation before Cargo.",
+    "all_probe_files_removed": true
+  }
+]

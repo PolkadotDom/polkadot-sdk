@@ -1,0 +1,4 @@
+# Raw evidence is retained byte-for-byte, including original log whitespace.
+*.json -text -whitespace
+*.jsonl -text -whitespace
+*.log -text -whitespace

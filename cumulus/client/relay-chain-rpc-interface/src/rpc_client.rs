@@ -34,19 +34,21 @@ use codec::{Decode, Encode};
 use cumulus_primitives_core::{
 	relay_chain::{
 		async_backing::{AsyncBackingParams, BackingState, Constraints},
-		slashing, ApprovalVotingParams, BlockNumber, CandidateCommitments, CandidateEvent,
-		CandidateHash, CommittedCandidateReceiptV2 as CommittedCandidateReceipt, CoreIndex,
-		CoreState, DisputeState, ExecutorParams, GroupRotationInfo, Hash as RelayHash,
-		Header as RelayHeader, InboundHrmpMessage, NodeFeatures, OccupiedCoreAssumption,
-		PvfCheckStatement, ScrapedOnChainVotes, SessionIndex, SessionInfo, ValidationCode,
-		ValidationCodeHash, ValidatorId, ValidatorIndex, ValidatorSignature,
+		slashing,
+		vstaging::RelayParentInfo,
+		ApprovalVotingParams, BlockNumber, CandidateCommitments, CandidateEvent, CandidateHash,
+		CommittedCandidateReceiptV2 as CommittedCandidateReceipt, CoreIndex, CoreState,
+		DisputeState, ExecutorParams, GroupRotationInfo, Hash as RelayHash, Header as RelayHeader,
+		InboundHrmpMessage, NodeFeatures, OccupiedCoreAssumption, PvfCheckStatement,
+		ScrapedOnChainVotes, SessionIndex, SessionInfo, ValidationCode, ValidationCodeHash,
+		ValidatorId, ValidatorIndex, ValidatorSignature,
 	},
 	InboundDownwardMessage, ParaId, PersistedValidationData,
 };
 use cumulus_relay_chain_interface::{RelayChainError, RelayChainResult};
 
 use sc_client_api::StorageData;
-use sc_rpc_api::{state::ReadProof, system::Health};
+use sc_rpc_api::system::Health;
 use sc_service::TaskManager;
 use sp_consensus_babe::Epoch;
 use sp_storage::StorageKey;
@@ -57,6 +59,44 @@ pub use url::Url;
 
 const LOG_TARGET: &str = "relay-chain-rpc-client";
 const NOTIFICATION_CHANNEL_SIZE_LIMIT: usize = 20;
+
+/// The stock relay's RPC format remains an array of legacy trie nodes.
+/// It must not inherit the parachain's tagged NOMT read-proof representation.
+#[derive(Debug, serde::Deserialize)]
+pub struct RelayReadProof {
+	pub at: RelayHash,
+	pub proof: Vec<sp_core::Bytes>,
+}
+
+impl RelayReadProof {
+	pub fn into_storage_proof(
+		self,
+		relay_parent: RelayHash,
+	) -> RelayChainResult<sp_state_machine::StorageProof> {
+		if self.at != relay_parent {
+			return Err(RelayChainError::GenericError("Relay proof block hash mismatch".into()));
+		}
+		Ok(sp_state_machine::StorageProof::Trie(sp_trie::StorageProof::new(
+			self.proof.into_iter().map(|bytes| bytes.0),
+		)))
+	}
+}
+
+#[test]
+fn stock_relay_read_proof_wire_format_is_preserved() {
+	let at = RelayHash::repeat_byte(7);
+	let value = serde_json::json!({ "at": at, "proof": ["0x1234", "0xab"] });
+	let decoded: RelayReadProof = serde_json::from_value(value).unwrap();
+	assert_eq!(decoded.at, at);
+	assert_eq!(decoded.proof, vec![sp_core::Bytes(vec![0x12, 0x34]), sp_core::Bytes(vec![0xab])]);
+	assert!(matches!(decoded.into_storage_proof(at), Ok(sp_state_machine::StorageProof::Trie(_))));
+	let mismatched = RelayReadProof { at, proof: vec![] };
+	assert!(mismatched.into_storage_proof(RelayHash::repeat_byte(8)).is_err());
+	assert!(serde_json::from_value::<RelayReadProof>(serde_json::json!({
+		"at": at, "proof": { "Nomt": {} }
+	}))
+	.is_err());
+}
 
 /// Messages for communication between [`RelayChainRpcClient`] and the RPC workers.
 #[derive(Debug)]
@@ -271,9 +311,20 @@ impl RelayChainRpcClient {
 		&self,
 		storage_keys: Vec<StorageKey>,
 		at: Option<RelayHash>,
-	) -> Result<ReadProof<RelayHash>, RelayChainError> {
+	) -> Result<RelayReadProof, RelayChainError> {
 		let params = rpc_params![storage_keys, at];
 		self.request("state_getReadProof", params).await
+	}
+
+	/// Get child trie read proof for `child_keys`
+	pub async fn state_get_child_read_proof(
+		&self,
+		child_storage_key: sp_core::storage::PrefixedStorageKey,
+		child_keys: Vec<StorageKey>,
+		at: Option<RelayHash>,
+	) -> Result<RelayReadProof, RelayChainError> {
+		let params = rpc_params![child_storage_key, child_keys, at];
+		self.request("state_getChildReadProof", params).await
 	}
 
 	/// Retrieve storage item at `storage_key`
@@ -644,17 +695,13 @@ impl RelayChainRpcClient {
 	}
 
 	#[allow(missing_docs)]
-	pub async fn parachain_host_staging_approval_voting_params(
+	pub async fn parachain_host_approval_voting_params(
 		&self,
 		at: RelayHash,
 		_session_index: SessionIndex,
 	) -> Result<ApprovalVotingParams, RelayChainError> {
-		self.call_remote_runtime_function(
-			"ParachainHost_staging_approval_voting_params",
-			at,
-			None::<()>,
-		)
-		.await
+		self.call_remote_runtime_function("ParachainHost_approval_voting_params", at, None::<()>)
+			.await
 	}
 
 	pub async fn parachain_host_para_backing_state(
@@ -766,12 +813,38 @@ impl RelayChainRpcClient {
 		Ok(rx)
 	}
 
+	pub async fn parachain_host_max_relay_parent_session_age(
+		&self,
+		at: RelayHash,
+	) -> Result<u32, RelayChainError> {
+		self.call_remote_runtime_function(
+			"ParachainHost_max_relay_parent_session_age",
+			at,
+			None::<()>,
+		)
+		.await
+	}
+
 	pub async fn parachain_host_para_ids(
 		&self,
 		at: RelayHash,
 	) -> Result<Vec<ParaId>, RelayChainError> {
 		self.call_remote_runtime_function("ParachainHost_para_ids", at, None::<()>)
 			.await
+	}
+
+	pub async fn parachain_host_ancestor_relay_parent_info(
+		&self,
+		at: RelayHash,
+		session_index: SessionIndex,
+		relay_parent: RelayHash,
+	) -> Result<Option<RelayParentInfo<RelayHash, BlockNumber>>, RelayChainError> {
+		self.call_remote_runtime_function(
+			"ParachainHost_ancestor_relay_parent_info",
+			at,
+			Some((session_index, relay_parent)),
+		)
+		.await
 	}
 }
 

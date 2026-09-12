@@ -113,6 +113,9 @@ pub fn proceed_storage_access<B: traits::Block>(mut params: &[u8]) {
 		StorageAccessParams::<B>::decode(&mut params)
 			.expect("Invalid arguments to `validate_block`.");
 
+	let StorageProof::Trie(storage_proof) = storage_proof else {
+		panic!("Storage benchmarks require a legacy trie proof");
+	};
 	let db = storage_proof.into_memory_db();
 	let recorder = SizeOnlyRecorderProvider::<traits::HashingFor<B>>::default();
 	let cache_provider = CacheProvider::new();
@@ -125,7 +128,7 @@ pub fn proceed_storage_access<B: traits::Block>(mut params: &[u8]) {
 	}
 
 	match payload {
-		StorageAccessPayload::Read(keys) =>
+		StorageAccessPayload::Read(keys) => {
 			for (key, maybe_child_info) in keys {
 				match maybe_child_info {
 					Some(child_info) => {
@@ -141,7 +144,8 @@ pub fn proceed_storage_access<B: traits::Block>(mut params: &[u8]) {
 							.ok_or("Value unexpectedly empty");
 					},
 				}
-			},
+			}
+		},
 		StorageAccessPayload::Write((changes, maybe_child_info)) => {
 			let delta = changes.iter().map(|(key, value)| (key.as_ref(), Some(value.as_ref())));
 			match maybe_child_info {

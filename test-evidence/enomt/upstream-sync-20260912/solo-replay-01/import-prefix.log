@@ -1,0 +1,11 @@
+2026-09-12 11:38:25 🔨 Initializing Genesis block/state (state: 0x04b6…cb1d, header-hash: 0xb205…4018)    
+2026-09-12 11:38:26 Creating transaction pool txpool_type=SingleState ready=Limit { count: 8192, total_bytes: 20971520 } future=Limit { count: 512, total_bytes: 1048576 }
+2026-09-12 11:38:26 👴 Loading GRANDPA authority set from genesis on what appears to be first startup.    
+2026-09-12 11:38:26 Essential task `transaction-pool-task-0` failed. Shutting down service.    
+2026-09-12 11:38:26 Essential task `txpool-background` failed. Shutting down service.    
+2026-09-12 11:38:26 Essential task `transaction-pool-task-1` failed. Shutting down service.    
+2026-09-12 11:38:32 📦 Current best block: 3 ( 0.9 bps)    
+2026-09-12 11:38:35 📦 Current best block: 7 ( 1.3 bps)    
+2026-09-12 11:38:38 📦 Current best block: 12 ( 1.6 bps)    
+2026-09-12 11:38:41 🎉 Imported 20 blocks. Best: #20    
+2026-09-12 11:38:41 Essential task `basic-block-import-worker` failed. Shutting down service.    

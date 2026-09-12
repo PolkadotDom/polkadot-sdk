@@ -253,6 +253,14 @@ impl<H: Hasher> BackendTransaction<H> {
 		self.inner = Some(InnerBackendTransaction::Nomt(nomt_transaction));
 	}
 
+	/// Extract a legacy trie transaction, rejecting NOMT and dummy transactions.
+	pub fn try_into_trie_transaction(self) -> Option<TrieBackendTransaction<H>> {
+		match self.inner {
+			Some(InnerBackendTransaction::Trie(transaction)) => Some(transaction),
+			_ => None,
+		}
+	}
+
 	/// Extract the TrieBackendTransaction from the BackendTransaction.
 	pub fn trie_transaction(self) -> TrieBackendTransaction<H> {
 		match self.inner {
@@ -273,6 +281,10 @@ impl<H: Hasher> BackendTransaction<H> {
 	/// Consolidate the current BackendTransaction initizling it with the provided one
 	/// or join them, expecting them to be aligned.
 	pub fn consolidate(&mut self, other: Self) {
+		// A proof-only execution has no durable delta to add.
+		if other.inner.is_none() {
+			return;
+		}
 		if let Some(InnerBackendTransaction::Trie(new_trie_transaction)) = other.inner {
 			let trie_transaction = match core::mem::take(self).inner {
 				Some(InnerBackendTransaction::Trie(mut trie_transaction)) => {
@@ -547,10 +559,36 @@ pub trait AsStateBackend<H: Hasher> {
 	fn as_state_backend(&self) -> &crate::state_backend::StateBackend<Self::TrieBackendStorage, H>;
 }
 
+/// Whether to to take `:pending_code` into account
+/// when fetching the runtime code.
+///
+/// We want to use `:pending_code` in block production and import
+/// but avoid using it in runtime api calls.
+///
+/// See <https://github.com/paritytech/polkadot-sdk/issues/64> for more details.
+#[cfg(feature = "std")]
+pub enum TryPendingCode {
+	/// Used by runtime api calls.
+	No,
+	/// Used by block import and block production.
+	Yes,
+}
+
+#[cfg(feature = "std")]
+impl From<sp_core::traits::CallContext> for TryPendingCode {
+	fn from(context: sp_core::traits::CallContext) -> Self {
+		match context {
+			sp_core::traits::CallContext::Onchain { .. } => TryPendingCode::Yes,
+			sp_core::traits::CallContext::Offchain => TryPendingCode::No,
+		}
+	}
+}
+
 /// Wrapper to create a [`RuntimeCode`] from a type that implements [`Backend`].
 #[cfg(feature = "std")]
 pub struct BackendRuntimeCode<'a, B, H> {
 	backend: &'a B,
+	try_pending_code: TryPendingCode,
 	_marker: PhantomData<H>,
 }
 
@@ -559,6 +597,18 @@ impl<'a, B: Backend<H>, H: Hasher> sp_core::traits::FetchRuntimeCode
 	for BackendRuntimeCode<'a, B, H>
 {
 	fn fetch_runtime_code(&self) -> Option<std::borrow::Cow<'_, [u8]>> {
+		if matches!(self.try_pending_code, TryPendingCode::Yes) {
+			let pending_code = self
+				.backend
+				.storage(sp_core::storage::well_known_keys::PENDING_CODE)
+				.ok()
+				.flatten()
+				.map(Into::into);
+
+			if pending_code.is_some() {
+				return pending_code;
+			}
+		}
 		self.backend
 			.storage(sp_core::storage::well_known_keys::CODE)
 			.ok()
@@ -573,19 +623,32 @@ where
 	H::Out: Encode,
 {
 	/// Create a new instance.
-	pub fn new(backend: &'a B) -> Self {
-		Self { backend, _marker: PhantomData }
+	pub fn new(backend: &'a B, try_pending_code: TryPendingCode) -> Self {
+		Self { backend, try_pending_code, _marker: PhantomData }
 	}
 
-	/// Return the [`RuntimeCode`] build from the wrapped `backend`.
+	/// Return [`RuntimeCode`] build from the wrapped `backend`.
+	///
+	/// This method takes `:pending_code` into account.
 	pub fn runtime_code(&self) -> Result<RuntimeCode<'_>, &'static str> {
-		let hash = self
-			.backend
-			.storage_hash(sp_core::storage::well_known_keys::CODE)
-			.ok()
-			.flatten()
-			.ok_or("`:code` hash not found")?
-			.encode();
+		let maybe_pending_code_hash = match self.try_pending_code {
+			TryPendingCode::No => None,
+			TryPendingCode::Yes => self
+				.backend
+				.storage_hash(sp_core::storage::well_known_keys::PENDING_CODE)
+				.ok()
+				.flatten(),
+		};
+		let hash = if let Some(pending_code_hash) = maybe_pending_code_hash {
+			pending_code_hash.encode()
+		} else {
+			self.backend
+				.storage_hash(sp_core::storage::well_known_keys::CODE)
+				.ok()
+				.flatten()
+				.ok_or("`:code` hash not found")?
+				.encode()
+		};
 		let heap_pages = self
 			.backend
 			.storage(sp_core::storage::well_known_keys::HEAP_PAGES)

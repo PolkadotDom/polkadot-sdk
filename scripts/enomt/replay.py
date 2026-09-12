@@ -50,7 +50,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--target", default=os.environ.get(
-        "CARGO_TARGET_DIR", "/mnt/d/CodexBuilds/enomt-solo/target"), type=Path)
+        "CARGO_TARGET_DIR") or str(Path.home() / ".cache/enomt-sdk/target"), type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     blocks = read_blocks(args.source)

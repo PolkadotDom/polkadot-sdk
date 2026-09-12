@@ -1,17 +1,15 @@
 [relaychain]
-default_command = "/home/gab/polkadot-sdk/target/release/polkadot"
+default_image = "parity/polkadot:latest"
+default_command = "polkadot"
 chain = "rococo-local"
 
 [[relaychain.nodes]]
 name = "alice"
 validator = true
-# args = ["-lpov_creation=debug"]
 
 [[relaychain.nodes]]
 name = "bob"
 validator = true
-# args = ["-lpov_creation=debug --execution native"]
-# args = ["-lparachain=debug,parachain::pvf=debug,parachain::candidate-validation=debug"]
 
 [[parachains]]
 id = 2000
@@ -22,6 +20,6 @@ chain = "asset-hub-rococo-local"
 [[parachains.collators]]
 name = "charlie"
 validator = true
-command = "/home/gab/polkadot-sdk/target/release/polkadot-parachain"
-args = ["--force-authoring --database nomt"]
-# args = ["--force-authoring --database nomt --export-pov-to-path ~/polkadot-sdk/povs"]
+image = "parity/polkadot-parachain:latest"
+command = "polkadot-parachain"
+args = ["--force-authoring", "--authoring=slot-based"]

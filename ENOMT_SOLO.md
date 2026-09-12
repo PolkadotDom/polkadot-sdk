@@ -13,13 +13,30 @@ with Aura authorship and GRANDPA finality. The storage integration is hardened
 and tested as described below. This is a development network, not an audited
 production release.
 
+## Upstream integration scope
+
+The standalone integration merges upstream SDK master at
+b07bc46ed883db53dccf87bca8313608dcde170c while retaining the standalone
+implementation commit as a separate parent. Validation of that integration is
+recorded separately from the original qualification below.
+
+See [the upstream integration review](UPSTREAM_SYNC_2026-09-12.md) for pinned
+inputs, reviewer commands, and the current validation status.
+
+This branch supports the e-NOMT standalone node. Its Cumulus validation entry
+point accepts legacy trie proofs and explicitly rejects e-NOMT proofs; the complete
+e-NOMT parachain validator belongs to the enomt-parachain SDK branch. Storage
+and extrinsic benchmarks that relied on experimental direct native commits are
+unsupported for e-NOMT and fail explicitly. The upstream legacy trie storage
+benchmarks remain available.
+
 ## Build on Windows through WSL
 
 From Ubuntu WSL:
 
 ```bash
 cd /mnt/c/Users/Dom/Documents/Blockchain/enomt-solo-sdk
-export CARGO_TARGET_DIR=/mnt/d/CodexBuilds/enomt-solo/target
+export CARGO_TARGET_DIR="$HOME/.cache/enomt-sdk/target"
 bash scripts/enomt/build.sh
 bash scripts/enomt/test-storage.sh
 python3 scripts/enomt/smoke.py
@@ -28,11 +45,25 @@ python3 scripts/enomt/replay.py --source /path/to/run/blocks.jsonl --out /path/t
 bash scripts/enomt/run-dev.sh
 ```
 
-Build artifacts and fresh test runs default to
-`/mnt/d/CodexBuilds/enomt-solo` to avoid exhausting the C: drive.
-Override `CARGO_TARGET_DIR` and `ENOMT_DATA_DIR` if needed. The source
-checkouts remain in the original Windows workspace. No existing chain
+Build artifacts default to the native Linux home cache at
+`/home/dom/.cache/enomt-sdk/target`. Set `CARGO_TARGET_DIR` to another native
+Linux location when needed; the timestamp preflight rejects incompatible
+Windows-mounted targets before Cargo. The test script uses
+`/home/dom/.cache/enomt-sdk/core-target` for native database tests; an explicit
+`ENOMT_BUILD_ROOT` changes its target root, and `CARGO_TARGET_DIR` still
+takes precedence for SDK tests. The home cache consumes space in the WSL
+distribution; a separately mounted native build volume can keep large builds
+off the distribution drive.
+
+Chain data and fresh test output defaults remain under
+`/mnt/d/CodexBuilds/enomt-solo`. `ENOMT_DATA_DIR` still controls the dev-chain
+directory. Source checkouts remain in the Windows workspace. No existing chain
 database is reused or migrated.
+
+The original qualification results below are historical. The current upstream
+integration passed 64 SDK tests, a full Wasm-enabled build, 30 recorded smoke
+checks, and 10 fresh-database replay checks; see
+[the upstream integration record](UPSTREAM_SYNC_2026-09-12.md).
 
 The build script repairs unchanged tracked symlink placeholders left by Windows
 Git and normalizes CRLF in docify macro inputs. It refuses to overwrite changed

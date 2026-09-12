@@ -1,0 +1,25 @@
+2026-09-12 11:39:24 e-NOMT Solo    
+2026-09-12 11:39:24 ✌️  version 0.0.0-615b1474490    
+2026-09-12 11:39:24 ❤️  by Parity Technologies <admin@parity.io>, 2017-2026    
+2026-09-12 11:39:24 📋 Chain specification: e-NOMT Solo Local    
+2026-09-12 11:39:24 🏷  Node name: spiky-memory-5569    
+2026-09-12 11:39:24 👤 Role: FULL    
+2026-09-12 11:39:24 💾 Database: Nomt at /mnt/d/CodexBuilds/enomt-upstream-sync-20260912/solo-replay-01/chain/chains/enomt_solo_local/dbs/full/nomt    
+2026-09-12 11:39:24 Reading uncanonicalized journal #0 (0xb205a0b90e2d9c00ae9e6ef8012492dfd058fdb57c31657a2828d7a82d094018)    
+2026-09-12 11:39:25 Finished reading uncanonicalized journal, 21 entries    
+2026-09-12 11:39:37 Creating transaction pool txpool_type=ForkAware ready=Limit { count: 8192, total_bytes: 20971520 } future=Limit { count: 819, total_bytes: 2097152 }
+2026-09-12 11:39:37 Gap sync body policy: All    
+2026-09-12 11:39:37 Local node identity is: 12D3KooWBRFW3HkJCLKSWb4yG6iWRBpgNjbM4FFvNsL5T5JKTqrd    
+2026-09-12 11:39:37 Running litep2p network backend    
+2026-09-12 11:39:37 💻 Operating system: linux    
+2026-09-12 11:39:37 💻 CPU architecture: x86_64    
+2026-09-12 11:39:37 💻 Target environment: gnu    
+2026-09-12 11:39:37 💻 CPU: Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz    
+2026-09-12 11:39:37 💻 CPU cores: 4    
+2026-09-12 11:39:37 💻 Memory: 15975MB    
+2026-09-12 11:39:37 💻 Kernel: 6.18.33.2-microsoft-standard-WSL2    
+2026-09-12 11:39:37 💻 Linux distribution: Ubuntu 22.04.1 LTS    
+2026-09-12 11:39:37 💻 Virtual machine: yes    
+2026-09-12 11:39:37 📦 Highest known block at #21    
+2026-09-12 11:39:37 Running JSON-RPC server: addr=127.0.0.1:51627,[::1]:51627    
+2026-09-12 11:39:38 Essential task `txpool-background` failed. Shutting down service.    
