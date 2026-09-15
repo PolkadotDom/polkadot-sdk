@@ -66,7 +66,7 @@ def signal_exact(record, executable, network, sig):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', required=True, help='Exact run directory containing network.json and network/')
-    parser.add_argument('--bin-dir', default='/mnt/d/CodexBuilds/enomt-parachain/bin')
+    parser.add_argument('--bin-dir', default=str(Path.home() / '.cache/enomt-parachain/bin'))
     parser.add_argument('--mode', choices=['clean', 'kill'], default='clean')
     parser.add_argument('--timeout', type=int, default=900)
     parser.add_argument('--stop-restarted', action='store_true')

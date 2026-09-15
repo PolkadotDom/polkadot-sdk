@@ -7,7 +7,7 @@ import subprocess
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--bin-dir', default='/mnt/d/CodexBuilds/enomt-parachain/bin')
+    parser.add_argument('--bin-dir', default=str(Path.home() / '.cache/enomt-parachain/bin'))
     parser.add_argument('--out', required=True)
     parser.add_argument('--relay-spec', help='Existing stock relay JSON spec; otherwise export one with the pinned relay binary')
     args = parser.parse_args()

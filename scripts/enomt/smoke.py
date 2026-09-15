@@ -48,7 +48,7 @@ def height(port, finalized=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", default=os.environ.get("CARGO_TARGET_DIR") or str(Path.home() / ".cache/enomt-sdk/target"))
-    parser.add_argument("--out", default=f"/mnt/d/CodexBuilds/enomt-solo/runs/{time.strftime('%Y%m%d-%H%M%S')}")
+    parser.add_argument("--out", default=str(Path.home() / ".cache/enomt-solo/runs" / time.strftime("%Y%m%d-%H%M%S")))
     args = parser.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=False)
@@ -251,16 +251,20 @@ def main():
         before = min(height(9957, True), height(9958, True))
         common = rpc(9957, "chain_getBlockHash", [before])
         check("finalized block/root agreement", common == rpc(9958, "chain_getBlockHash", [before]))
+        killed_restart_best = max(height(9957), height(9958))
+        evidence["killed_restart_best_before"] = killed_restart_best
         stop("bob", hard=True)
         start("bob", 9958, 30338, boot)
-        wait_for("killed follower restarts and finalizes", lambda: min(height(9957, True), height(9958, True)) > before + 2)
+        wait_for("killed follower restarts and finalizes", lambda: min(height(9957, True), height(9958, True)) > killed_restart_best)
         check("restart preserves finalized history", common == rpc(9958, "chain_getBlockHash", [before]))
+        clean_restart_best = max(height(9957), height(9958))
+        evidence["clean_restart_best_before"] = clean_restart_best
         stop("bob")
         stop("alice")
         start("alice", 9957, 30337)
         peer = rpc(9957, "system_localPeerId")
         start("bob", 9958, 30338, f"/ip4/127.0.0.1/tcp/30337/p2p/{peer}")
-        wait_for("both nodes resume after clean restart", lambda: min(height(9957, True), height(9958, True)) > before + 5)
+        wait_for("both nodes resume after clean restart", lambda: min(height(9957, True), height(9958, True)) > clean_restart_best)
         check("clean restart preserves genesis", rpc(9957, "chain_getBlockHash", [0]) == genesis)
         evidence["finalized_height"] = min(height(9957, True), height(9958, True))
         with open(out / "blocks.jsonl", "w") as export:

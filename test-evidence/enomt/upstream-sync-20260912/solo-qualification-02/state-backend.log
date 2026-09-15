@@ -1,0 +1,15 @@
+
+running 10 tests
+test state_backend::tests::nomt_child_storage_and_unproven_ranges_fail_closed ... ok
+test state_backend::tests::nomt_empty_stored_keys_are_rejected_without_changing_parent ... ok
+test state_backend::tests::nomt_iteration_obeys_substrate_boundaries ... ok
+test state_backend::tests::nomt_externalities_transactions_append_and_limited_clear_work ... ok
+test state_backend::tests::nomt_key_length_limit_is_enforced_before_reads_or_writes ... ok
+test state_backend::tests::nomt_overlay_reads_and_iteration_keep_sibling_states_separate ... ok
+test state_backend::tests::nomt_prefix_upper_bounds ... ok
+test state_backend::tests::nomt_read_only_proof_authenticates_membership_and_absence ... ok
+test state_backend::tests::nomt_value_hash_and_repeated_roots_use_immutable_parent ... ok
+test state_backend::tests::nomt_parallel_multi_key_proofs_preserve_values_and_path_indexes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 86 filtered out; finished in 0.38s
+

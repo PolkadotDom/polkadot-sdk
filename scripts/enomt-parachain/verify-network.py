@@ -50,7 +50,7 @@ def compact(data, offset=0):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--bin-dir', default='/mnt/d/CodexBuilds/enomt-parachain/bin')
+    parser.add_argument('--bin-dir', default=str(Path.home() / '.cache/enomt-parachain/bin'))
     parser.add_argument('--out', required=True)
     parser.add_argument('--timeout', type=int, default=900)
     parser.add_argument('--minimum-height', type=int, default=4)

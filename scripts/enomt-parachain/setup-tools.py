@@ -25,7 +25,7 @@ def digest(path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--bin-dir', type=Path, default=Path('/mnt/d/CodexBuilds/enomt-parachain/bin'))
+    parser.add_argument('--bin-dir', type=Path, default=Path(str(Path.home() / '.cache/enomt-parachain/bin')))
     args = parser.parse_args()
     args.bin_dir.mkdir(parents=True, exist_ok=True)
     evidence = []

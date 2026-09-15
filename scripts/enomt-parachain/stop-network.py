@@ -83,7 +83,7 @@ def check_stale_original_pids(run):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', required=True)
-    parser.add_argument('--bin-dir', default='/mnt/d/CodexBuilds/enomt-parachain/bin')
+    parser.add_argument('--bin-dir', default=str(Path.home() / '.cache/enomt-parachain/bin'))
     parser.add_argument('--timeout', type=int, default=60)
     args = parser.parse_args()
     run = Path(args.run).resolve(strict=True)

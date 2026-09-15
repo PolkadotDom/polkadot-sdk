@@ -1,14 +1,36 @@
+> Historical implementation guide. For the consolidated branch, supported layout, and current verification, see [ENOMT_INTEGRATION.md](ENOMT_INTEGRATION.md). Paths and separate-branch statements below describe the original qualification.
+
 # e-NOMT standalone chain
 
 This isolated SDK checkout starts from `nomt_poc` commit
 `88576beede70c0542bf50c8ec0844d8f6ac14613`, with fixes developed for a
 native e-NOMT Aura/GRANDPA solochain. The sibling `../enomt-solo-db`
 checkout is based on `e3ef76e63cb416bc6215767f3f797b721456405f`.
+Both completed standalone checkouts use branch `enomt-secure-solo`. The matching
+database hardening commit is `d62b9677894140149a2334b7e31bb6613b729bbd`.
+Keep that sibling checkout when building; Cargo resolves the local database path.
 
 The standalone node builds and runs on Ubuntu WSL, using native e-NOMT state
 with Aura authorship and GRANDPA finality. The storage integration is hardened
 and tested as described below. This is a development network, not an audited
 production release.
+
+## Upstream integration scope
+
+The standalone integration merges upstream SDK master at
+b07bc46ed883db53dccf87bca8313608dcde170c while retaining the standalone
+implementation commit as a separate parent. Validation of that integration is
+recorded separately from the original qualification below.
+
+See [the upstream integration review](UPSTREAM_SYNC_2026-09-12.md) for pinned
+inputs, reviewer commands, and the current validation status.
+
+This branch supports the e-NOMT standalone node. Its Cumulus validation entry
+point accepts legacy trie proofs and explicitly rejects e-NOMT proofs; the complete
+e-NOMT parachain validator belongs to the enomt-parachain SDK branch. Storage
+and extrinsic benchmarks that relied on experimental direct native commits are
+unsupported for e-NOMT and fail explicitly. The upstream legacy trie storage
+benchmarks remain available.
 
 ## Build on Windows through WSL
 
@@ -40,8 +62,9 @@ Chain data and fresh test output defaults remain under
 directory. Source checkouts remain in the Windows workspace. No existing chain
 database is reused or migrated.
 
-The original qualification results below are historical. Validation of the
-current upstream integration remains **IN PROGRESS**; see
+The original qualification results below are historical. The current upstream
+integration passed 64 SDK tests, a full Wasm-enabled build, 30 recorded smoke
+checks, and 10 fresh-database replay checks; see
 [the upstream integration record](UPSTREAM_SYNC_2026-09-12.md).
 
 The build script repairs unchanged tracked symlink placeholders left by Windows
@@ -100,22 +123,22 @@ transfer, authenticated the recipient balance against its header state root,
 rejected an invalid signature and spent nonce, and pruned old state while
 retaining block bodies. It also resumed after clean shutdown and SIGKILL while
 preserving finalized history and account nonce. Evidence is in
-`../research/enomt/pilot-result.json`.
+`test-evidence/enomt/pilot-result.json`.
 The final two-validator run passed: both nodes finalized a signed transfer,
 agreed on its account state, authenticated membership and absence proofs,
 rejected malformed proofs, invalid signatures, exact transaction replay and
 a different transaction with a spent nonce. Old state was pruned while block
 bodies remained available. Finality resumed after killing one validator and
 after restarting both; finalized history was preserved. The run exported
-21 finalized blocks. See `../research/enomt/two-validator-result.json` and
-`../research/enomt/two-validator.log`.
+21 finalized blocks. See `test-evidence/enomt/two-validator-result.json` and
+`test-evidence/enomt/two-validator.log`.
 
 Those 21 blocks were replayed through full execution into a fresh database.
 A final block with a modified state root and a valid Aura signature was
 rejected specifically for a computed-root mismatch, and its header was absent
 from the persisted chain. The original block then imported successfully; the
 replayed header and authenticated account state matched the exported root.
-See `../research/enomt/replay-result.json` and `../research/enomt/replay.log`.
+See `test-evidence/enomt/replay-result.json` and `test-evidence/enomt/replay.log`.
 
 The multi-key integration check exposed a native witness collection bug when
 workers completed out of key order. Each proof now carries its original input
@@ -137,11 +160,11 @@ for each run, and saves logs plus a machine-readable result. It does not
 delete previous test data.
 
 The included runtime's storage boundary was also reviewed separately in
-`../research/enomt/runtime-storage-boundary.md`. No ordinary non-Sudo call
+`test-evidence/enomt/runtime-storage-boundary.md`. No ordinary non-Sudo call
 was found to accept raw state keys or child storage; privileged calls and
 custom runtimes remain outside that finding. Cross-store recovery details
-are in `../research/enomt/implementation-durability.md`. Exact tested binary
-SHA-256 hashes are in `../research/enomt/tested-binaries.json`.
+are in `test-evidence/enomt/implementation-durability.md`. Exact tested binary
+SHA-256 hashes are in `test-evidence/enomt/tested-binaries.json`.
 
 The existing state-access benchmark fixture is isolated into its own package
 so storage correctness tests do not compile the unrelated kitchen-sink runtime:
@@ -158,7 +181,7 @@ is required or started.
 
 Its database is `/mnt/d/CodexBuilds/enomt-solo/dev-chain`, with output in
 `node.log` inside that directory. The process identity is saved in
-`managed-process.json` and `../research/enomt/running-node.json`.
+`managed-process.json` inside that data directory. This process record is local operational state and is not committed.
 To stop this managed instance safely from the SDK directory in WSL:
 
 ```bash

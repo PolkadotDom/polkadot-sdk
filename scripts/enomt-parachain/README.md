@@ -5,7 +5,7 @@ plus a full e-NOMT follower under Zombienet's native provider in WSL. The relay
 uses its standard trie, PVF workers and host ABI. Parachain validation code contains
 the e-NOMT proof verifier; registration alone is not evidence of successful validation.
 
-Expected binaries in `/mnt/d/CodexBuilds/enomt-parachain/bin`:
+Expected binaries in `$HOME/.cache/enomt-parachain/bin`:
 `zombienet`, `polkadot`, `polkadot-prepare-worker`, `polkadot-execute-worker`,
 `parachain-template-node`, `enomt-para-tx`, `enomt-para-proof`, and `enomt-pvf-check`.
 

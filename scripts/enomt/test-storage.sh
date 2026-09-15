@@ -13,7 +13,7 @@ SKIP_WASM_BUILD=1 cargo test --locked -p sp-state-machine --lib state_backend::t
 SKIP_WASM_BUILD=1 cargo test --locked -p sc-state-db
 SKIP_WASM_BUILD=1 cargo test --locked -p sc-client-db -- \
   nomt_recovery children_write_read_remove delete_only_when_negative_rc
-cd "$task_root/../enomt-para-db"
+cd "$task_root/../enomt"
 # NOMT beatree unit tests create anonymous files unsupported by this WSL DrvFS
 # mount. Only these native commands receive TMPDIR; caller/SDK settings stay intact.
 (

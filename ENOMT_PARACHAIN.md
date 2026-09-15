@@ -1,3 +1,5 @@
+> Historical implementation guide. For the consolidated branch, supported layout, and current verification, see [ENOMT_INTEGRATION.md](ENOMT_INTEGRATION.md). Paths and separate-branch statements below describe the original qualification.
+
 # e-NOMT parachain
 
 This checkout runs an e-NOMT parachain on an unmodified stock Polkadot relay

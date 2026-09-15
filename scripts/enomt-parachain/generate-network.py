@@ -7,8 +7,8 @@ import time
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--bin-dir', default='/mnt/d/CodexBuilds/enomt-parachain/bin')
-    parser.add_argument('--out', default=f'/mnt/d/CodexBuilds/enomt-parachain/runs/{time.strftime("%Y%m%d-%H%M%S")}')
+    parser.add_argument('--bin-dir', default=str(Path.home() / '.cache/enomt-parachain/bin'))
+    parser.add_argument('--out', default=str(Path.home() / ".cache/enomt-parachain/runs" / time.strftime("%Y%m%d-%H%M%S")))
     parser.add_argument('--retention', type=int, default=8)
     args = parser.parse_args()
     if args.retention < 1:

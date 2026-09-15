@@ -1,3 +1,22 @@
+# e-NOMT standalone and parachain integration
+
+This fork's `enomt-integration` branch brings the e-NOMT standalone chain and
+parachain into one SDK checkout, with the matching
+[e-NOMT database branch](https://github.com/PolkadotDom/enomt/tree/enomt-integration).
+It builds on the existing experimental e-NOMT integration and preserves separate
+implementation, showcase, and upstream-update commits.
+
+**Start with [the integration guide](ENOMT_INTEGRATION.md)** for the two-repository
+clone commands, build and verification steps, commit history, supported runtime
+boundaries, and evidence. Historical local qualifications passed on the separate
+branches; fresh verification of the consolidated revision is pending. This is an
+experimental local integration, not an audited production release or a public
+mainnet deployment.
+
+The original upstream README follows.
+
+---
+
 <div align="center">
 
 ![SDK Logo](./docs/images/Polkadot_Logo_Horizontal_Pink_White.png#gh-dark-mode-only)

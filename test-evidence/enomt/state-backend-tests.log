@@ -1,0 +1,692 @@
+    Blocking waiting for file lock on build directory
+   Compiling nomt v1.0.0-preview (/mnt/c/Users/Dom/Documents/Blockchain/enomt-solo-db/nomt)
+   Compiling sp-state-machine v0.35.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-solo-sdk/substrate/primitives/state-machine)
+warning: unused import: `RandomState`
+  --> substrate/primitives/state-machine/src/backend.rs:35:46
+   |
+35 | use sp_trie::{MerkleValue, PrefixedMemoryDB, RandomState};
+   |                                              ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `RawRwLock`
+  --> substrate/primitives/state-machine/src/state_backend.rs:20:46
+   |
+20 | use parking_lot::{ArcRwLockReadGuard, Mutex, RawRwLock, RwLock};
+   |                                              ^^^^^^^^^
+
+warning: unused import: `PrefixedMemoryDB`
+  --> substrate/primitives/state-machine/src/trie_backend.rs:43:28
+   |
+43 | use sp_trie::{MerkleValue, PrefixedMemoryDB, StorageProof, TrieRecorderProvider};
+   |                            ^^^^^^^^^^^^^^^^
+
+warning: unused import: `Deref`
+  --> substrate/primitives/state-machine/src/state_backend.rs:13:17
+   |
+13 | use core::ops::{Deref, DerefMut};
+   |                 ^^^^^
+
+warning: unused import: `ProofSizeProvider`
+  --> substrate/primitives/state-machine/src/state_backend.rs:22:35
+   |
+22 | use sp_trie::{recorder::Recorder, ProofSizeProvider};
+   |                                   ^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Backend`
+ --> substrate/primitives/state-machine/src/state_backend.rs:2:12
+  |
+2 |     backend::{Backend, StorageIterator},
+  |               ^^^^^^^
+
+warning: unused variable: `key`
+   --> substrate/primitives/state-machine/src/backend.rs:338:23
+    |
+338 |     fn hint_write(&self, key: &[u8]) {}
+    |                          ^^^ help: if this is intentional, prefix it with an underscore: `_key`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> substrate/primitives/state-machine/src/state_backend.rs:115:3
+    |
+115 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> substrate/primitives/state-machine/src/state_backend.rs:127:29
+    |
+127 |     pub fn with_trie_cache<LC>(mut self, cache: LC) -> StateBackendBuilder<S, H, LC> {
+    |                                ----^^^^
+    |                                |
+    |                                help: remove this `mut`
+
+warning: unused variable: `trie_backend`
+   --> substrate/primitives/state-machine/src/state_backend.rs:370:28
+    |
+370 |             InnerStateBackend::Trie(trie_backend) => (),
+    |                                     ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_trie_backend`
+
+warning: variable does not need to be mutable
+   --> substrate/primitives/state-machine/src/state_backend.rs:506:9
+    |
+506 |                 let mut reads = read_recorder.as_ref().map(|read_recorder| {
+    |                     ----^^^^^
+    |                     |
+    |                     help: remove this `mut`
+
+warning: unused variable: `outcome`
+   --> substrate/primitives/state-machine/src/testing.rs:267:7
+    |
+267 |         let outcome = sp_externalities::set_and_run_with_externalities(&mut proving_ext, execute);
+    |             ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_outcome`
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/testing.rs:268:7
+    |
+268 |         let proof = proving_backend.extract_proof().expect("Failed to extract storage proof");
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `key`
+   --> substrate/primitives/state-machine/src/trie_backend_essence.rs:504:27
+    |
+504 |     pub fn hint_write(&self, key: &[u8]) {}
+    |                              ^^^ help: if this is intentional, prefix it with an underscore: `_key`
+
+warning: unused variable: `result`
+   --> substrate/primitives/state-machine/src/lib.rs:446:7
+    |
+446 |         let result = StateMachine::<_, H, Exec>::new(
+    |             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_result`
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/lib.rs:458:7
+    |
+458 |         let proof = proving_backend
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `root`
+   --> substrate/primitives/state-machine/src/lib.rs:468:3
+    |
+468 |         root: H::Out,
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/lib.rs:469:3
+    |
+469 |         proof: StorageProof,
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `overlay`
+   --> substrate/primitives/state-machine/src/lib.rs:470:3
+    |
+470 |         overlay: &mut OverlayedChanges<H>,
+    |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_overlay`
+
+warning: unused variable: `exec`
+   --> substrate/primitives/state-machine/src/lib.rs:471:3
+    |
+471 |         exec: &Exec,
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_exec`
+
+warning: unused variable: `method`
+   --> substrate/primitives/state-machine/src/lib.rs:472:3
+    |
+472 |         method: &str,
+    |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_method`
+
+warning: unused variable: `call_data`
+   --> substrate/primitives/state-machine/src/lib.rs:473:3
+    |
+473 |         call_data: &[u8],
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_call_data`
+
+warning: unused variable: `runtime_code`
+   --> substrate/primitives/state-machine/src/lib.rs:474:3
+    |
+474 |         runtime_code: &RuntimeCode,
+    |         ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_runtime_code`
+
+warning: variable `count` is assigned to, but never used
+   --> substrate/primitives/state-machine/src/lib.rs:686:7
+    |
+686 |         let mut count = 0;
+    |             ^^^^^^^^^
+    |
+    = note: consider using `_count` instead
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/lib.rs:767:7
+    |
+767 |         let proof = proving_backend
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: value assigned to `count` is never read
+   --> substrate/primitives/state-machine/src/lib.rs:745:6
+    |
+737 |                     count += 1;
+    |                     ---------- `count` is overwritten here before the previous value is read
+...
+745 |                     count += 1;
+    |                     ^^^^^^^^^^ this value is reassigned later and never used
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `count` is never read
+   --> substrate/primitives/state-machine/src/lib.rs:737:6
+    |
+737 |                     count += 1;
+    |                     ^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/lib.rs:836:7
+    |
+836 |         let proof = proving_backend
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `root`
+   --> substrate/primitives/state-machine/src/lib.rs:943:3
+    |
+943 |         root: H::Out,
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/lib.rs:944:3
+    |
+944 |         proof: StorageProof,
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `keys`
+   --> substrate/primitives/state-machine/src/lib.rs:945:3
+    |
+945 |         keys: I,
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_keys`
+
+warning: unused variable: `root`
+   --> substrate/primitives/state-machine/src/lib.rs:969:3
+    |
+969 |         root: H::Out,
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/lib.rs:970:3
+    |
+970 |         proof: StorageProof,
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `start_at`
+   --> substrate/primitives/state-machine/src/lib.rs:971:3
+    |
+971 |         start_at: &[Vec<u8>],
+    |         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_start_at`
+
+warning: unused variable: `root`
+   --> substrate/primitives/state-machine/src/lib.rs:984:3
+    |
+984 |         root: H::Out,
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+   --> substrate/primitives/state-machine/src/lib.rs:985:3
+    |
+985 |         proof: StorageProof,
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `child_info`
+   --> substrate/primitives/state-machine/src/lib.rs:986:3
+    |
+986 |         child_info: Option<&ChildInfo>,
+    |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_child_info`
+
+warning: unused variable: `prefix`
+   --> substrate/primitives/state-machine/src/lib.rs:987:3
+    |
+987 |         prefix: Option<&[u8]>,
+    |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_prefix`
+
+warning: unused variable: `count`
+   --> substrate/primitives/state-machine/src/lib.rs:988:3
+    |
+988 |         count: Option<u32>,
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_count`
+
+warning: unused variable: `start_at`
+   --> substrate/primitives/state-machine/src/lib.rs:989:3
+    |
+989 |         start_at: Option<&[u8]>,
+    |         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_start_at`
+
+warning: unused variable: `root`
+    --> substrate/primitives/state-machine/src/lib.rs:1008:3
+     |
+1008 |         root: H::Out,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unused variable: `proof`
+    --> substrate/primitives/state-machine/src/lib.rs:1009:3
+     |
+1009 |         proof: StorageProof,
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `child_info`
+    --> substrate/primitives/state-machine/src/lib.rs:1010:3
+     |
+1010 |         child_info: &ChildInfo,
+     |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_child_info`
+
+warning: unused variable: `keys`
+    --> substrate/primitives/state-machine/src/lib.rs:1011:3
+     |
+1011 |         keys: I,
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_keys`
+
+warning: missing documentation for a module
+  --> substrate/primitives/state-machine/src/lib.rs:38:1
+   |
+38 | pub mod state_backend;
+   | ^^^^^^^^^^^^^^^^^^^^^
+   |
+note: the lint level is defined here
+  --> substrate/primitives/state-machine/src/lib.rs:20:9
+   |
+20 | #![warn(missing_docs)]
+   |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/lib.rs:170:1
+    |
+170 | pub struct NomtStorageProof {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> substrate/primitives/state-machine/src/lib.rs:171:2
+    |
+171 |     pub witness: NomtWitness,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> substrate/primitives/state-machine/src/lib.rs:177:2
+    |
+177 |     pub reads: Vec<Vec<u8>>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> substrate/primitives/state-machine/src/lib.rs:178:2
+    |
+178 |     pub estimations: Vec<u64>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an enum
+   --> substrate/primitives/state-machine/src/lib.rs:182:1
+    |
+182 | pub enum StorageProof {
+    | ^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/lib.rs:183:2
+    |
+183 |     Trie(sp_trie::StorageProof),
+    |     ^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/lib.rs:184:2
+    |
+184 |     Nomt(NomtStorageProof),
+    |     ^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/lib.rs:188:1
+    |
+188 | pub struct NomtCompactProof {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> substrate/primitives/state-machine/src/lib.rs:189:2
+    |
+189 |     pub proof: NomtMultiProof,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> substrate/primitives/state-machine/src/lib.rs:190:2
+    |
+190 |     pub values: Vec<Vec<u8>>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> substrate/primitives/state-machine/src/lib.rs:191:2
+    |
+191 |     pub estimations: Vec<u64>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/lib.rs:197:2
+    |
+197 |     Trie(sp_trie::CompactProof),
+    |     ^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/lib.rs:198:2
+    |
+198 |     Nomt(NomtCompactProof),
+    |     ^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/lib.rs:203:2
+    |
+203 |     pub fn trie_proof(self) -> Option<sp_trie::StorageProof> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/backend.rs:312:1
+    |
+312 | pub struct DummyProofSizeProvider;
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a trait
+   --> substrate/primitives/state-machine/src/backend.rs:544:1
+    |
+544 | pub trait AsStateBackend<H: Hasher> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an associated type
+   --> substrate/primitives/state-machine/src/backend.rs:545:2
+    |
+545 |     type TrieBackendStorage: TrieBackendStorage<H>;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/backend.rs:547:2
+    |
+547 |     fn as_state_backend(&self) -> &crate::state_backend::StateBackend<Self::TrieBackendStorage, H>;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an enum
+  --> substrate/primitives/state-machine/src/state_backend.rs:30:1
+   |
+30 | pub enum StateBackendBuilder<S: TrieBackendStorage<H>, H: Hasher, C = DefaultCache<H>> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> substrate/primitives/state-machine/src/state_backend.rs:31:2
+   |
+31 |     Trie {
+   |     ^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:32:3
+   |
+32 |         storage: S,
+   |         ^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:33:3
+   |
+33 |         root: H::Out,
+   |         ^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:34:3
+   |
+34 |         recorder: Option<Recorder<H>>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:35:3
+   |
+35 |         cache: Option<C>,
+   |         ^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> substrate/primitives/state-machine/src/state_backend.rs:37:2
+   |
+37 |     Nomt {
+   |     ^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:38:3
+   |
+38 |         db: ArcRwLockReadGuard<parking_lot::RawRwLock, Nomt<Blake3Hasher>>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> substrate/primitives/state-machine/src/state_backend.rs:39:3
+   |
+39 |         overlay: Option<Vec<Arc<NomtOverlay>>>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:136:2
+    |
+136 |     pub fn build(self) -> StateBackend<S, H, C> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/state_backend.rs:165:1
+    |
+165 | pub struct StateBackend<S: TrieBackendStorage<H>, H: Hasher, C = DefaultCache<H>> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:242:2
+    |
+242 |     pub fn get_recorder(self) -> Option<ProofRecorder<H>> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:288:2
+    |
+288 |     pub fn root(&self) -> &H::Out {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/state_backend.rs:716:1
+    |
+716 | pub struct RawIter<S, H, C>
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an associated function
+   --> substrate/primitives/state-machine/src/state_backend.rs:729:2
+    |
+729 | /     pub fn new_trie_iterator(
+730 | |         iter: crate::trie_backend_essence::RawIter<S, H, C, Recorder<H>>,
+731 | |     ) -> Self {
+    | |_____________^
+
+warning: missing documentation for an associated function
+   --> substrate/primitives/state-machine/src/state_backend.rs:735:2
+    |
+735 | /     pub fn new_nomt_iterator(
+736 | |         nomt_session: &Session<Blake3Hasher>,
+737 | |         args: IterArgs,
+738 | |         maybe_recorder: Option<NomtReadRecorder>,
+739 | |     ) -> Self {
+    | |_____________^
+
+warning: missing documentation for an enum
+   --> substrate/primitives/state-machine/src/state_backend.rs:839:1
+    |
+839 | pub enum ProofRecorder<H: Hasher> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/state_backend.rs:840:2
+    |
+840 |     Trie(sp_trie::recorder::Recorder<H>),
+    |     ^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/state_backend.rs:841:2
+    |
+841 |     Nomt(NomtReadRecorder),
+    |     ^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/state_backend.rs:845:1
+    |
+845 | pub struct NomtReadRecorder {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/state_backend.rs:849:1
+    |
+849 | pub struct SharedNomtReadRecorder {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an enum
+   --> substrate/primitives/state-machine/src/state_backend.rs:881:1
+    |
+881 | pub enum BackendType {
+    | ^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/state_backend.rs:882:2
+    |
+882 |     Trie,
+    |     ^^^^
+
+warning: missing documentation for a variant
+   --> substrate/primitives/state-machine/src/state_backend.rs:883:2
+    |
+883 |     Nomt,
+    |     ^^^^
+
+warning: missing documentation for an associated function
+   --> substrate/primitives/state-machine/src/state_backend.rs:887:2
+    |
+887 |     pub fn new(backend_type: BackendType) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an associated function
+   --> substrate/primitives/state-machine/src/state_backend.rs:902:2
+    |
+902 |     pub fn with_ignored_nodes(ignored_nodes: sp_trie::recorder::IgnoredNodes<H::Out>) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:907:2
+    |
+907 |     pub fn as_trie_recorder(&self) -> sp_trie::recorder::Recorder<H> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:914:2
+    |
+914 |     pub fn as_nomt_recorder(&self) -> NomtReadRecorder {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:921:2
+    |
+921 |     pub fn drain_storage_proof(self) -> StorageProof {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:933:2
+    |
+933 |     pub fn to_storage_proof(&self) -> StorageProof {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:940:2
+    |
+940 |     pub fn estimate_encoded_size(&self) -> usize {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:968:2
+    |
+968 |     pub fn reset(&self) {
+    |     ^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:977:2
+    |
+977 |     pub fn recorded_keys(&self) -> HashMap<H::Out, HashMap<Arc<[u8]>, RecordedForKey>> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:984:2
+    |
+984 |     pub fn start_transaction(&self) {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> substrate/primitives/state-machine/src/state_backend.rs:993:2
+    |
+993 |     pub fn rollback_transaction(&self) -> Result<(), ()> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+    --> substrate/primitives/state-machine/src/state_backend.rs:1003:2
+     |
+1003 |     pub fn commit_transaction(&self) -> Result<(), ()> {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct
+   --> substrate/primitives/state-machine/src/trie_backend_essence.rs:800:1
+    |
+800 | pub struct DummyTrieBackend {}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+   Compiling sp-io v30.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-solo-sdk/substrate/primitives/io)
+warning: `sp-state-machine` (lib) generated 100 warnings (run `cargo fix --lib -p sp-state-machine` to apply 38 suggestions)
+   Compiling sp-application-crypto v30.0.0 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-solo-sdk/substrate/primitives/application-crypto)
+   Compiling sp-runtime v31.0.1 (/mnt/c/Users/Dom/Documents/Blockchain/enomt-solo-sdk/substrate/primitives/runtime)
+warning: variable does not need to be mutable
+    --> substrate/primitives/state-machine/src/trie_backend.rs:1031:18
+     |
+1031 |         let (new_root, mut tx) = test_trie(state_version, cache, recorder)
+     |                        ----^^
+     |                        |
+     |                        help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> substrate/primitives/state-machine/src/trie_backend.rs:1134:19
+     |
+1134 |         let (trie_root, mut trie_mdb) =
+     |                         ----^^^^^^^^
+     |                         |
+     |                         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> substrate/primitives/state-machine/src/trie_backend.rs:1136:22
+     |
+1136 |         let (proving_root, mut proving_mdb) =
+     |                            ----^^^^^^^^^^^
+     |                            |
+     |                            help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> substrate/primitives/state-machine/src/lib.rs:2120:7
+     |
+2120 |         let mut transaction = {
+     |             ----^^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+
+warning: `sp-state-machine` (lib test) generated 103 warnings (99 duplicates) (run `cargo fix --lib -p sp-state-machine --tests` to apply 4 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 5m 37s
+warning: the following packages contain code that will be rejected by a future version of Rust: trie-db v0.30.0
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (/mnt/d/CodexBuilds/enomt-solo/target/debug/deps/sp_state_machine-78b70913fd473d3e)
+
+running 10 tests
+test state_backend::tests::nomt_prefix_upper_bounds ... ok
+test state_backend::tests::nomt_child_storage_and_unproven_ranges_fail_closed ... ok
+test state_backend::tests::nomt_read_only_proof_authenticates_membership_and_absence ... ok
+test state_backend::tests::nomt_empty_stored_keys_are_rejected_without_changing_parent ... ok
+test state_backend::tests::nomt_key_length_limit_is_enforced_before_reads_or_writes ... ok
+test state_backend::tests::nomt_iteration_obeys_substrate_boundaries ... ok
+test state_backend::tests::nomt_overlay_reads_and_iteration_keep_sibling_states_separate ... ok
+test state_backend::tests::nomt_externalities_transactions_append_and_limited_clear_work ... ok
+test state_backend::tests::nomt_value_hash_and_repeated_roots_use_immutable_parent ... ok
+test state_backend::tests::nomt_parallel_multi_key_proofs_preserve_values_and_path_indexes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 85 filtered out; finished in 0.35s
+

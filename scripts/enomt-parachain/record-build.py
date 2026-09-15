@@ -39,7 +39,7 @@ def source_identity(repository):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--bin-dir', default='/mnt/d/CodexBuilds/enomt-parachain/bin')
+    parser.add_argument('--bin-dir', default=str(Path.home() / '.cache/enomt-parachain/bin'))
     parser.add_argument('--out', required=True)
     args = parser.parse_args()
     output = Path(args.out)
@@ -52,7 +52,7 @@ def main():
     record = {'created_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
               'platform': platform.platform(),
               'rustc': subprocess.check_output(['rustc', '--version'], text=True).strip(),
-              'repositories': [source_identity(sdk), source_identity(sdk.parent / 'enomt-para-db')],
+              'repositories': [source_identity(sdk), source_identity(sdk.parent / 'enomt')],
               'binaries_sha256': {name: sha256(binaries / name) for name in names},
               'cargo_lock_sha256': sha256(sdk / 'Cargo.lock')}
     output.parent.mkdir(parents=True, exist_ok=True)

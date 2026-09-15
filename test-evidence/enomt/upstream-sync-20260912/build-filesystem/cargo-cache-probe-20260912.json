@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-09-12T09:38:58.662623-04:00",
+  "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)",
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+  "source_hashes": {
+    "Cargo.toml": "162f1b00d5f119073fcf3169ff5c79c1d2668f1bbbee9b6e68ddacbe4dcf0087",
+    "build.rs": "3e957278e40758f0f72dd54dca9c207d26b63dd685c80f229216a01678c15d7f",
+    "src/lib.rs": "a00d79a653d685fad1887c81a7acbe81c1671c441e83e172630dc2e82d0de6c0"
+  },
+  "runs": [
+    {
+      "filesystem": "native",
+      "target": "/mnt/enomt-upstream-build/cargo-cache-probe-20260912/cargo-cache-target-ft_4v_7f",
+      "mount": "/mnt/enomt-upstream-build ext4",
+      "command": [
+        "cargo",
+        "build",
+        "--offline",
+        "--manifest-path",
+        "/mnt/c/Users/Dom/Documents/Blockchain/research/enomt/cargo-cache-source-dhxro16w/Cargo.toml",
+        "--target-dir",
+        "/mnt/enomt-upstream-build/cargo-cache-probe-20260912/cargo-cache-target-ft_4v_7f",
+        "--jobs",
+        "1",
+        "--verbose",
+        "--verbose"
+      ],
+      "builds": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "seconds": 0.591,
+          "log": "cargo-cache-probe-20260912-native-1.log",
+          "fresh": false,
+          "compiling": true,
+          "rustc_invocations": 2,
+          "build_script_counts": [
+            1
+          ],
+          "generated_mtime_ns": [
+            1789220339256396381
+          ],
+          "library_dep_mtime_ns": [
+            1789220339260396345
+          ]
+        },
+        {
+          "attempt": 2,
+          "exit_code": 0,
+          "seconds": 0.055,
+          "log": "cargo-cache-probe-20260912-native-2.log",
+          "fresh": true,
+          "compiling": false,
+          "rustc_invocations": 0,
+          "build_script_counts": [
+            1
+          ],
+          "generated_mtime_ns": [
+            1789220339256396381
+          ],
+          "library_dep_mtime_ns": [
+            1789220339260396345
+          ]
+        }
+      ],
+      "target_bytes": 997830,
+      "sources_unchanged": true
+    },
+    {
+      "filesystem": "drvfs",
+      "target": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/cargo-cache-target-9c2s3vpl",
+      "mount": "/mnt/d 9p",
+      "command": [
+        "cargo",
+        "build",
+        "--offline",
+        "--manifest-path",
+        "/mnt/c/Users/Dom/Documents/Blockchain/research/enomt/cargo-cache-source-dhxro16w/Cargo.toml",
+        "--target-dir",
+        "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/cargo-cache-target-9c2s3vpl",
+        "--jobs",
+        "1",
+        "--verbose",
+        "--verbose"
+      ],
+      "builds": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "seconds": 1.085,
+          "log": "cargo-cache-probe-20260912-drvfs-1.log",
+          "fresh": false,
+          "compiling": true,
+          "rustc_invocations": 2,
+          "build_script_counts": [
+            1
+          ],
+          "generated_mtime_ns": [
+            1789220342430702200
+          ],
+          "library_dep_mtime_ns": [
+            1789220342000000000
+          ]
+        },
+        {
+          "attempt": 2,
+          "exit_code": 0,
+          "seconds": 0.422,
+          "log": "cargo-cache-probe-20260912-drvfs-2.log",
+          "fresh": false,
+          "compiling": true,
+          "rustc_invocations": 1,
+          "build_script_counts": [
+            2
+          ],
+          "generated_mtime_ns": [
+            1789220343971010600
+          ],
+          "library_dep_mtime_ns": [
+            1789220343000000000
+          ]
+        }
+      ],
+      "target_bytes": 997739,
+      "sources_unchanged": true
+    }
+  ],
+  "native_cache_passed": true,
+  "all_fresh_probe_directories_removed": true
+}

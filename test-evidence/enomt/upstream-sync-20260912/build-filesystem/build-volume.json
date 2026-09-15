@@ -1,0 +1,7 @@
+{
+  "image": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/sdk-build.ext4",
+  "mount": "/mnt/enomt-upstream-build",
+  "target": "/mnt/enomt-upstream-build/sdk-target",
+  "keeper_pid": 58,
+  "keeper_start_ticks": "552593"
+}

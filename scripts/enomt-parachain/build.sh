@@ -3,7 +3,7 @@
 set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 sdk_dir="$(cd -- "$script_dir/../.." && pwd)"
-bin_dir="${ENOMT_PARA_BIN_DIR:-/mnt/d/CodexBuilds/enomt-parachain/bin}"
+bin_dir="${ENOMT_PARA_BIN_DIR:-$HOME/.cache/enomt-parachain/bin}"
 cd "$sdk_dir"
 export CARGO_TARGET_DIR="${ENOMT_PARA_TARGET_DIR:-${CARGO_TARGET_DIR:-$HOME/.cache/enomt-sdk/target}}"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"

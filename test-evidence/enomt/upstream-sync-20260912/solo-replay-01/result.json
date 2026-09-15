@@ -1,0 +1,19 @@
+{
+  "source": "/mnt/d/CodexBuilds/enomt-upstream-sync-20260912/solo-smoke-01/blocks.jsonl",
+  "blocks": 21,
+  "checks": [
+    "fixture changes only state root and Aura seal",
+    "valid prefix imports through full execution",
+    "invalid state-root import exits normally with failure",
+    "failure specifically identifies computed state-root mismatch",
+    "original final block imports after rejection",
+    "replayed best hash equals exported final block",
+    "persisted final header equals source",
+    "rejected header is absent from persisted chain",
+    "replayed account state is readable",
+    "replayed state authenticates against original header root"
+  ],
+  "passed": true,
+  "final_hash": "0xc1a02b818b090090d0a69b4b5ba74599a0ccadd174e898f39ad6f414668d6a24",
+  "state_root": "0x3cd3c1a978da0001676e0559f475019664c343d3ff0f0e026e03fb0442cae224"
+}

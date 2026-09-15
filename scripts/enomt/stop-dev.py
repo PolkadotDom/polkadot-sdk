@@ -5,7 +5,7 @@ from pathlib import Path
 import signal
 import time
 
-base = Path(os.environ.get("ENOMT_DATA_DIR", "/mnt/d/CodexBuilds/enomt-solo/dev-chain"))
+base = Path(os.environ.get("ENOMT_DATA_DIR", str(Path.home() / ".cache/enomt-solo/dev-chain")))
 record = json.loads((base / "managed-process.json").read_text())
 proc = Path(f"/proc/{int(record['pid'])}")
 if not proc.exists():

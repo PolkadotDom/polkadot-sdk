@@ -80,7 +80,7 @@ def main():
         parser.error("--jobs must be positive")
     target = args.target.expanduser().resolve()
     output = args.out.expanduser().resolve()
-    database = (SDK.parent / "enomt-para-db").resolve()
+    database = (SDK.parent / "enomt").resolve()
     compile_command = ["cargo", "test", "--locked", "--no-run", "--lib", "--bins",
                        "--message-format=json-render-diagnostics"]
     for _, package, *_ in GROUPS:

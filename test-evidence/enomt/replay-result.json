@@ -1,0 +1,19 @@
+{
+  "source": "/mnt/d/CodexBuilds/enomt-solo/runs/20260910-215947/blocks.jsonl",
+  "blocks": 21,
+  "checks": [
+    "fixture changes only state root and Aura seal",
+    "valid prefix imports through full execution",
+    "invalid state-root import exits normally with failure",
+    "failure specifically identifies computed state-root mismatch",
+    "original final block imports after rejection",
+    "replayed best hash equals exported final block",
+    "persisted final header equals source",
+    "rejected header is absent from persisted chain",
+    "replayed account state is readable",
+    "replayed state authenticates against original header root"
+  ],
+  "passed": true,
+  "final_hash": "0x67b8fe1ab8acc3bc88243995cccd765186f3d59a58ca43bb275c16f19b12bf7b",
+  "state_root": "0x15f2eed65a65992140128962145e7b0ef9e652dd632bf3c0a3f779bae9f80be7"
+}
