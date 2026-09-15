@@ -27,6 +27,7 @@ cd enomt-workspace
 git clone --branch enomt-integration https://github.com/PolkadotDom/enomt.git enomt
 git clone --branch enomt-integration https://github.com/PolkadotDom/polkadot-sdk.git polkadot-sdk
 cd polkadot-sdk
+git -C ../enomt checkout "$(cat ENOMT_DB_REVISION)"
 ```
 
 The SDK branch is [`PolkadotDom/polkadot-sdk:enomt-integration`](https://github.com/PolkadotDom/polkadot-sdk/tree/enomt-integration).
@@ -34,6 +35,11 @@ The database branch is [`PolkadotDom/enomt:enomt-integration`](https://github.co
 Record both commit IDs when reporting a result; a moving branch name is not a
 reproducible source pin. The branches preserve the earlier implementation,
 showcase, and upstream-update commits rather than squashing their history.
+`ENOMT_DB_REVISION` pins the matching database revision for this SDK checkout.
+The command above selects that exact commit in the database clone.
+
+The [parachain proof protocol](docs/enomt/parachain-proof-protocol.md) documents
+the authenticated witness boundary implemented in this branch.
 
 ## What was inherited and what this work adds
 
@@ -85,6 +91,21 @@ distinguish this project's changes from that foundation. Merge commits retain
 both parents; `git show --remerge-diff <merge-commit>` helps inspect resolutions.
 
 ## Build and run locally
+
+After building the parachain binaries, the complete local network qualification
+can be run with one command (use a fresh output directory):
+
+```sh
+python3 -B scripts/enomt-parachain/qualify-network.py \
+  --bin-dir "$HOME/.cache/enomt-parachain/bin" \
+  --out "$HOME/.cache/enomt-parachain/qualification-01"
+```
+
+Add `--plan` to inspect commands without starting a network. The runner checks
+pinned tools, sandboxing, CLI guards, live transfers and proofs, bound PVF replay,
+both restart modes, source/binary consistency, and scoped network shutdown.
+Its evidence-validation regressions run with
+`python3 -B scripts/enomt-parachain/test-qualification.py`.
 
 The qualified environment is Ubuntu under WSL, using Rust 1.98.0, the
 `wasm32-unknown-unknown` target, and `rust-src`. Install a C/C++ toolchain, Clang,

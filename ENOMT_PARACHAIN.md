@@ -32,7 +32,7 @@ Proof version 1 authenticates keyed values and explicit absence against the
 parent root. Missing required values, out-of-scope accesses, invalid commitments,
 unsupported range operations and child operations fail validation. Shared bounds
 limit proof size, entry count, allocation and verifier recursion. See
-[the proof protocol](../research/enomt/parachain-proof-protocol.md).
+[the proof protocol](docs/enomt/parachain-proof-protocol.md).
 Clients must use an e-NOMT verifier for state read proofs. Nodes use full sync.
 
 The runtime proof-size host function returns a conservative constant; storage
