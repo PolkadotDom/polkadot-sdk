@@ -1,0 +1,19 @@
+START prepare: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/focused/prepare.log
+PASS prepare
+START compile: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/focused/compile.log
+PASS compile
+START state-backend: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/focused/state-backend.log
+PASS state-backend: 13 tests
+START state-db: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/focused/state-db.log
+PASS state-db: 48 tests
+START client-db: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/focused/client-db.log
+PASS client-db: 6 tests
+START pvf-backend: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/focused/pvf-backend.log
+PASS pvf-backend: 13 tests
+START relay-rpc: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/focused/relay-rpc.log
+PASS relay-rpc: 1 tests
+START relay-proof-merge: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/focused/relay-proof-merge.log
+PASS relay-proof-merge: 2 tests
+START pvf-check: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/focused/pvf-check.log
+PASS pvf-check: 3 tests
+Focused test evidence: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/focused/result.json

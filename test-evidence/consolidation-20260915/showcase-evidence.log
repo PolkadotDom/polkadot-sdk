@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "files_verified": 15,
+  "original_sources_verified": 0,
+  "focused_tests": 27,
+  "pvf_rejections": 8,
+  "strict_restart_modes": 2,
+  "secure_validators": 2,
+  "scope": "Recorded evidence integrity and consistency; not fresh consensus verification."
+}

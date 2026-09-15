@@ -1,0 +1,13 @@
+PASS actual exported candidate validates in PVF Wasm engine
+PASS PVF rejects omitted present value
+PASS PVF rejects false absence
+PASS PVF rejects forged value
+PASS PVF rejects unsupported proof version
+PASS PVF rejects wrong parent state root with valid linkage and Aura seal
+PASS PVF rejects wrong relay storage root
+PASS PVF rejects forged post-state root with valid Aura seal
+PASS PVF rejects truncated witness
+PASS PVF rejects missing Aura seal
+PASS PVF rejects corrupt Aura signature
+PASS PVF rejects duplicate Aura seal
+Evidence: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/pvf-result.json

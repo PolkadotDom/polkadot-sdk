@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "candidate_hash": "0xce9fe0455a8275025200c3a9c9461d17b05f8dd3ec1dd83275c3425667150a6f",
+  "registered_code_blake2_256": "0x94e1c300090558ddc1b3fffafe1d16b01dd47f5da0741846cc7533bb2387ffe8",
+  "wasm_file": "registered-validation.wasm",
+  "pov_file": "candidate-2.pov"
+}

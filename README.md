@@ -8,8 +8,8 @@ implementation, showcase, and upstream-update commits.
 
 **Start with [the integration guide](ENOMT_INTEGRATION.md)** for the two-repository
 clone commands, build and verification steps, commit history, supported runtime
-boundaries, and evidence. Historical local qualifications passed on the separate
-branches; fresh verification of the consolidated revision is pending. This is an
+boundaries, and evidence. [Fresh combined verification passed](test-evidence/consolidation-20260915/README.md)
+on September 15, 2026, covering both chain types on the same sources. This is an
 experimental local integration, not an audited production release or a public
 mainnet deployment.
 

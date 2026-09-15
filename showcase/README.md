@@ -5,6 +5,9 @@ qualification. The historical results are separate from current local RPC
 observations. All assets and evidence are local; there are no external analytics,
 fonts, scripts or API services.
 
+The media retains its original qualification date. For the combined standalone
+and parachain branch, see the [fresh September 15 verification](../test-evidence/consolidation-20260915/README.md).
+
 ## Share
 
 - `exports/enomt-showcase.mp4`: silent 1600×900 H.264 video. Four recorded

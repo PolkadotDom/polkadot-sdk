@@ -1,0 +1,41 @@
+2026-09-15 09:49:26 e-NOMT Solo    
+2026-09-15 09:49:26 ✌️  version 0.0.0-cedde7d71fe    
+2026-09-15 09:49:26 ❤️  by Parity Technologies <admin@parity.io>, 2017-2026    
+2026-09-15 09:49:26 📋 Chain specification: e-NOMT Solo Local    
+2026-09-15 09:49:26 🏷  Node name: Alice    
+2026-09-15 09:49:26 👤 Role: AUTHORITY    
+2026-09-15 09:49:26 💾 Database: Nomt at /home/dom/.cache/enomt-consolidation-20260915/qualification-02/solo-smoke/alice/chains/enomt_solo_local/dbs/full/nomt    
+2026-09-15 09:49:26 Reading uncanonicalized journal #10 (0xe8fef56fe694ae90126eed1eb9420f3c4c9a5367b40301e0b31f45551de436f2)    
+2026-09-15 09:49:26 Finished reading uncanonicalized journal, 10 entries    
+2026-09-15 09:49:37 Creating transaction pool txpool_type=ForkAware ready=Limit { count: 8192, total_bytes: 20971520 } future=Limit { count: 819, total_bytes: 2097152 }
+2026-09-15 09:49:37 Gap sync body policy: All    
+2026-09-15 09:49:37 Local node identity is: 12D3KooWPqT2nMDSiXUSx5D7fasaxhxKigVhcqfkKqrLghCq9jxz    
+2026-09-15 09:49:37 Running litep2p network backend    
+2026-09-15 09:49:42 💻 Operating system: linux    
+2026-09-15 09:49:42 💻 CPU architecture: x86_64    
+2026-09-15 09:49:42 💻 Target environment: gnu    
+2026-09-15 09:49:42 💻 CPU: Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz    
+2026-09-15 09:49:42 💻 CPU cores: 4    
+2026-09-15 09:49:42 💻 Memory: 15975MB    
+2026-09-15 09:49:42 💻 Kernel: 6.18.33.2-microsoft-standard-WSL2    
+2026-09-15 09:49:42 💻 Linux distribution: Ubuntu 22.04.1 LTS    
+2026-09-15 09:49:42 💻 Virtual machine: yes    
+2026-09-15 09:49:42 📦 Highest known block at #20    
+2026-09-15 09:49:42 Running JSON-RPC server: addr=127.0.0.1:9957,[::1]:9957    
+2026-09-15 09:49:47 💤 Idle (0 peers), best: #20 (0xe53a…3b67), finalized #18 (0xb621…b20e), ⬇ 0 ⬆ 0    
+2026-09-15 09:49:52 💤 Idle (0 peers), best: #20 (0xe53a…3b67), finalized #18 (0xb621…b20e), ⬇ 0 ⬆ 0    
+2026-09-15 09:49:55 🔍 Discovered new external address for our node: /ip4/127.0.0.1/tcp/30337/p2p/12D3KooWPqT2nMDSiXUSx5D7fasaxhxKigVhcqfkKqrLghCq9jxz    
+2026-09-15 09:49:57 💤 Idle (1 peers), best: #20 (0xe53a…3b67), finalized #18 (0xb621…b20e), ⬇ 0.2kiB/s ⬆ 0.2kiB/s    
+2026-09-15 09:50:00 🙌 Starting consensus session on top of parent 0xe53a9baf323a10aed5c527e1a420bf515b63ab29bc7a09dd5c10669450533b67 (#20)    
+2026-09-15 09:50:00 🎁 Prepared block for proposing at 21 (591 ms) hash: 0xb7e55f866e79ad770e7c73726dc52518004dee25cf061e362f0d9ed3753d846d; parent_hash: 0xe53a…3b67; end: NoMoreTransactions; extrinsics_count: 1    
+2026-09-15 09:50:00 🔖 Pre-sealed block for proposal at 21. Hash now 0x3647506bcb9d8ab30b6182b49c8a9ee0074cc342acb8611a255ff83445107369, previously 0xb7e55f866e79ad770e7c73726dc52518004dee25cf061e362f0d9ed3753d846d.    
+2026-09-15 09:50:00 🏆 Imported #21 (0xe53a…3b67 → 0x3647…7369)    
+2026-09-15 09:50:02 💤 Idle (1 peers), best: #21 (0x3647…7369), finalized #19 (0x904f…687d), ⬇ 0.5kiB/s ⬆ 0.6kiB/s    
+2026-09-15 09:50:07 🏆 Imported #22 (0x3647…7369 → 0x44ca…b208)    
+2026-09-15 09:50:07 💤 Idle (1 peers), best: #22 (0x44ca…b208), finalized #19 (0x904f…687d), ⬇ 0.6kiB/s ⬆ 0.5kiB/s    
+2026-09-15 09:50:12 🙌 Starting consensus session on top of parent 0x44ca846b608f59d603cc82049306c994fe6f393ed2dc556605617638f598b208 (#22)    
+2026-09-15 09:50:12 🎁 Prepared block for proposing at 23 (608 ms) hash: 0x16658e735bb6fa668b68d85a3d5a46b7c4d69d4a7d0d7c496e3a3769720bbb42; parent_hash: 0x44ca…b208; end: NoMoreTransactions; extrinsics_count: 1    
+2026-09-15 09:50:12 🔖 Pre-sealed block for proposal at 23. Hash now 0xc199b37e4183e0d476aae976d82c429f2b101d2a2ff9def80a0c90f55109b8b0, previously 0x16658e735bb6fa668b68d85a3d5a46b7c4d69d4a7d0d7c496e3a3769720bbb42.    
+2026-09-15 09:50:12 🏆 Imported #23 (0x44ca…b208 → 0xc199…b8b0)    
+2026-09-15 09:50:12 💤 Idle (1 peers), best: #23 (0xc199…b8b0), finalized #20 (0xe53a…3b67), ⬇ 0.6kiB/s ⬆ 0.7kiB/s    
+2026-09-15 09:50:14 Essential task `txpool-background` failed. Shutting down service.    

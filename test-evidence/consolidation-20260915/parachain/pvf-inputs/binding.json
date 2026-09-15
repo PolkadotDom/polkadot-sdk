@@ -1,0 +1,137 @@
+{
+  "passed": true,
+  "created_utc": "2026-09-15T13:55:30Z",
+  "relay_anchor": {
+    "hash": "0xdeb7347820898eb9a9ff59c2d8ac2f58a241b5a25bbf357192d648d8b4a67f70",
+    "number": 27
+  },
+  "relay_committed_parachain_hash": "0xd3052c62e8e713758fc23243f19f221e3a017828b18c6ad5d4fa132af9dd79e1",
+  "candidate_hash": "0xce9fe0455a8275025200c3a9c9461d17b05f8dd3ec1dd83275c3425667150a6f",
+  "candidate_number": 2,
+  "ancestry": [
+    {
+      "hash": "0xd3052c62e8e713758fc23243f19f221e3a017828b18c6ad5d4fa132af9dd79e1",
+      "header": {
+        "parentHash": "0x52b9be9c3af8b59dc18a98c28523f259c764503882c4b51196202875a42ee278",
+        "number": "0x7",
+        "stateRoot": "0x35b5897d8f8a33124f3b71d480bb49209b14151675ffbc7e555b67d9e33dc2c4",
+        "extrinsicsRoot": "0x9298adb5feefbb0a57b981ba79eb2c08d1c76785c9ce40f5a25212c05b1fca21",
+        "digest": {
+          "logs": [
+            "0x0661757261205ee2c61100000000",
+            "0x0452505352848f6732fd5c225749da4f9925e2166b5d6ccccd864aebd1266bde533d7b4db10664",
+            "0x056175726101014a41aafa909047176ac6b556fd44ee9988676a40b2e4eeea089b19a246725f0e6b41dd0d5d1ef2621424f4b1fd22dd46157f80536fc85b8868b034cb6c3fab8a"
+          ]
+        }
+      }
+    },
+    {
+      "hash": "0x52b9be9c3af8b59dc18a98c28523f259c764503882c4b51196202875a42ee278",
+      "header": {
+        "parentHash": "0x452b805040025a6a639e43fe58e424f7b71c289e7f3d5957d4ca3046c929fa35",
+        "number": "0x6",
+        "stateRoot": "0x0c2d4a68d272caf5e6291ace59f78b1b53af6b34c836503fa0fce986deca821c",
+        "extrinsicsRoot": "0xf2cf73380f406afd7a8fb75d5554c6f8eae0fc9037e3593afe3bfdbc7479bb33",
+        "digest": {
+          "logs": [
+            "0x0661757261205ce2c61100000000",
+            "0x045250535284079032a6c0ee5a07029dfbe9ee377b1341c458b362378a4b8ef71a94ba4ddae25c",
+            "0x0561757261010186286513bf4d98b48afaa38a9dd8d3838788256a9c6a6864017b3d6c18ea8232f24187f8d2888876da0a678510e6b7e4296cda1d504f2f90d34c4c33c9b21b88"
+          ]
+        }
+      }
+    },
+    {
+      "hash": "0x452b805040025a6a639e43fe58e424f7b71c289e7f3d5957d4ca3046c929fa35",
+      "header": {
+        "parentHash": "0x135722f6930089d7e90df603f9d469a983f61db0f47937a10341e659c0b2dd78",
+        "number": "0x5",
+        "stateRoot": "0x2290c6f503e4d3ec8e7e46a28e20701d5777f0bba0975f6d8c6aacd886ae2dd6",
+        "extrinsicsRoot": "0x43536899e217c7ad3d1e4b7ed956fc36293a242eedbc774604f8dcc506a27180",
+        "digest": {
+          "logs": [
+            "0x0661757261205ae2c61100000000",
+            "0x0452505352841f412723ca25ab7b0c5abc5176bfc1c16cdd58119a6132ec1b7d7deac6abbf4f54",
+            "0x0561757261010134198805dd876cf74ea24a717c5b16e544881d001d32c22db902d978c9ecf717987634773d3028497213d25613f0d272086377e57c2f26a6817faeb3c951418d"
+          ]
+        }
+      }
+    },
+    {
+      "hash": "0x135722f6930089d7e90df603f9d469a983f61db0f47937a10341e659c0b2dd78",
+      "header": {
+        "parentHash": "0x041e23af50ea55bbc7e73a5b2bcafbeb4d42d38eca29810179e806a1657dad95",
+        "number": "0x4",
+        "stateRoot": "0x2044a70a1e9fb83d0d3424555562cf984c378d3d6ebfb1b686b4da073078f603",
+        "extrinsicsRoot": "0x06f89e38d6966a5465bb8e87707fc9e66effd6f1e1f9357bdb7538a31e725207",
+        "digest": {
+          "logs": [
+            "0x06617572612058e2c61100000000",
+            "0x045250535284a9650872a7b84c5f33af1549bd24b6a79fc28e79100cf1418d8a9c9959d0df214c",
+            "0x056175726101010ef632f7cf1e2bc4655a417e5ef2e0e39d097d2c4abca05733bf73ee0d94ce3b2e7faa80f9950d9c63a979d94a0dd381ee2ec10eabbf6e2c475a617e32b2ad86"
+          ]
+        }
+      }
+    },
+    {
+      "hash": "0x041e23af50ea55bbc7e73a5b2bcafbeb4d42d38eca29810179e806a1657dad95",
+      "header": {
+        "parentHash": "0xce9fe0455a8275025200c3a9c9461d17b05f8dd3ec1dd83275c3425667150a6f",
+        "number": "0x3",
+        "stateRoot": "0x0e86deab0571dfe888893a575574c65faf95333277dc891eb20d639f1a649807",
+        "extrinsicsRoot": "0xadf8c6fc7595060d19dabaf1c267e5a39fb66e8dec1e936a766626623c6d10ce",
+        "digest": {
+          "logs": [
+            "0x06617572612056e2c61100000000",
+            "0x0452505352847add95bab0facd16845c30622b952c0c13efd53f8cb13134af9b6f37ee34da5044",
+            "0x056175726101015a4bd95e1deb5e6ef057dc3965eeaa55609084dc6155b36d16a3976c4641317e9a9ba5837c0b70f88f18b7d6d0868a1305dc3974168537df0d60819077e45483"
+          ]
+        }
+      }
+    },
+    {
+      "hash": "0xce9fe0455a8275025200c3a9c9461d17b05f8dd3ec1dd83275c3425667150a6f",
+      "header": {
+        "parentHash": "0x0404b45ce5e9ef08405c9ffe25b56732d09b7c480c12f33ad599777977586141",
+        "number": "0x2",
+        "stateRoot": "0x371b7fd09c3134eb8ba1fa59efb67f774c10fde4ede8e7a621b478abbaafacea",
+        "extrinsicsRoot": "0x79aa8031e1531300853646bb2d9aef3a6633ec8c67567e6416551b1386fe24c3",
+        "digest": {
+          "logs": [
+            "0x06617572612054e2c61100000000",
+            "0x045250535284c6a86fe1cd72caec2873060838f614737cffbb27809a3fb0eaed057444c213a83c",
+            "0x0561757261010160b31e822e79274bb6d3a4e858971232a58a90b3e2166729fddab73ad7847a621cc368931fcfeb695f1b9cd9253e670cf0186b24152d7c90de87a7be0d1c8280"
+          ]
+        }
+      }
+    }
+  ],
+  "storage_keys": {
+    "head": "0xcd710b30bd2eab0352ddcc26417aa1941b3c252fcb29d88eff4f3de5de4476c3b6ff6f7d467b87a9e8030000",
+    "code_hash": "0xcd710b30bd2eab0352ddcc26417aa194e2d1c22ba0a888147714a3487bd51c63b6ff6f7d467b87a9e8030000",
+    "code": "0xcd710b30bd2eab0352ddcc26417aa194383e6dcb39e0be0a2e6aeb8b94951ab694e1c300090558ddc1b3fffafe1d16b01dd47f5da0741846cc7533bb2387ffe8"
+  },
+  "registered_code_blake2_256": "0x94e1c300090558ddc1b3fffafe1d16b01dd47f5da0741846cc7533bb2387ffe8",
+  "registered_code_bytes": 3187841,
+  "registered_code_sha256": "6c7c301dc27a4c5c8f0cc86961de8a92f53b9bb5ead5b8935e54da94922403f1",
+  "genesis_export": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/network/1000/genesis-wasm",
+  "genesis_export_sha256": "f1c9ab0c4fb84c72dfb9deba75289ccb902b4bf74bf31cfffabaa5d99cd800fb",
+  "genesis_code_matches": true,
+  "exported_pov_source": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/povs/0xce9fe0455a8275025200c3a9c9461d17b05f8dd3ec1dd83275c3425667150a6f_2.pov",
+  "exported_pov_sha256": "e41d95079773dc545546ff4e0ac665c7b1a3f414e7396758d111bf7d68368968",
+  "exported_pov_blake2_256": "0xd60c614b99786eed132dd5380827b1db3bc3cae6658a9751f403251775bdb78f",
+  "pov_header_matches_finalized_candidate": true,
+  "pvd_relay_parent": {
+    "number": 15,
+    "hash": "0x0f0464b1debd6ba49b0b8c2e1ea9c670b883fa21fff9deaace3ae63ba09f4c1f",
+    "state_root": "0xc6a86fe1cd72caec2873060838f614737cffbb27809a3fb0eaed057444c213a8",
+    "max_pov_size": 10485760
+  },
+  "full_pvd_matches_both_relay_runtime_apis": true,
+  "validation_code_matches_candidate_relay_parent": true,
+  "runtime_api_assumption": "Included (codec index 0)",
+  "encoded_pov_bytes": 7537,
+  "wasm_file": "registered-validation.wasm",
+  "pov_file": "candidate-2.pov",
+  "scope": "Input binding via matching local finalized RPC and header ancestry; full PoV/witness validity requires enomt-pvf-check. No independent relay finality proof is claimed."
+}

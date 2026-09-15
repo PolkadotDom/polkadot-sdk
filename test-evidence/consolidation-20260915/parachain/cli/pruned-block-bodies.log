@@ -1,0 +1,9 @@
+Error: Service(Other("e-NOMT parachain requires --blocks-pruning archive"))
+2026-09-15 09:51:31 e-NOMT Parachain    
+2026-09-15 09:51:31 ✌️  version 0.0.0-cedde7d71fe    
+2026-09-15 09:51:31 ❤️  by Parity Technologies <admin@parity.io>, 2020-2026    
+2026-09-15 09:51:31 📋 Chain specification: Local Testnet    
+2026-09-15 09:51:31 🏷  Node name: friendly-run-5898    
+2026-09-15 09:51:31 👤 Role: FULL    
+2026-09-15 09:51:31 💾 Database: Nomt at /tmp/substrateZvDzs4/chains/local_testnet/dbs/full/nomt    
+2026-09-15 09:51:31 Is collating: no    

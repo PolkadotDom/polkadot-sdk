@@ -1,0 +1,19 @@
+{
+  "source": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/solo-smoke/blocks.jsonl",
+  "blocks": 21,
+  "checks": [
+    "fixture changes only state root and Aura seal",
+    "valid prefix imports through full execution",
+    "invalid state-root import exits normally with failure",
+    "failure specifically identifies computed state-root mismatch",
+    "original final block imports after rejection",
+    "replayed best hash equals exported final block",
+    "persisted final header equals source",
+    "rejected header is absent from persisted chain",
+    "replayed account state is readable",
+    "replayed state authenticates against original header root"
+  ],
+  "passed": true,
+  "final_hash": "0x3647506bcb9d8ab30b6182b49c8a9ee0074cc342acb8611a255ff83445107369",
+  "state_root": "0x1f0929d64977e0818f1a75ef57d652f3c3405b0d3a341ee727ecd5219642d3ad"
+}

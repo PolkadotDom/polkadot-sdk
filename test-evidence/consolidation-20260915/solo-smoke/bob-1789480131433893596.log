@@ -1,0 +1,37 @@
+2026-09-15 09:48:51 e-NOMT Solo    
+2026-09-15 09:48:51 ✌️  version 0.0.0-cedde7d71fe    
+2026-09-15 09:48:51 ❤️  by Parity Technologies <admin@parity.io>, 2017-2026    
+2026-09-15 09:48:51 📋 Chain specification: e-NOMT Solo Local    
+2026-09-15 09:48:51 🏷  Node name: Bob    
+2026-09-15 09:48:51 👤 Role: AUTHORITY    
+2026-09-15 09:48:51 💾 Database: Nomt at /home/dom/.cache/enomt-consolidation-20260915/qualification-02/solo-smoke/bob/chains/enomt_solo_local/dbs/full/nomt    
+2026-09-15 09:48:51 Reading uncanonicalized journal #7 (0xbef7c1fe69b07c688b205bf8a101159d4466f26a6d287b88117be47002fe8686)    
+2026-09-15 09:48:51 Finished reading uncanonicalized journal, 10 entries    
+2026-09-15 09:49:01 Creating transaction pool txpool_type=ForkAware ready=Limit { count: 8192, total_bytes: 20971520 } future=Limit { count: 819, total_bytes: 2097152 }
+2026-09-15 09:49:01 Gap sync body policy: All    
+2026-09-15 09:49:01 Local node identity is: 12D3KooWLdJAwPtyQ5RFnr9wGXsQzpf3P2SeqFbYkqbfVehLu4Ns    
+2026-09-15 09:49:01 Running litep2p network backend    
+2026-09-15 09:49:02 🔍 Discovered new external address for our node: /ip4/127.0.0.1/tcp/30338/p2p/12D3KooWLdJAwPtyQ5RFnr9wGXsQzpf3P2SeqFbYkqbfVehLu4Ns    
+2026-09-15 09:49:06 💻 Operating system: linux    
+2026-09-15 09:49:06 💻 CPU architecture: x86_64    
+2026-09-15 09:49:06 💻 Target environment: gnu    
+2026-09-15 09:49:06 💻 CPU: Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz    
+2026-09-15 09:49:06 💻 CPU cores: 4    
+2026-09-15 09:49:06 💻 Memory: 15975MB    
+2026-09-15 09:49:06 💻 Kernel: 6.18.33.2-microsoft-standard-WSL2    
+2026-09-15 09:49:06 💻 Linux distribution: Ubuntu 22.04.1 LTS    
+2026-09-15 09:49:06 💻 Virtual machine: yes    
+2026-09-15 09:49:06 📦 Highest known block at #17    
+2026-09-15 09:49:06 Running JSON-RPC server: addr=127.0.0.1:9958,[::1]:9958    
+2026-09-15 09:49:11 💤 Idle (1 peers), best: #17 (0xbad2…e5cb), finalized #15 (0x66b3…89e9), ⬇ 0.9kiB/s ⬆ 0.8kiB/s    
+2026-09-15 09:49:13 🏆 Imported #18 (0xbad2…e5cb → 0xb621…b20e)    
+2026-09-15 09:49:16 💤 Idle (1 peers), best: #18 (0xb621…b20e), finalized #16 (0x7e61…c2cf), ⬇ 0.7kiB/s ⬆ 0.5kiB/s    
+2026-09-15 09:49:18 🙌 Starting consensus session on top of parent 0xb621e0acb7b950c749c2690a5532af0663b0ef38852c0deca0a4a2dfb2f2b20e (#18)    
+2026-09-15 09:49:18 🎁 Prepared block for proposing at 19 (593 ms) hash: 0xe03d102b8071d949e845aa9b0d62f4db09f2f6a87d6b9a0c43d673f59c4f1939; parent_hash: 0xb621…b20e; end: NoMoreTransactions; extrinsics_count: 1    
+2026-09-15 09:49:18 🔖 Pre-sealed block for proposal at 19. Hash now 0x904f93ebd6b4f1e95b0e0cbd65cbdf4c7cf79caa782a82d99cf55bd1fa13687d, previously 0xe03d102b8071d949e845aa9b0d62f4db09f2f6a87d6b9a0c43d673f59c4f1939.    
+2026-09-15 09:49:18 🏆 Imported #19 (0xb621…b20e → 0x904f…687d)    
+2026-09-15 09:49:21 💤 Idle (1 peers), best: #19 (0x904f…687d), finalized #17 (0xbad2…e5cb), ⬇ 0.5kiB/s ⬆ 0.6kiB/s    
+2026-09-15 09:49:25 🏆 Imported #20 (0x904f…687d → 0xe53a…3b67)    
+2026-09-15 09:49:26 Essential task `txpool-background` failed. Shutting down service.    
+2026-09-15 09:49:26 GRANDPA voter error: safety invariant has been violated: `voter_commands_rx` was closed.    
+2026-09-15 09:49:26 Essential task `grandpa-voter` failed. Shutting down service.    

@@ -1,0 +1,482 @@
+{
+  "passed": true,
+  "created_utc": "2026-09-15T13:51:25Z",
+  "plan": {
+    "out": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain",
+    "run": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+    "bin_dir": "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+    "retention": 256,
+    "timeout_per_wait_seconds": 1200,
+    "environment": {
+      "ENOMT_PARA_BIN_DIR": "/home/dom/.cache/enomt-consolidation-20260915/para-bin"
+    },
+    "commands": [
+      {
+        "name": "tools",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/setup-tools.py",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin"
+        ]
+      },
+      {
+        "name": "sandbox",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/verify-sandbox.py",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--out",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/sandbox"
+        ]
+      },
+      {
+        "name": "cli",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/verify-cli.py",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--out",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/cli"
+        ]
+      },
+      {
+        "name": "build-before",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/record-build.py",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--out",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/build-before.json"
+        ]
+      },
+      {
+        "name": "launch",
+        "argv": [
+          "bash",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/launch.sh",
+          "--out",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+          "--retention",
+          "256"
+        ]
+      },
+      {
+        "name": "process-before",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/verify-processes.py",
+          "--run",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--out",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/process-before.json"
+        ]
+      },
+      {
+        "name": "network",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/verify-network.py",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--out",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/network",
+          "--timeout",
+          "1200"
+        ]
+      },
+      {
+        "name": "pvf-bind",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/bind-pvf-inputs.py",
+          "--run",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--out",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/pvf-inputs",
+          "--block",
+          "2"
+        ]
+      },
+      {
+        "name": "pvf-replay",
+        "argv": [
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin/enomt-pvf-check",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/pvf-inputs/registered-validation.wasm",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/pvf-inputs/candidate-2.pov",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/pvf-result.json"
+        ]
+      },
+      {
+        "name": "restart-clean",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/restart-network.py",
+          "--run",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--mode",
+          "clean",
+          "--timeout",
+          "1200"
+        ]
+      },
+      {
+        "name": "restart-kill",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/restart-network.py",
+          "--run",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--mode",
+          "kill",
+          "--timeout",
+          "1200"
+        ]
+      },
+      {
+        "name": "process-after",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/verify-processes.py",
+          "--run",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--out",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/process-after.json"
+        ]
+      },
+      {
+        "name": "build-after",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/record-build.py",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--out",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/build-after.json"
+        ]
+      },
+      {
+        "name": "stop",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/stop-network.py",
+          "--run",
+          "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+          "--bin-dir",
+          "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+          "--timeout",
+          "60"
+        ]
+      }
+    ],
+    "required_results": {
+      "sandbox_checks": 4,
+      "cli_guards": 4,
+      "network_checks": 14,
+      "pvf_positive": 3,
+      "pvf_rejections": 11,
+      "restart_modes": [
+        "clean",
+        "kill"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "name": "tools",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/setup-tools.py",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/tools.log",
+      "exit_code": 0,
+      "seconds": 0.916,
+      "log_sha256": "4205504fafc3624915f0bac11544dcf660bd6f008258f9f0dfd2ea06938a1338"
+    },
+    {
+      "name": "sandbox",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/verify-sandbox.py",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--out",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/sandbox"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/sandbox.log",
+      "exit_code": 0,
+      "seconds": 0.114,
+      "log_sha256": "99bf483a146704b3b3dba19e13d21f9c81ddc17300aa9981133b7c1bebdf5949"
+    },
+    {
+      "name": "cli",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/verify-cli.py",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--out",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/cli"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/cli.log",
+      "exit_code": 0,
+      "seconds": 4.234,
+      "log_sha256": "5abad314248ccd3b23b5481575e64688ea7c7587e4aacc757a0e28df92675460"
+    },
+    {
+      "name": "build-before",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/record-build.py",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--out",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/build-before.json"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/build-before.log",
+      "exit_code": 0,
+      "seconds": 11.443,
+      "log_sha256": "37ffcd4758be7f73dc52058c3d6b401289c39ecd9658559c7ed800f50700b364"
+    },
+    {
+      "name": "process-before",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/verify-processes.py",
+        "--run",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--out",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/process-before.json"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/process-before.log",
+      "exit_code": 0,
+      "seconds": 3.022,
+      "log_sha256": "8a2945c5abe7282196bb7f29469e438141b436e82c81c49daea938575c57ebd5"
+    },
+    {
+      "name": "network",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/verify-network.py",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--out",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/network",
+        "--timeout",
+        "1200"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/network.log",
+      "exit_code": 0,
+      "seconds": 157.871,
+      "log_sha256": "ad00586bcd5dc491e79cc088c5b9f597b3e88af6bf12ee14278cb8c17a0b6c97"
+    },
+    {
+      "name": "pvf-bind",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/bind-pvf-inputs.py",
+        "--run",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--out",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/pvf-inputs",
+        "--block",
+        "2"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/pvf-bind.log",
+      "exit_code": 0,
+      "seconds": 0.365,
+      "log_sha256": "23ac681348c6ceee4992893944f4d8255cdbf90a5aa4eafe2d08917cc57e9913"
+    },
+    {
+      "name": "pvf-replay",
+      "passed": true,
+      "argv": [
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin/enomt-pvf-check",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/pvf-inputs/registered-validation.wasm",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/pvf-inputs/candidate-2.pov",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/pvf-result.json"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/pvf-replay.log",
+      "exit_code": 0,
+      "seconds": 672.725,
+      "log_sha256": "7e46613c446d40bb18758f39386febd8e16abb482d342ba7ea46eae532f04ad6"
+    },
+    {
+      "name": "restart-clean",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/restart-network.py",
+        "--run",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--mode",
+        "clean",
+        "--timeout",
+        "1200"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/restart-clean.log",
+      "exit_code": 0,
+      "seconds": 59.017,
+      "log_sha256": "9b0a9b85216445295c4c9489a230484945375c00fc8eb1ce7a9fc346664456b4"
+    },
+    {
+      "name": "restart-kill",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/restart-network.py",
+        "--run",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--mode",
+        "kill",
+        "--timeout",
+        "1200"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/restart-kill.log",
+      "exit_code": 0,
+      "seconds": 58.938,
+      "log_sha256": "5b4c62997516282b1e9456eb35744f788754366f6302ffd51c53734589a79cf7"
+    },
+    {
+      "name": "process-after",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/verify-processes.py",
+        "--run",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--out",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/process-after.json"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/process-after.log",
+      "exit_code": 0,
+      "seconds": 3.524,
+      "log_sha256": "c7d26bf2f0e7ea21f0913036a30a584e496bdc8081a43635b53c78175267f4ad"
+    },
+    {
+      "name": "build-after",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/record-build.py",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--out",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/build-after.json"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/build-after.log",
+      "exit_code": 0,
+      "seconds": 14.566,
+      "log_sha256": "628612176d28d0083c8946e8062804bc76355f1801a30251e6903f3371c3e830"
+    },
+    {
+      "name": "stop",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/mnt/c/Users/Dom/Documents/Blockchain/polkadot-sdk/scripts/enomt-parachain/stop-network.py",
+        "--run",
+        "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+        "--bin-dir",
+        "/home/dom/.cache/enomt-consolidation-20260915/para-bin",
+        "--timeout",
+        "60"
+      ],
+      "log": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/logs/stop.log",
+      "exit_code": 0,
+      "seconds": 4.377,
+      "log_sha256": "b3964b4c957eaf21d6531abe37b77ba9c3c8f6a5a9cd4cb5411fb89c92242d36"
+    }
+  ],
+  "checks": [
+    "all fixed loopback ports were free before launch",
+    "tools completed and required evidence validated",
+    "sandbox completed and required evidence validated",
+    "cli completed and required evidence validated",
+    "build-before completed and required evidence validated",
+    "owned Zombienet launcher and four RPC endpoints are ready",
+    "process-before completed and required evidence validated",
+    "network completed and required evidence validated",
+    "pvf-bind completed and required evidence validated",
+    "pvf-replay completed and required evidence validated",
+    "restart-clean completed and required evidence validated",
+    "restart-kill completed and required evidence validated",
+    "process-after completed and required evidence validated",
+    "source revisions, changed files, lockfile, toolchain and binary hashes remained identical",
+    "build-after completed and required evidence validated"
+  ],
+  "cleanup": {
+    "passed": true,
+    "attempted": true,
+    "launcher_exit_code": 0,
+    "result_file": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/stop-result.json"
+  },
+  "launcher_pid": 16509,
+  "launcher_identity": {
+    "pid": 16509,
+    "start_ticks": "139664",
+    "exe": "/home/dom/.cache/enomt-consolidation-20260915/para-bin/zombienet",
+    "argv_hash": "fa54aae9837e663e58b4d3a720cafefd23d93e1149e794c82f6c05c7bda7b2e9"
+  },
+  "restart-clean_result": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/restart-clean-1789481203853886002/restart-result.json",
+  "restart-kill_result": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/restart-kill-1789481262908366692/restart-result.json",
+  "qualification_checks_passed": true,
+  "launcher_log_sha256": "dc4efea52667683d94888472b0b592b0d9355956e9af41403792312bc3767ea3",
+  "finished_utc": "2026-09-15T14:09:04Z"
+}

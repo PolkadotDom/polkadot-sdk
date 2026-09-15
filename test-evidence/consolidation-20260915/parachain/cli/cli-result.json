@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "case": "alternate-database",
+      "exit_code": 1,
+      "guard": "This parachain requires --database nomt"
+    },
+    {
+      "case": "warp-sync",
+      "exit_code": 1,
+      "guard": "e-NOMT parachain requires --sync full"
+    },
+    {
+      "case": "archive-state",
+      "exit_code": 1,
+      "guard": "Use constrained state pruning for e-NOMT"
+    },
+    {
+      "case": "pruned-block-bodies",
+      "exit_code": 1,
+      "guard": "e-NOMT parachain requires --blocks-pruning archive"
+    }
+  ]
+}

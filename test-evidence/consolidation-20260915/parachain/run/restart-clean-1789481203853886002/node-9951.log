@@ -1,0 +1,71 @@
+2026-09-15 10:06:45 e-NOMT Parachain    
+2026-09-15 10:06:45 ✌️  version 0.0.0-cedde7d71fe    
+2026-09-15 10:06:45 ❤️  by Parity Technologies <admin@parity.io>, 2020-2026    
+2026-09-15 10:06:45 📋 Chain specification: Local Testnet    
+2026-09-15 10:06:45 🏷  Node name: follower    
+2026-09-15 10:06:45 👤 Role: FULL    
+2026-09-15 10:06:45 💾 Database: Nomt at /home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/network/follower/data/chains/local_testnet/dbs/full/nomt    
+CLI parameter `--execution` has no effect anymore and will be removed in the future!
+2026-09-15 10:06:46 Is collating: no    
+2026-09-15 10:06:46 [Parachain] Reading uncanonicalized journal #0 (0x25607f6f3c23f7d66da7a2859c1f2000c6e002286da0672ee1ac6816e71a5183)    
+2026-09-15 10:06:47 [Parachain] Finished reading uncanonicalized journal, 64 entries    
+2026-09-15 10:06:47 [Parachain] Creating transaction pool txpool_type=ForkAware ready=Limit { count: 8192, total_bytes: 20971520 } future=Limit { count: 819, total_bytes: 2097152 }
+2026-09-15 10:06:47 [Parachain] Trying to connect to next external relaychain node. attempt=0 index=0 url="ws://127.0.0.1:9945/"
+2026-09-15 10:06:47 [Relaychain] 〽️ Prometheus exporter started at 127.0.0.1:41189    
+2026-09-15 10:06:47 [Relaychain] failed to install ring CryptoProvider for rustls, another provider might be installed: CryptoProvider { cipher_suites: [TLS13_AES_256_GCM_SHA384, TLS13_AES_128_GCM_SHA256, TLS13_CHACHA20_POLY1305_SHA256, TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256], kx_groups: [X25519, secp256r1, secp384r1], signature_verification_algorithms: WebPkiSupportedAlgorithms { all: [ .. ], mapping: [ECDSA_NISTP384_SHA384, ECDSA_NISTP256_SHA256, ED25519, RSA_PSS_SHA512, RSA_PSS_SHA384, RSA_PSS_SHA256, RSA_PKCS1_SHA512, RSA_PKCS1_SHA384, RSA_PKCS1_SHA256] }, secure_random: Ring, key_provider: Ring }    
+2026-09-15 10:06:47 [Relaychain] Local node identity is: 12D3KooWBSM81SDVLzpb2XAnKUJSnrkpYnARDp5f9UPf67QKsK3F    
+2026-09-15 10:06:47 [Relaychain] Running litep2p network backend    
+2026-09-15 10:06:47 [Relaychain] WebRTC certhash: uEiCP7cESAJZNGJLso0q4LKDpOK9NAvvQJ_hBpLhVuu8OLQ    
+2026-09-15 10:06:47 [Relaychain] Loaded persisted AddrCache with 2 authority ids.    
+2026-09-15 10:06:47 [Relaychain] Successfully persisted AddrCache on disk    
+2026-09-15 10:06:48 [Relaychain] Received imported block via RPC: #143 (0x333c…17f6 -> 0x49f3…f210)
+2026-09-15 10:06:48 [Relaychain] 🔍 Discovered new external address for our node: /ip4/127.0.0.1/tcp/35527/ws/p2p/12D3KooWBSM81SDVLzpb2XAnKUJSnrkpYnARDp5f9UPf67QKsK3F    
+2026-09-15 10:06:53 [Relaychain] Received finalized block via RPC: #141 (0x6081…7506 -> 0x6510…c5a1)
+2026-09-15 10:06:54 [Relaychain] Received imported block via RPC: #144 (0x49f3…f210 -> 0x522c…befc)
+2026-09-15 10:06:57 [Relaychain] Received finalized block via RPC: #142 (0x6510…c5a1 -> 0x333c…17f6)
+2026-09-15 10:07:00 [Relaychain] Received imported block via RPC: #145 (0x522c…befc -> 0xd563…8f1c)
+2026-09-15 10:07:05 [Relaychain] Received finalized block via RPC: #143 (0x333c…17f6 -> 0x49f3…f210)
+2026-09-15 10:07:06 [Relaychain] Received imported block via RPC: #146 (0xd563…8f1c -> 0x8135…0e24)
+2026-09-15 10:07:09 [Relaychain] Received finalized block via RPC: #144 (0x49f3…f210 -> 0x522c…befc)
+2026-09-15 10:07:10 [Parachain] Gap sync body policy: All    
+2026-09-15 10:07:10 [Parachain] 🏷  Local node identity is: 12D3KooWJK7H2hcaySC9oqcUjbBU17UFvx4pkoZAfUCBBgMmWAea    
+2026-09-15 10:07:10 [Parachain] Running libp2p network backend    
+2026-09-15 10:07:10 [Parachain] local_peer_id=12D3KooWJK7H2hcaySC9oqcUjbBU17UFvx4pkoZAfUCBBgMmWAea
+2026-09-15 10:07:10 [Parachain] 💻 Operating system: linux    
+2026-09-15 10:07:10 [Parachain] 💻 CPU architecture: x86_64    
+2026-09-15 10:07:10 [Parachain] 💻 Target environment: gnu    
+2026-09-15 10:07:10 [Parachain] 💻 CPU: Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz    
+2026-09-15 10:07:10 [Parachain] 💻 CPU cores: 4    
+2026-09-15 10:07:10 [Parachain] 💻 Memory: 15975MB    
+2026-09-15 10:07:10 [Parachain] 💻 Kernel: 6.18.33.2-microsoft-standard-WSL2    
+2026-09-15 10:07:10 [Parachain] 💻 Linux distribution: Ubuntu 22.04.1 LTS    
+2026-09-15 10:07:10 [Parachain] 💻 Virtual machine: yes    
+2026-09-15 10:07:10 [Parachain] 📦 Highest known block at #56    
+2026-09-15 10:07:10 [Parachain] 〽️ Prometheus exporter started at 127.0.0.1:46315    
+2026-09-15 10:07:10 [Parachain] Running JSON-RPC server: addr=127.0.0.1:9951,[::1]:9951    
+2026-09-15 10:07:12 [Relaychain] Received imported block via RPC: #147 (0x8135…0e24 -> 0x52f8…c045)
+2026-09-15 10:07:15 [Parachain] 💤 Idle (1 peers), best: #56 (0xef88…44dd), finalized #54 (0xe326…cc96), ⬇ 0.7kiB/s ⬆ 0.6kiB/s    
+2026-09-15 10:07:17 [Relaychain] Received finalized block via RPC: #145 (0x522c…befc -> 0xd563…8f1c)
+2026-09-15 10:07:18 [Relaychain] Received imported block via RPC: #148 (0x52f8…c045 -> 0x6701…1710)
+2026-09-15 10:07:18 [Parachain] Update at relay chain block #148 (0x6701…1710) - backed: #57 (0x07a1…b8bc)    
+2026-09-15 10:07:18 [Parachain] 🏆 Imported #57 (0xef88…44dd → 0x07a1…b8bc)    
+2026-09-15 10:07:20 [Parachain] 💤 Idle (1 peers), best: #57 (0x07a1…b8bc), finalized #56 (0xef88…44dd), ⬇ 0.9kiB/s ⬆ 85 B/s    
+2026-09-15 10:07:21 [Relaychain] Received finalized block via RPC: #146 (0xd563…8f1c -> 0x8135…0e24)
+2026-09-15 10:07:24 [Relaychain] Received imported block via RPC: #149 (0x6701…1710 -> 0x775f…1645)
+2026-09-15 10:07:24 [Relaychain] Received imported block via RPC: #149 (0x6701…1710 -> 0x6f78…8755)
+2026-09-15 10:07:24 [Parachain] Update at relay chain block #149 (0x775f…1645) - included: #57 (0x07a1…b8bc)    
+2026-09-15 10:07:24 [Parachain] Update at relay chain block #149 (0x6f78…8755) - included: #57 (0x07a1…b8bc)    
+2026-09-15 10:07:25 [Parachain] 💤 Idle (1 peers), best: #57 (0x07a1…b8bc), finalized #56 (0xef88…44dd), ⬇ 23 B/s ⬆ 30 B/s    
+2026-09-15 10:07:29 [Relaychain] Received finalized block via RPC: #147 (0x8135…0e24 -> 0x52f8…c045)
+2026-09-15 10:07:30 [Relaychain] Received imported block via RPC: #150 (0x6f78…8755 -> 0x5560…9b79)
+2026-09-15 10:07:30 [Parachain] 💤 Idle (1 peers), best: #57 (0x07a1…b8bc), finalized #56 (0xef88…44dd), ⬇ 0.9kiB/s ⬆ 68 B/s    
+2026-09-15 10:07:30 [Parachain] 🏆 Imported #58 (0x07a1…b8bc → 0x5782…7576)    
+2026-09-15 10:07:33 [Relaychain] Received finalized block via RPC: #148 (0x52f8…c045 -> 0x6701…1710)
+2026-09-15 10:07:35 [Parachain] 💤 Idle (1 peers), best: #58 (0x5782…7576), finalized #56 (0xef88…44dd), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:07:35 [Parachain] 🆕 Imported #58 (0x07a1…b8bc → 0x392e…af9f)    
+2026-09-15 10:07:36 [Relaychain] Received imported block via RPC: #151 (0x5560…9b79 -> 0xa328…4f73)
+2026-09-15 10:07:40 [Parachain] 💤 Idle (1 peers), best: #58 (0x5782…7576), finalized #56 (0xef88…44dd), ⬇ 0 ⬆ 0    
+2026-09-15 10:07:41 [Relaychain] Received finalized block via RPC: #149 (0x6701…1710 -> 0x6f78…8755)
+2026-09-15 10:07:42 [Relaychain] Received imported block via RPC: #152 (0xa328…4f73 -> 0xb189…4ca7)
+2026-09-15 10:07:42 [Parachain] Update at relay chain block #152 (0xb189…4ca7) - backed: #58 (0xb2b3…2865)    
+2026-09-15 10:07:42 [Parachain] Parachain bootnode discovery on the relay chain DHT succeeded    

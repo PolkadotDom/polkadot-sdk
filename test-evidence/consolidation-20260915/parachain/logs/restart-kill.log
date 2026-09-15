@@ -1,0 +1,116 @@
+PASS agreed relay-finalized state before restart
+PASS original parachain processes exited
+PASS replacement process 9950 identified
+PASS replacement process 9951 identified
+PASS relay finalizes beyond both pre-restart best heights
+{
+  "passed": true,
+  "mode": "kill",
+  "original_processes": [
+    {
+      "pid": 17719,
+      "start_ticks": "229993",
+      "exe": "/home/dom/.cache/enomt-consolidation-20260915/para-bin/parachain-template-node",
+      "base_path": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/network/alice-1/data",
+      "rpc_port": 9950
+    },
+    {
+      "pid": 17720,
+      "start_ticks": "229993",
+      "exe": "/home/dom/.cache/enomt-consolidation-20260915/para-bin/parachain-template-node",
+      "base_path": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/network/follower/data",
+      "rpc_port": 9951
+    }
+  ],
+  "before": {
+    "relay_finalized_hash": "0x6f781709625f11825be16516102c11f42864193c214fe6d2e6be5ba23b0e8755",
+    "relay_finalized_number": 149,
+    "parachain_hash": "0x07a18d087ec5fc653e372cb300df3e86eef2e8516961b15d2ce9351f443eb8bc",
+    "parachain_number": 57,
+    "header": {
+      "parentHash": "0xef886cb06f5b7cc7254cba4dd28e0eff6a438d562296aa6e0eca19d1065d44dd",
+      "number": "0x39",
+      "stateRoot": "0x12e98708bfa045d16aa707d0ccad4bd5751e3d66d9461c31f12998dfc364ec68",
+      "extrinsicsRoot": "0x0cd9384898170c60bb8cae915d2aca06bedfd0e8addddc692d276c2642271d7f",
+      "digest": {
+        "logs": [
+          "0x066175726120d8e2c61100000000",
+          "0x045250535288626bbb13e2e3b2fe28965d5c2318a605466442f84264d8b9d04d371eb96b74514d02",
+          "0x056175726101016c91484b64166d61f623ef381f280fb8c11c7cc036bd4ce684a38f135046f24d796911f22eb20e0de779263df8bab4bba8a1cf71df4525d8aa57d91c08332587"
+        ]
+      }
+    },
+    "accounts": [
+      "0x01000000000000000100000000000000c0d845d416ffff0f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080",
+      "0x000000000000000001000000000000000010a5d4e80000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080"
+    ]
+  },
+  "pre_restart_best_headers": {
+    "9950": {
+      "parentHash": "0x07a18d087ec5fc653e372cb300df3e86eef2e8516961b15d2ce9351f443eb8bc",
+      "number": "0x3a",
+      "stateRoot": "0x3cbe8dcb781dd44fda6002c6f2417988c24a31f6735423183b3d935f77b2efae",
+      "extrinsicsRoot": "0x50a5a68d3d4ba17d28cc119149143328441f0e885c42983fe0f9d6b6b7fd983e",
+      "digest": {
+        "logs": [
+          "0x066175726120dae2c61100000000",
+          "0x045250535288f4129f5961a7fb20c5ab977fd0abf163fecffab6706685d0608a223e288418ea5502",
+          "0x05617572610101c0adda8b603fff302d69072ce1c77e0c52c38c06efc84b347c43d629eb69f534ab509a813a89f3d165c11e22f78d19a1c23b5bfac08a827dbebc8f5dfd6cec8e"
+        ]
+      }
+    },
+    "9951": {
+      "parentHash": "0x07a18d087ec5fc653e372cb300df3e86eef2e8516961b15d2ce9351f443eb8bc",
+      "number": "0x3a",
+      "stateRoot": "0x3cbe8dcb781dd44fda6002c6f2417988c24a31f6735423183b3d935f77b2efae",
+      "extrinsicsRoot": "0x50a5a68d3d4ba17d28cc119149143328441f0e885c42983fe0f9d6b6b7fd983e",
+      "digest": {
+        "logs": [
+          "0x066175726120dae2c61100000000",
+          "0x045250535288f4129f5961a7fb20c5ab977fd0abf163fecffab6706685d0608a223e288418ea5502",
+          "0x05617572610101c0adda8b603fff302d69072ce1c77e0c52c38c06efc84b347c43d629eb69f534ab509a813a89f3d165c11e22f78d19a1c23b5bfac08a827dbebc8f5dfd6cec8e"
+        ]
+      }
+    }
+  },
+  "minimum_new_height": 59,
+  "after": {
+    "relay_finalized_hash": "0xca5dfa91503e37dfc484fbedc4501425414f3736d31d14347d116e6cddbcbf56",
+    "relay_finalized_number": 159,
+    "parachain_hash": "0xec8463312908e4b618e551ba043da75ac451019c0bb54e3990ca824e2bb560eb",
+    "parachain_number": 59,
+    "header": {
+      "parentHash": "0xb2b395f2b8378d55bc340a64bc2faf344912eaefc99ab937de8764f433c32865",
+      "number": "0x3b",
+      "stateRoot": "0x1d9e25828284e530ca92c5033506afdc3806bb750515232831c101adf49560ed",
+      "extrinsicsRoot": "0xf7904463f2466a8bbaa625c0db6d2deb698751c554534a72bcf62dc22250c88c",
+      "digest": {
+        "logs": [
+          "0x066175726120e2e2c61100000000",
+          "0x045250535288fa9d57cfcb364a7daa506827953d611ab96d8ca46d3e7ecd511c400a7bb258927502",
+          "0x056175726101017274baea2f8598371c96cb7d9a7d4fe780c931c1a05e2272df369617a412057cfd2e5db80f7c86524a3b5841226ca0a2e31f24d4df57d6dd9a0a6586d229dc84"
+        ]
+      }
+    },
+    "accounts": [
+      "0x01000000000000000100000000000000c0d845d416ffff0f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080",
+      "0x000000000000000001000000000000000010a5d4e80000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080"
+    ]
+  },
+  "replacement_processes": [
+    {
+      "pid": 17901,
+      "start_ticks": "235699",
+      "exe": "/home/dom/.cache/enomt-consolidation-20260915/para-bin/parachain-template-node",
+      "base_path": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/network/alice-1/data",
+      "rpc_port": 9950
+    },
+    {
+      "pid": 17902,
+      "start_ticks": "235699",
+      "exe": "/home/dom/.cache/enomt-consolidation-20260915/para-bin/parachain-template-node",
+      "base_path": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/network/follower/data",
+      "rpc_port": 9951
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+2026-09-15 09:51:14 e-NOMT Solo    
+2026-09-15 09:51:14 ✌️  version 0.0.0-cedde7d71fe    
+2026-09-15 09:51:14 ❤️  by Parity Technologies <admin@parity.io>, 2017-2026    
+2026-09-15 09:51:14 📋 Chain specification: e-NOMT Solo Local    
+2026-09-15 09:51:14 🏷  Node name: ugliest-wood-4595    
+2026-09-15 09:51:14 👤 Role: FULL    
+2026-09-15 09:51:14 💾 Database: Nomt at /home/dom/.cache/enomt-consolidation-20260915/qualification-02/solo-replay/chain/chains/enomt_solo_local/dbs/full/nomt    
+2026-09-15 09:51:14 Reading uncanonicalized journal #0 (0x4e32c57337becd2f3c114aba98f247d29d0e2d7d5893061ceb8ead622231b9b1)    
+2026-09-15 09:51:14 Finished reading uncanonicalized journal, 21 entries    
+2026-09-15 09:51:24 Creating transaction pool txpool_type=ForkAware ready=Limit { count: 8192, total_bytes: 20971520 } future=Limit { count: 819, total_bytes: 2097152 }
+2026-09-15 09:51:24 Gap sync body policy: All    
+2026-09-15 09:51:24 Local node identity is: 12D3KooWBRFW3HkJCLKSWb4yG6iWRBpgNjbM4FFvNsL5T5JKTqrd    
+2026-09-15 09:51:24 Running litep2p network backend    
+2026-09-15 09:51:24 💻 Operating system: linux    
+2026-09-15 09:51:24 💻 CPU architecture: x86_64    
+2026-09-15 09:51:24 💻 Target environment: gnu    
+2026-09-15 09:51:24 💻 CPU: Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz    
+2026-09-15 09:51:24 💻 CPU cores: 4    
+2026-09-15 09:51:24 💻 Memory: 15975MB    
+2026-09-15 09:51:24 💻 Kernel: 6.18.33.2-microsoft-standard-WSL2    
+2026-09-15 09:51:24 💻 Linux distribution: Ubuntu 22.04.1 LTS    
+2026-09-15 09:51:24 💻 Virtual machine: yes    
+2026-09-15 09:51:24 📦 Highest known block at #21    
+2026-09-15 09:51:24 Running JSON-RPC server: addr=127.0.0.1:52999,[::1]:52999    
+2026-09-15 09:51:25 Essential task `txpool-background` failed. Shutting down service.    

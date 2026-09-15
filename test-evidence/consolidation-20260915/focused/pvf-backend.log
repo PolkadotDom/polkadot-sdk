@@ -1,0 +1,18 @@
+
+running 13 tests
+test nomt_backend::tests::child_storage_and_unknown_ranges_fail_closed ... ok
+test nomt_backend::tests::collision_values_and_absence_are_bound_to_key_lengths ... ok
+test nomt_backend::tests::delta_roots_match_expected_commitments_and_reject_invalid_keys ... ok
+test nomt_backend::tests::empty_prefix_requires_complete_terminal_scope ... ok
+test nomt_backend::tests::empty_state_proof_authenticates_absence_and_first_insertion ... ok
+test nomt_backend::tests::false_absence_wrong_value_and_duplicate_values_are_rejected ... ok
+test nomt_backend::tests::malformed_and_forged_collision_entries_are_rejected ... ok
+test nomt_backend::tests::nested_transactions_and_repeated_roots_use_immutable_parent ... ok
+test nomt_backend::tests::omitted_present_bytes_never_become_absence ... ok
+test nomt_backend::tests::out_of_scope_reads_and_writes_are_rejected ... ok
+test nomt_backend::tests::proof_size_is_a_protocol_bound_without_collator_estimates ... ok
+test nomt_backend::tests::values_absence_and_runtime_hash_are_authenticated ... ok
+test nomt_backend::tests::wrong_root_version_and_malformed_terminal_are_rejected ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

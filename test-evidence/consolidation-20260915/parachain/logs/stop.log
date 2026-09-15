@@ -1,0 +1,13 @@
+PASS replacement processes stopped
+PASS Zombienet launcher exited
+PASS all relay and parachain nodes in this run stopped
+{
+  "passed": true,
+  "run": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run",
+  "launcher": {
+    "pid": 16509,
+    "start_ticks": "139664",
+    "exe": "/home/dom/.cache/enomt-consolidation-20260915/para-bin/zombienet",
+    "argv_hash": "fa54aae9837e663e58b4d3a720cafefd23d93e1149e794c82f6c05c7bda7b2e9"
+  }
+}

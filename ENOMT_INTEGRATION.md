@@ -6,11 +6,11 @@ the shared storage implementation. The parachain additionally authenticates
 e-NOMT proofs inside its validation Wasm, so the relay chain can retain its
 standard database, protocol, and PVF host functions.
 
-**Consolidated verification is pending.** The September 12 results below were
-obtained on the separate standalone and parachain branches. They are historical
-evidence, not a passing result for this combined revision. Fresh results belong
-in `test-evidence/consolidation-20260915/` and must identify the tested sources
-and binaries before this status changes.
+**Consolidated verification passed on September 15, 2026.** Both chain types
+were tested against the same committed sources. See the [fresh qualification
+record](test-evidence/consolidation-20260915/README.md) for exact revisions,
+86 SDK tests, full Wasm builds, live transfers, proof rejection, replay, and
+restart results. Historical September 12 evidence remains separately labeled.
 
 This is an experimental integration with restricted development runtimes.
 Successful local tests do not establish public-mainnet compatibility, an
@@ -27,7 +27,7 @@ cd enomt-workspace
 git clone --branch enomt-integration https://github.com/PolkadotDom/enomt.git enomt
 git clone --branch enomt-integration https://github.com/PolkadotDom/polkadot-sdk.git polkadot-sdk
 cd polkadot-sdk
-git -C ../enomt checkout "$(cat ENOMT_DB_REVISION)"
+git -C ../enomt checkout "$(tr -d '\r\n' < ENOMT_DB_REVISION)"
 ```
 
 The SDK branch is [`PolkadotDom/polkadot-sdk:enomt-integration`](https://github.com/PolkadotDom/polkadot-sdk/tree/enomt-integration).
@@ -68,6 +68,10 @@ removes machine-specific sibling checkout assumptions.
 | Native database standalone verification | [`4c52e99e1595a78b22b016cbf4f33ed58b9a6669`](https://github.com/PolkadotDom/enomt/commit/4c52e99e1595a78b22b016cbf4f33ed58b9a6669) |
 | Native database parachain verification | [`8aaebf76f8db25fbe2528a9bad6b513f26740bee`](https://github.com/PolkadotDom/enomt/commit/8aaebf76f8db25fbe2528a9bad6b513f26740bee) |
 | Official SDK upstream pin | [`b07bc46ed883db53dccf87bca8313608dcde170c`](https://github.com/paritytech/polkadot-sdk/commit/b07bc46ed883db53dccf87bca8313608dcde170c) |
+| SDK history consolidation | [`cf058036b0e530cbf2b998f1abbdeb80b7cda1ba`](https://github.com/PolkadotDom/polkadot-sdk/commit/cf058036b0e530cbf2b998f1abbdeb80b7cda1ba) |
+| Native database history consolidation | [`a68bd31e32cbd436e42a6068c87e706076b19a9e`](https://github.com/PolkadotDom/enomt/commit/a68bd31e32cbd436e42a6068c87e706076b19a9e) |
+| Network qualification tooling and tested SDK source | [`cedde7d71feea9dd42d4dffdcfa4de0c23e6662c`](https://github.com/PolkadotDom/polkadot-sdk/commit/cedde7d71feea9dd42d4dffdcfa4de0c23e6662c) |
+| Shared native qualification and SDK database pin | [`447a08894b431927ed49870883d2bcaa6a49d5cd`](https://github.com/PolkadotDom/enomt/commit/447a08894b431927ed49870883d2bcaa6a49d5cd) |
 
 The native source and tests on the two earlier database branches were identical;
 their documentation and retained evidence differed. The SDK histories contain
@@ -213,9 +217,10 @@ new checkout:
 - [Parachain upstream qualification, September 12](UPSTREAM_SYNC_PARACHAIN_2026-09-12.md):
   86 focused tests, a Wasm-enabled build, 14 live network checks, three positive
   PVF replay cases, eleven rejected mutations, and clean/forced restart checks.
-- **Consolidated revision:** pending fresh qualification in
-  `test-evidence/consolidation-20260915/`. Do not relabel the historical results
-  as a consolidated run.
+- [Combined qualification, September 15](test-evidence/consolidation-20260915/README.md):
+  86 SDK tests, both Wasm-enabled builds, 30 standalone smoke and 10 replay
+  checks, 14 parachain live checks, all PVF cases, both restart modes, and
+  verified cleanup. Source and binary identities stayed unchanged.
 - [Showcase dashboard, image, and video](showcase/README.md): recorded historical
   evidence plus optional read-only local RPC observations. Serve the archived
   dashboard with `python3 showcase/serve.py --static --port 8792` and open

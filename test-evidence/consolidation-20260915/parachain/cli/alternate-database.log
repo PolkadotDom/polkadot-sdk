@@ -1,0 +1,9 @@
+Error: Service(Other("This parachain requires --database nomt"))
+2026-09-15 09:51:30 e-NOMT Parachain    
+2026-09-15 09:51:30 ✌️  version 0.0.0-cedde7d71fe    
+2026-09-15 09:51:30 ❤️  by Parity Technologies <admin@parity.io>, 2020-2026    
+2026-09-15 09:51:30 📋 Chain specification: Local Testnet    
+2026-09-15 09:51:30 🏷  Node name: dashing-mass-9468    
+2026-09-15 09:51:30 👤 Role: FULL    
+2026-09-15 09:51:30 💾 Database: ParityDb at /tmp/substrateaNXwJC/chains/local_testnet/paritydb/full    
+2026-09-15 09:51:30 Is collating: no    

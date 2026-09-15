@@ -1,0 +1,9 @@
+Error: Service(Other("Use constrained state pruning for e-NOMT, such as --state-pruning 256"))
+2026-09-15 09:51:30 e-NOMT Parachain    
+2026-09-15 09:51:30 ✌️  version 0.0.0-cedde7d71fe    
+2026-09-15 09:51:30 ❤️  by Parity Technologies <admin@parity.io>, 2020-2026    
+2026-09-15 09:51:30 📋 Chain specification: Local Testnet    
+2026-09-15 09:51:30 🏷  Node name: spotted-quilt-3604    
+2026-09-15 09:51:30 👤 Role: FULL    
+2026-09-15 09:51:30 💾 Database: Nomt at /tmp/substratew77O4e/chains/local_testnet/dbs/full/nomt    
+2026-09-15 09:51:31 Is collating: no    

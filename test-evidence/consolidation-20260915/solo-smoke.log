@@ -1,0 +1,46 @@
+PASS alternate state backend rejected
+PASS warp sync rejected
+PASS archival state rejected
+PASS block-body pruning rejected
+PASS alice RPC starts
+PASS bob RPC starts
+PASS two validators finalize
+PASS both nodes use identical genesis
+PASS signed transfer enters pool or chain
+PASS transfer finalized
+PASS follower agrees on transfer block
+PASS recipient balance increased by exact transfer
+PASS follower agrees on resulting account state
+PASS valid block reexecutes against parent state
+PASS runtime rejects forged block state root
+PASS node remains healthy after rejected block execution
+PASS read proof RPC supplies NOMT witness
+PASS read proof rejects empty storage key
+PASS read proof rejects oversized key
+PASS read proof rejects oversized key batch
+PASS node remains healthy after rejected proof requests
+verified
+PASS offline proof authenticates account against header root
+verified
+PASS offline proof authenticates missing key
+PASS offline verifier rejects forged account value
+PASS offline verifier rejects unwitnessed absence
+PASS offline verifier rejects wrong trusted root
+PASS offline verifier rejects corrupted Merkle terminal
+PASS invalid signature rejected
+PASS finalized transaction replay rejected
+PASS different transaction with spent nonce rejected
+PASS past state canonicalization window
+PASS old state pruned after finalized canonicalization
+PASS block body retained after state pruning
+PASS current state remains readable after pruning
+PASS finalized block/root agreement
+PASS bob RPC starts
+PASS killed follower restarts and finalizes
+PASS restart preserves finalized history
+PASS alice RPC starts
+PASS bob RPC starts
+PASS both nodes resume after clean restart
+PASS clean restart preserves genesis
+PASS exported finalized blocks for independent replay test
+Evidence: /home/dom/.cache/enomt-consolidation-20260915/qualification-02/solo-smoke/result.json

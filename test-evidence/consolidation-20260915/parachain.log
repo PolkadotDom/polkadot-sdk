@@ -1,0 +1,33 @@
+PASS all fixed loopback ports were free before launch
+RUN tools
+PASS tools completed and required evidence validated
+RUN sandbox
+PASS sandbox completed and required evidence validated
+RUN cli
+PASS cli completed and required evidence validated
+RUN build-before
+PASS build-before completed and required evidence validated
+PASS owned Zombienet launcher and four RPC endpoints are ready
+RUN process-before
+PASS process-before completed and required evidence validated
+RUN network
+PASS network completed and required evidence validated
+RUN pvf-bind
+PASS pvf-bind completed and required evidence validated
+RUN pvf-replay
+PASS pvf-replay completed and required evidence validated
+RUN restart-clean
+PASS restart-clean completed and required evidence validated
+RUN restart-kill
+PASS restart-kill completed and required evidence validated
+RUN process-after
+PASS process-after completed and required evidence validated
+RUN build-after
+PASS source revisions, changed files, lockfile, toolchain and binary hashes remained identical
+PASS build-after completed and required evidence validated
+RUN stop
+{
+  "passed": true,
+  "result": "/home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/qualification-result.json",
+  "cleanup_passed": true
+}

@@ -1,0 +1,688 @@
+2026-09-15 09:52:34 e-NOMT Parachain    
+2026-09-15 09:52:34 ✌️  version 0.0.0-cedde7d71fe    
+2026-09-15 09:52:34 ❤️  by Parity Technologies <admin@parity.io>, 2020-2026    
+2026-09-15 09:52:34 📋 Chain specification: Local Testnet    
+2026-09-15 09:52:34 🏷  Node name: follower    
+2026-09-15 09:52:34 👤 Role: FULL    
+2026-09-15 09:52:34 💾 Database: Nomt at /home/dom/.cache/enomt-consolidation-20260915/qualification-02/parachain/run/network/follower/data/chains/local_testnet/dbs/full/nomt    
+CLI parameter `--execution` has no effect anymore and will be removed in the future!
+2026-09-15 09:52:35 Is collating: no    
+2026-09-15 09:52:48 [Parachain] 🔨 Initializing Genesis block/state (state: 0x3534…1d74, header-hash: 0x2560…5183)    
+2026-09-15 09:52:48 [Parachain] Creating transaction pool txpool_type=ForkAware ready=Limit { count: 8192, total_bytes: 20971520 } future=Limit { count: 819, total_bytes: 2097152 }
+2026-09-15 09:52:48 [Parachain] Trying to connect to next external relaychain node. attempt=0 index=0 url="ws://127.0.0.1:9945/"
+2026-09-15 09:52:48 [Relaychain] 〽️ Prometheus exporter started at 127.0.0.1:41189    
+2026-09-15 09:52:48 [Relaychain] failed to install ring CryptoProvider for rustls, another provider might be installed: CryptoProvider { cipher_suites: [TLS13_AES_256_GCM_SHA384, TLS13_AES_128_GCM_SHA256, TLS13_CHACHA20_POLY1305_SHA256, TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256], kx_groups: [X25519, secp256r1, secp384r1], signature_verification_algorithms: WebPkiSupportedAlgorithms { all: [ .. ], mapping: [ECDSA_NISTP384_SHA384, ECDSA_NISTP256_SHA256, ED25519, RSA_PSS_SHA512, RSA_PSS_SHA384, RSA_PSS_SHA256, RSA_PKCS1_SHA512, RSA_PKCS1_SHA384, RSA_PKCS1_SHA256] }, secure_random: Ring, key_provider: Ring }    
+2026-09-15 09:52:48 [Relaychain] Local node identity is: 12D3KooWBSM81SDVLzpb2XAnKUJSnrkpYnARDp5f9UPf67QKsK3F    
+2026-09-15 09:52:48 [Relaychain] Running litep2p network backend    
+2026-09-15 09:52:48 [Relaychain] WebRTC certhash: uEiCP7cESAJZNGJLso0q4LKDpOK9NAvvQJ_hBpLhVuu8OLQ    
+2026-09-15 09:52:48 [Relaychain] Failed to load AddrCache from file, using empty instead: Failed to encode or decode AddrCache.    
+2026-09-15 09:52:48 [Relaychain] Loaded persisted AddrCache with 0 authority ids.    
+2026-09-15 09:52:48 [Relaychain] Successfully persisted AddrCache on disk    
+2026-09-15 09:52:48 [Parachain] Gap sync body policy: All    
+2026-09-15 09:52:48 [Parachain] 🏷  Local node identity is: 12D3KooWJK7H2hcaySC9oqcUjbBU17UFvx4pkoZAfUCBBgMmWAea    
+2026-09-15 09:52:48 [Parachain] Running libp2p network backend    
+2026-09-15 09:52:48 [Parachain] local_peer_id=12D3KooWJK7H2hcaySC9oqcUjbBU17UFvx4pkoZAfUCBBgMmWAea
+2026-09-15 09:52:48 [Parachain] 💻 Operating system: linux    
+2026-09-15 09:52:48 [Parachain] 💻 CPU architecture: x86_64    
+2026-09-15 09:52:48 [Parachain] 💻 Target environment: gnu    
+2026-09-15 09:52:48 [Parachain] 💻 CPU: Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz    
+2026-09-15 09:52:48 [Parachain] 💻 CPU cores: 4    
+2026-09-15 09:52:48 [Parachain] 💻 Memory: 15975MB    
+2026-09-15 09:52:48 [Parachain] 💻 Kernel: 6.18.33.2-microsoft-standard-WSL2    
+2026-09-15 09:52:48 [Parachain] 💻 Linux distribution: Ubuntu 22.04.1 LTS    
+2026-09-15 09:52:48 [Parachain] 💻 Virtual machine: yes    
+2026-09-15 09:52:48 [Parachain] 📦 Highest known block at #0    
+2026-09-15 09:52:48 [Parachain] 〽️ Prometheus exporter started at 127.0.0.1:46315    
+2026-09-15 09:52:48 [Parachain] Running JSON-RPC server: addr=127.0.0.1:9951,[::1]:9951    
+2026-09-15 09:52:49 [Relaychain] 🔍 Discovered new external address for our node: /ip4/127.0.0.1/tcp/35527/ws/p2p/12D3KooWBSM81SDVLzpb2XAnKUJSnrkpYnARDp5f9UPf67QKsK3F    
+2026-09-15 09:52:52 [Relaychain] Received finalized block via RPC: #1 (0x204d…53b2 -> 0x72f5…bac3)
+2026-09-15 09:52:53 [Parachain] 💤 Idle (1 peers), best: #0 (0x2560…5183), finalized #0 (0x2560…5183), ⬇ 0.9kiB/s ⬆ 0.9kiB/s    
+2026-09-15 09:52:54 [Relaychain] Received imported block via RPC: #4 (0x261b…c3c7 -> 0x98ea…7299)
+2026-09-15 09:52:54 [Parachain] Parachain bootnode discovery on the relay chain DHT succeeded    
+2026-09-15 09:52:56 [Relaychain] Received finalized block via RPC: #2 (0x72f5…bac3 -> 0xe5d8…ba5b)
+2026-09-15 09:52:58 [Parachain] 💤 Idle (1 peers), best: #0 (0x2560…5183), finalized #0 (0x2560…5183), ⬇ 53 B/s ⬆ 53 B/s    
+2026-09-15 09:53:00 [Relaychain] Received imported block via RPC: #5 (0x98ea…7299 -> 0x350a…e3dc)
+2026-09-15 09:53:03 [Parachain] 💤 Idle (1 peers), best: #0 (0x2560…5183), finalized #0 (0x2560…5183), ⬇ 66 B/s ⬆ 66 B/s    
+2026-09-15 09:53:04 [Relaychain] Received finalized block via RPC: #3 (0xe5d8…ba5b -> 0x261b…c3c7)
+2026-09-15 09:53:06 [Relaychain] Received imported block via RPC: #6 (0x350a…e3dc -> 0x72ab…31bb)
+2026-09-15 09:53:06 [Relaychain] Received imported block via RPC: #6 (0x350a…e3dc -> 0x2437…fa47)
+2026-09-15 09:53:08 [Relaychain] Received finalized block via RPC: #4 (0x261b…c3c7 -> 0x98ea…7299)
+2026-09-15 09:53:08 [Parachain] 💤 Idle (1 peers), best: #0 (0x2560…5183), finalized #0 (0x2560…5183), ⬇ 0 ⬆ 0    
+2026-09-15 09:53:12 [Relaychain] Received imported block via RPC: #7 (0x72ab…31bb -> 0x65c1…4e2a)
+2026-09-15 09:53:13 [Parachain] 💤 Idle (1 peers), best: #0 (0x2560…5183), finalized #0 (0x2560…5183), ⬇ 0 ⬆ 0    
+2026-09-15 09:53:16 [Relaychain] Received finalized block via RPC: #5 (0x98ea…7299 -> 0x350a…e3dc)
+2026-09-15 09:53:18 [Relaychain] Received imported block via RPC: #8 (0x65c1…4e2a -> 0x28d6…d55a)
+2026-09-15 09:53:18 [Relaychain] Received imported block via RPC: #8 (0x65c1…4e2a -> 0x0905…52f7)
+2026-09-15 09:53:18 [Parachain] 💤 Idle (1 peers), best: #0 (0x2560…5183), finalized #0 (0x2560…5183), ⬇ 43 B/s ⬆ 36 B/s    
+2026-09-15 09:53:20 [Relaychain] Received finalized block via RPC: #6 (0x350a…e3dc -> 0x72ab…31bb)
+2026-09-15 09:53:23 [Parachain] 💤 Idle (1 peers), best: #0 (0x2560…5183), finalized #0 (0x2560…5183), ⬇ 23 B/s ⬆ 30 B/s    
+2026-09-15 09:53:24 [Relaychain] Received imported block via RPC: #9 (0x28d6…d55a -> 0x261a…d2a8)
+2026-09-15 09:53:28 [Relaychain] Received finalized block via RPC: #7 (0x72ab…31bb -> 0x65c1…4e2a)
+2026-09-15 09:53:28 [Parachain] 💤 Idle (1 peers), best: #0 (0x2560…5183), finalized #0 (0x2560…5183), ⬇ 0 ⬆ 0    
+2026-09-15 09:53:30 [Relaychain] Received imported block via RPC: #10 (0x261a…d2a8 -> 0x63fb…86ee)
+2026-09-15 09:53:32 [Relaychain] Received finalized block via RPC: #8 (0x65c1…4e2a -> 0x28d6…d55a)
+2026-09-15 09:53:33 [Parachain] 💤 Idle (1 peers), best: #0 (0x2560…5183), finalized #0 (0x2560…5183), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:53:36 [Relaychain] Received imported block via RPC: #11 (0x63fb…86ee -> 0x8101…ca2b)
+2026-09-15 09:53:36 [Relaychain] Received imported block via RPC: #11 (0x63fb…86ee -> 0x3d21…7af5)
+2026-09-15 09:53:38 [Parachain] 💤 Idle (1 peers), best: #0 (0x2560…5183), finalized #0 (0x2560…5183), ⬇ 0 ⬆ 0    
+2026-09-15 09:53:40 [Parachain] 🏆 Imported #1 (0x2560…5183 → 0x3902…89e6)    
+2026-09-15 09:53:40 [Relaychain] Received finalized block via RPC: #9 (0x28d6…d55a -> 0x261a…d2a8)
+2026-09-15 09:53:42 [Relaychain] Received imported block via RPC: #12 (0x3d21…7af5 -> 0xd989…4b0a)
+2026-09-15 09:53:43 [Parachain] 💤 Idle (1 peers), best: #1 (0x3902…89e6), finalized #0 (0x2560…5183), ⬇ 1.5kiB/s ⬆ 64 B/s    
+2026-09-15 09:53:43 [Parachain] 🆕 Imported #1 (0x2560…5183 → 0x0404…6141)    
+2026-09-15 09:53:44 [Relaychain] Received finalized block via RPC: #10 (0x261a…d2a8 -> 0x63fb…86ee)
+2026-09-15 09:53:48 [Relaychain] Received imported block via RPC: #13 (0xd989…4b0a -> 0x63ad…21b1)
+2026-09-15 09:53:48 [Relaychain] Received imported block via RPC: #13 (0xd989…4b0a -> 0x8afa…7111)
+2026-09-15 09:53:48 [Parachain] Update at relay chain block #13 (0x63ad…21b1) - backed: #1 (0x0404…6141)    
+2026-09-15 09:53:48 [Parachain] Update at relay chain block #13 (0x8afa…7111) - backed: #1 (0x0404…6141)    
+2026-09-15 09:53:48 [Parachain] 💤 Idle (1 peers), best: #1 (0x3902…89e6), finalized #0 (0x2560…5183), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:53:52 [Relaychain] Received finalized block via RPC: #11 (0x63fb…86ee -> 0x3d21…7af5)
+2026-09-15 09:53:53 [Parachain] 💤 Idle (1 peers), best: #1 (0x3902…89e6), finalized #0 (0x2560…5183), ⬇ 53 B/s ⬆ 53 B/s    
+2026-09-15 09:53:54 [Relaychain] Received imported block via RPC: #14 (0x63ad…21b1 -> 0xd2fc…42cb)
+2026-09-15 09:53:54 [Parachain] Update at relay chain block #14 (0xd2fc…42cb) - included: #1 (0x0404…6141)    
+2026-09-15 09:53:54 [Parachain] ♻️  Reorg on #1,0x3902…89e6 to #1,0x0404…6141, common ancestor #0,0x2560…5183    
+2026-09-15 09:53:54 [Relaychain] Received imported block via RPC: #14 (0x63ad…21b1 -> 0x021b…aa1a)
+2026-09-15 09:53:54 [Parachain] Update at relay chain block #14 (0x021b…aa1a) - included: #1 (0x0404…6141)    
+2026-09-15 09:53:56 [Relaychain] Received finalized block via RPC: #12 (0x3d21…7af5 -> 0xd989…4b0a)
+2026-09-15 09:53:58 [Parachain] 💤 Idle (1 peers), best: #1 (0x0404…6141), finalized #0 (0x2560…5183), ⬇ 0 ⬆ 0    
+2026-09-15 09:54:00 [Relaychain] Received imported block via RPC: #15 (0xd2fc…42cb -> 0x0f04…4c1f)
+2026-09-15 09:54:03 [Parachain] 💤 Idle (1 peers), best: #1 (0x0404…6141), finalized #0 (0x2560…5183), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:54:04 [Relaychain] Received finalized block via RPC: #13 (0xd989…4b0a -> 0x63ad…21b1)
+2026-09-15 09:54:05 [Parachain] 🏆 Imported #2 (0x0404…6141 → 0xce9f…0a6f)    
+2026-09-15 09:54:06 [Relaychain] Received imported block via RPC: #16 (0x0f04…4c1f -> 0x8f44…c16f)
+2026-09-15 09:54:06 [Parachain] Update at relay chain block #16 (0x8f44…c16f) - backed: #2 (0xce9f…0a6f)    
+2026-09-15 09:54:08 [Relaychain] Received finalized block via RPC: #14 (0x63ad…21b1 -> 0xd2fc…42cb)
+2026-09-15 09:54:08 [Parachain] 💤 Idle (1 peers), best: #2 (0xce9f…0a6f), finalized #1 (0x0404…6141), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:54:12 [Relaychain] Received imported block via RPC: #17 (0x8f44…c16f -> 0xdf0c…796c)
+2026-09-15 09:54:12 [Parachain] Update at relay chain block #17 (0xdf0c…796c) - included: #2 (0xce9f…0a6f)    
+2026-09-15 09:54:13 [Parachain] 💤 Idle (1 peers), best: #2 (0xce9f…0a6f), finalized #1 (0x0404…6141), ⬇ 0 ⬆ 0    
+2026-09-15 09:54:16 [Relaychain] Received finalized block via RPC: #15 (0xd2fc…42cb -> 0x0f04…4c1f)
+2026-09-15 09:54:17 [Parachain] 🏆 Imported #3 (0xce9f…0a6f → 0x041e…ad95)    
+2026-09-15 09:54:18 [Relaychain] Received imported block via RPC: #18 (0xdf0c…796c -> 0xa90a…1f41)
+2026-09-15 09:54:18 [Parachain] Update at relay chain block #18 (0xa90a…1f41) - backed: #3 (0x041e…ad95)    
+2026-09-15 09:54:18 [Parachain] 💤 Idle (1 peers), best: #3 (0x041e…ad95), finalized #1 (0x0404…6141), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 09:54:20 [Relaychain] Received finalized block via RPC: #16 (0x0f04…4c1f -> 0x8f44…c16f)
+2026-09-15 09:54:23 [Parachain] 💤 Idle (1 peers), best: #3 (0x041e…ad95), finalized #1 (0x0404…6141), ⬇ 0 ⬆ 0    
+2026-09-15 09:54:24 [Relaychain] Received imported block via RPC: #19 (0xa90a…1f41 -> 0xceec…916e)
+2026-09-15 09:54:24 [Parachain] Update at relay chain block #19 (0xceec…916e) - included: #3 (0x041e…ad95)    
+2026-09-15 09:54:28 [Relaychain] Received finalized block via RPC: #17 (0x8f44…c16f -> 0xdf0c…796c)
+2026-09-15 09:54:28 [Parachain] 💤 Idle (1 peers), best: #3 (0x041e…ad95), finalized #2 (0xce9f…0a6f), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:54:29 [Parachain] 🏆 Imported #4 (0x041e…ad95 → 0x1357…dd78)    
+2026-09-15 09:54:30 [Relaychain] Received imported block via RPC: #20 (0xceec…916e -> 0xa3de…2872)
+2026-09-15 09:54:30 [Parachain] Update at relay chain block #20 (0xa3de…2872) - backed: #4 (0x1357…dd78)    
+2026-09-15 09:54:32 [Relaychain] Received finalized block via RPC: #18 (0xdf0c…796c -> 0xa90a…1f41)
+2026-09-15 09:54:33 [Parachain] 💤 Idle (1 peers), best: #4 (0x1357…dd78), finalized #2 (0xce9f…0a6f), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:54:36 [Relaychain] Received imported block via RPC: #21 (0xa3de…2872 -> 0x66a9…5afc)
+2026-09-15 09:54:36 [Parachain] Update at relay chain block #21 (0x66a9…5afc) - included: #4 (0x1357…dd78)    
+2026-09-15 09:54:38 [Parachain] 💤 Idle (1 peers), best: #4 (0x1357…dd78), finalized #2 (0xce9f…0a6f), ⬇ 0 ⬆ 0    
+2026-09-15 09:54:40 [Relaychain] Received finalized block via RPC: #19 (0xa90a…1f41 -> 0xceec…916e)
+2026-09-15 09:54:41 [Parachain] 🏆 Imported #5 (0x1357…dd78 → 0x452b…fa35)    
+2026-09-15 09:54:42 [Relaychain] Received imported block via RPC: #22 (0x66a9…5afc -> 0xfce7…0b69)
+2026-09-15 09:54:42 [Parachain] Update at relay chain block #22 (0xfce7…0b69) - backed: #5 (0x452b…fa35)    
+2026-09-15 09:54:43 [Parachain] 💤 Idle (1 peers), best: #5 (0x452b…fa35), finalized #3 (0x041e…ad95), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:54:44 [Relaychain] Received finalized block via RPC: #20 (0xceec…916e -> 0xa3de…2872)
+2026-09-15 09:54:48 [Relaychain] Received imported block via RPC: #23 (0xfce7…0b69 -> 0xadb7…96a6)
+2026-09-15 09:54:48 [Parachain] Update at relay chain block #23 (0xadb7…96a6) - included: #5 (0x452b…fa35)    
+2026-09-15 09:54:48 [Parachain] 💤 Idle (1 peers), best: #5 (0x452b…fa35), finalized #3 (0x041e…ad95), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:54:52 [Relaychain] Received finalized block via RPC: #21 (0xa3de…2872 -> 0x66a9…5afc)
+2026-09-15 09:54:53 [Parachain] 🏆 Imported #6 (0x452b…fa35 → 0x52b9…e278)    
+2026-09-15 09:54:53 [Parachain] 💤 Idle (1 peers), best: #6 (0x52b9…e278), finalized #4 (0x1357…dd78), ⬇ 0.9kiB/s ⬆ 85 B/s    
+2026-09-15 09:54:54 [Relaychain] Received imported block via RPC: #24 (0xadb7…96a6 -> 0x832a…22bf)
+2026-09-15 09:54:54 [Parachain] Update at relay chain block #24 (0x832a…22bf) - backed: #6 (0x52b9…e278)    
+2026-09-15 09:54:54 [Relaychain] Received imported block via RPC: #24 (0xadb7…96a6 -> 0xece3…1dbf)
+2026-09-15 09:54:54 [Parachain] Update at relay chain block #24 (0xece3…1dbf) - backed: #6 (0x52b9…e278)    
+2026-09-15 09:54:56 [Relaychain] Received finalized block via RPC: #22 (0x66a9…5afc -> 0xfce7…0b69)
+2026-09-15 09:54:58 [Parachain] 💤 Idle (1 peers), best: #6 (0x52b9…e278), finalized #4 (0x1357…dd78), ⬇ 0 ⬆ 0    
+2026-09-15 09:55:00 [Relaychain] Received imported block via RPC: #25 (0x832a…22bf -> 0xcf3f…998c)
+2026-09-15 09:55:00 [Parachain] Update at relay chain block #25 (0xcf3f…998c) - included: #6 (0x52b9…e278)    
+2026-09-15 09:55:03 [Parachain] 💤 Idle (1 peers), best: #6 (0x52b9…e278), finalized #4 (0x1357…dd78), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:55:04 [Relaychain] Received finalized block via RPC: #23 (0xfce7…0b69 -> 0xadb7…96a6)
+2026-09-15 09:55:06 [Relaychain] Received imported block via RPC: #26 (0xcf3f…998c -> 0x8d93…2bed)
+2026-09-15 09:55:06 [Parachain] Update at relay chain block #26 (0x8d93…2bed) - backed: #7 (0xd305…79e1)    
+2026-09-15 09:55:06 [Parachain] 🏆 Imported #7 (0x52b9…e278 → 0xd305…79e1)    
+2026-09-15 09:55:08 [Relaychain] Received finalized block via RPC: #24 (0xadb7…96a6 -> 0x832a…22bf)
+2026-09-15 09:55:08 [Parachain] 💤 Idle (1 peers), best: #7 (0xd305…79e1), finalized #5 (0x452b…fa35), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 09:55:12 [Relaychain] Received imported block via RPC: #27 (0x8d93…2bed -> 0xdeb7…7f70)
+2026-09-15 09:55:12 [Parachain] Update at relay chain block #27 (0xdeb7…7f70) - included: #7 (0xd305…79e1)    
+2026-09-15 09:55:13 [Parachain] 💤 Idle (1 peers), best: #7 (0xd305…79e1), finalized #5 (0x452b…fa35), ⬇ 0 ⬆ 0    
+2026-09-15 09:55:16 [Relaychain] Received finalized block via RPC: #25 (0x832a…22bf -> 0xcf3f…998c)
+2026-09-15 09:55:18 [Relaychain] Received imported block via RPC: #28 (0xdeb7…7f70 -> 0x8cf8…cb22)
+2026-09-15 09:55:18 [Parachain] Update at relay chain block #28 (0x8cf8…cb22) - backed: #8 (0x3aab…addd)    
+2026-09-15 09:55:18 [Parachain] 🏆 Imported #8 (0xd305…79e1 → 0x3aab…addd)    
+2026-09-15 09:55:18 [Parachain] 💤 Idle (1 peers), best: #8 (0x3aab…addd), finalized #6 (0x52b9…e278), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 09:55:20 [Relaychain] Received finalized block via RPC: #26 (0xcf3f…998c -> 0x8d93…2bed)
+2026-09-15 09:55:23 [Parachain] 💤 Idle (1 peers), best: #8 (0x3aab…addd), finalized #6 (0x52b9…e278), ⬇ 0 ⬆ 0    
+2026-09-15 09:55:24 [Relaychain] Received imported block via RPC: #29 (0x8cf8…cb22 -> 0x8d57…401f)
+2026-09-15 09:55:24 [Parachain] Update at relay chain block #29 (0x8d57…401f) - included: #8 (0x3aab…addd)    
+2026-09-15 09:55:28 [Relaychain] Received finalized block via RPC: #27 (0x8d93…2bed -> 0xdeb7…7f70)
+2026-09-15 09:55:28 [Parachain] 💤 Idle (1 peers), best: #8 (0x3aab…addd), finalized #7 (0xd305…79e1), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:55:29 [Parachain] 🏆 Imported #9 (0x3aab…addd → 0xcb27…16e8)    
+2026-09-15 09:55:30 [Relaychain] Received imported block via RPC: #30 (0x8d57…401f -> 0x30b5…97e9)
+2026-09-15 09:55:30 [Parachain] Update at relay chain block #30 (0x30b5…97e9) - backed: #9 (0xcb27…16e8)    
+2026-09-15 09:55:32 [Relaychain] Received finalized block via RPC: #28 (0xdeb7…7f70 -> 0x8cf8…cb22)
+2026-09-15 09:55:33 [Parachain] 💤 Idle (1 peers), best: #9 (0xcb27…16e8), finalized #7 (0xd305…79e1), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:55:36 [Relaychain] Received imported block via RPC: #31 (0x30b5…97e9 -> 0x12e2…afb6)
+2026-09-15 09:55:36 [Parachain] Update at relay chain block #31 (0x12e2…afb6) - included: #9 (0xcb27…16e8)    
+2026-09-15 09:55:38 [Parachain] 💤 Idle (1 peers), best: #9 (0xcb27…16e8), finalized #7 (0xd305…79e1), ⬇ 0 ⬆ 0    
+2026-09-15 09:55:40 [Relaychain] Received finalized block via RPC: #29 (0x8cf8…cb22 -> 0x8d57…401f)
+2026-09-15 09:55:41 [Parachain] 🏆 Imported #10 (0xcb27…16e8 → 0x10c5…e409)    
+2026-09-15 09:55:42 [Relaychain] Received imported block via RPC: #32 (0x12e2…afb6 -> 0x4de9…c922)
+2026-09-15 09:55:42 [Parachain] Update at relay chain block #32 (0x4de9…c922) - backed: #10 (0x10c5…e409)    
+2026-09-15 09:55:43 [Parachain] 💤 Idle (1 peers), best: #10 (0x10c5…e409), finalized #8 (0x3aab…addd), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:55:44 [Relaychain] Received finalized block via RPC: #30 (0x8d57…401f -> 0x30b5…97e9)
+2026-09-15 09:55:48 [Relaychain] Received imported block via RPC: #33 (0x4de9…c922 -> 0xc7b8…9e3e)
+2026-09-15 09:55:48 [Parachain] Update at relay chain block #33 (0xc7b8…9e3e) - included: #10 (0x10c5…e409)    
+2026-09-15 09:55:48 [Parachain] 💤 Idle (1 peers), best: #10 (0x10c5…e409), finalized #8 (0x3aab…addd), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:55:52 [Relaychain] Received finalized block via RPC: #31 (0x30b5…97e9 -> 0x12e2…afb6)
+2026-09-15 09:55:53 [Parachain] 🏆 Imported #11 (0x10c5…e409 → 0xe5ee…4133)    
+2026-09-15 09:55:53 [Parachain] 💤 Idle (1 peers), best: #11 (0xe5ee…4133), finalized #9 (0xcb27…16e8), ⬇ 0.9kiB/s ⬆ 85 B/s    
+2026-09-15 09:55:54 [Relaychain] Received imported block via RPC: #34 (0xc7b8…9e3e -> 0xd7a6…c4f7)
+2026-09-15 09:55:54 [Parachain] Update at relay chain block #34 (0xd7a6…c4f7) - backed: #11 (0xe5ee…4133)    
+2026-09-15 09:55:56 [Relaychain] Received finalized block via RPC: #32 (0x12e2…afb6 -> 0x4de9…c922)
+2026-09-15 09:55:58 [Parachain] 💤 Idle (1 peers), best: #11 (0xe5ee…4133), finalized #9 (0xcb27…16e8), ⬇ 0 ⬆ 0    
+2026-09-15 09:56:00 [Relaychain] Received imported block via RPC: #35 (0xd7a6…c4f7 -> 0x30b7…9c73)
+2026-09-15 09:56:00 [Parachain] Update at relay chain block #35 (0x30b7…9c73) - included: #11 (0xe5ee…4133)    
+2026-09-15 09:56:03 [Parachain] 💤 Idle (1 peers), best: #11 (0xe5ee…4133), finalized #9 (0xcb27…16e8), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:56:04 [Relaychain] Received finalized block via RPC: #33 (0x4de9…c922 -> 0xc7b8…9e3e)
+2026-09-15 09:56:05 [Parachain] 🏆 Imported #12 (0xe5ee…4133 → 0x5d02…3361)    
+2026-09-15 09:56:06 [Relaychain] Received imported block via RPC: #36 (0x30b7…9c73 -> 0x8814…ba64)
+2026-09-15 09:56:06 [Parachain] Update at relay chain block #36 (0x8814…ba64) - backed: #12 (0x5d02…3361)    
+2026-09-15 09:56:08 [Relaychain] Received finalized block via RPC: #34 (0xc7b8…9e3e -> 0xd7a6…c4f7)
+2026-09-15 09:56:08 [Parachain] 💤 Idle (1 peers), best: #12 (0x5d02…3361), finalized #10 (0x10c5…e409), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:56:12 [Relaychain] Received imported block via RPC: #37 (0x8814…ba64 -> 0x46b6…80f5)
+2026-09-15 09:56:12 [Parachain] Update at relay chain block #37 (0x46b6…80f5) - included: #12 (0x5d02…3361)    
+2026-09-15 09:56:13 [Parachain] 💤 Idle (1 peers), best: #12 (0x5d02…3361), finalized #10 (0x10c5…e409), ⬇ 0 ⬆ 0    
+2026-09-15 09:56:16 [Relaychain] Received finalized block via RPC: #35 (0xd7a6…c4f7 -> 0x30b7…9c73)
+2026-09-15 09:56:17 [Parachain] 🏆 Imported #13 (0x5d02…3361 → 0x32de…8952)    
+2026-09-15 09:56:18 [Relaychain] Received imported block via RPC: #38 (0x46b6…80f5 -> 0x82cb…d481)
+2026-09-15 09:56:18 [Parachain] Update at relay chain block #38 (0x82cb…d481) - backed: #13 (0x32de…8952)    
+2026-09-15 09:56:18 [Parachain] 💤 Idle (1 peers), best: #13 (0x32de…8952), finalized #11 (0xe5ee…4133), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 09:56:20 [Relaychain] Received finalized block via RPC: #36 (0x30b7…9c73 -> 0x8814…ba64)
+2026-09-15 09:56:23 [Parachain] 💤 Idle (1 peers), best: #13 (0x32de…8952), finalized #11 (0xe5ee…4133), ⬇ 0 ⬆ 0    
+2026-09-15 09:56:24 [Relaychain] Received imported block via RPC: #39 (0x82cb…d481 -> 0x6455…c137)
+2026-09-15 09:56:24 [Parachain] Update at relay chain block #39 (0x6455…c137) - included: #13 (0x32de…8952)    
+2026-09-15 09:56:28 [Relaychain] Received finalized block via RPC: #37 (0x8814…ba64 -> 0x46b6…80f5)
+2026-09-15 09:56:28 [Parachain] 💤 Idle (1 peers), best: #13 (0x32de…8952), finalized #12 (0x5d02…3361), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:56:29 [Parachain] 🏆 Imported #14 (0x32de…8952 → 0x9891…2230)    
+2026-09-15 09:56:30 [Relaychain] Received imported block via RPC: #40 (0x6455…c137 -> 0x45d1…a8ca)
+2026-09-15 09:56:30 [Relaychain] Received imported block via RPC: #40 (0x6455…c137 -> 0x607c…60c6)
+2026-09-15 09:56:30 [Parachain] Update at relay chain block #40 (0x45d1…a8ca) - backed: #14 (0x9891…2230)    
+2026-09-15 09:56:30 [Parachain] Update at relay chain block #40 (0x607c…60c6) - backed: #14 (0x9891…2230)    
+2026-09-15 09:56:32 [Relaychain] Received finalized block via RPC: #38 (0x46b6…80f5 -> 0x82cb…d481)
+2026-09-15 09:56:33 [Parachain] 💤 Idle (1 peers), best: #14 (0x9891…2230), finalized #12 (0x5d02…3361), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:56:36 [Relaychain] Received imported block via RPC: #41 (0x607c…60c6 -> 0x381d…c895)
+2026-09-15 09:56:36 [Parachain] Update at relay chain block #41 (0x381d…c895) - included: #14 (0x9891…2230)    
+2026-09-15 09:56:38 [Parachain] 💤 Idle (1 peers), best: #14 (0x9891…2230), finalized #12 (0x5d02…3361), ⬇ 0 ⬆ 0    
+2026-09-15 09:56:40 [Relaychain] Received finalized block via RPC: #39 (0x82cb…d481 -> 0x6455…c137)
+2026-09-15 09:56:41 [Parachain] 🏆 Imported #15 (0x9891…2230 → 0xbe02…c3f7)    
+2026-09-15 09:56:42 [Relaychain] Received imported block via RPC: #42 (0x381d…c895 -> 0x7b38…31e8)
+2026-09-15 09:56:42 [Parachain] Update at relay chain block #42 (0x7b38…31e8) - backed: #15 (0xbe02…c3f7)    
+2026-09-15 09:56:43 [Parachain] 💤 Idle (1 peers), best: #15 (0xbe02…c3f7), finalized #13 (0x32de…8952), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:56:44 [Relaychain] Received finalized block via RPC: #40 (0x6455…c137 -> 0x607c…60c6)
+2026-09-15 09:56:48 [Relaychain] Received imported block via RPC: #43 (0x7b38…31e8 -> 0xef12…b19a)
+2026-09-15 09:56:48 [Parachain] Update at relay chain block #43 (0xef12…b19a) - included: #15 (0xbe02…c3f7)    
+2026-09-15 09:56:48 [Parachain] 💤 Idle (1 peers), best: #15 (0xbe02…c3f7), finalized #13 (0x32de…8952), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:56:52 [Relaychain] Received finalized block via RPC: #41 (0x607c…60c6 -> 0x381d…c895)
+2026-09-15 09:56:53 [Parachain] 🏆 Imported #16 (0xbe02…c3f7 → 0x86ad…4d14)    
+2026-09-15 09:56:53 [Parachain] 💤 Idle (1 peers), best: #16 (0x86ad…4d14), finalized #14 (0x9891…2230), ⬇ 0.9kiB/s ⬆ 85 B/s    
+2026-09-15 09:56:54 [Relaychain] Received imported block via RPC: #44 (0xef12…b19a -> 0x93f7…87f0)
+2026-09-15 09:56:54 [Parachain] Update at relay chain block #44 (0x93f7…87f0) - backed: #16 (0x86ad…4d14)    
+2026-09-15 09:56:56 [Relaychain] Received finalized block via RPC: #42 (0x381d…c895 -> 0x7b38…31e8)
+2026-09-15 09:56:58 [Parachain] 💤 Idle (1 peers), best: #16 (0x86ad…4d14), finalized #14 (0x9891…2230), ⬇ 0 ⬆ 0    
+2026-09-15 09:57:00 [Relaychain] Received imported block via RPC: #45 (0x93f7…87f0 -> 0x2a8e…7a53)
+2026-09-15 09:57:00 [Parachain] Update at relay chain block #45 (0x2a8e…7a53) - included: #16 (0x86ad…4d14)    
+2026-09-15 09:57:03 [Parachain] 💤 Idle (1 peers), best: #16 (0x86ad…4d14), finalized #14 (0x9891…2230), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:57:04 [Relaychain] Received finalized block via RPC: #43 (0x7b38…31e8 -> 0xef12…b19a)
+2026-09-15 09:57:05 [Parachain] 🏆 Imported #17 (0x86ad…4d14 → 0xe5d9…7f62)    
+2026-09-15 09:57:06 [Relaychain] Received imported block via RPC: #46 (0x2a8e…7a53 -> 0x9cbc…a95e)
+2026-09-15 09:57:06 [Parachain] Update at relay chain block #46 (0x9cbc…a95e) - backed: #17 (0xe5d9…7f62)    
+2026-09-15 09:57:08 [Relaychain] Received finalized block via RPC: #44 (0xef12…b19a -> 0x93f7…87f0)
+2026-09-15 09:57:08 [Parachain] 💤 Idle (1 peers), best: #17 (0xe5d9…7f62), finalized #15 (0xbe02…c3f7), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:57:12 [Relaychain] Received imported block via RPC: #47 (0x9cbc…a95e -> 0x2485…9b09)
+2026-09-15 09:57:12 [Parachain] Update at relay chain block #47 (0x2485…9b09) - included: #17 (0xe5d9…7f62)    
+2026-09-15 09:57:13 [Parachain] 💤 Idle (1 peers), best: #17 (0xe5d9…7f62), finalized #15 (0xbe02…c3f7), ⬇ 0 ⬆ 0    
+2026-09-15 09:57:16 [Relaychain] Received finalized block via RPC: #45 (0x93f7…87f0 -> 0x2a8e…7a53)
+2026-09-15 09:57:17 [Parachain] 🏆 Imported #18 (0xe5d9…7f62 → 0x7a76…da14)    
+2026-09-15 09:57:18 [Relaychain] Received imported block via RPC: #48 (0x2485…9b09 -> 0xc298…6ef9)
+2026-09-15 09:57:18 [Parachain] Update at relay chain block #48 (0xc298…6ef9) - backed: #18 (0x7a76…da14)    
+2026-09-15 09:57:18 [Parachain] 💤 Idle (1 peers), best: #18 (0x7a76…da14), finalized #16 (0x86ad…4d14), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 09:57:20 [Relaychain] Received finalized block via RPC: #46 (0x2a8e…7a53 -> 0x9cbc…a95e)
+2026-09-15 09:57:23 [Parachain] 💤 Idle (1 peers), best: #18 (0x7a76…da14), finalized #16 (0x86ad…4d14), ⬇ 0 ⬆ 0    
+2026-09-15 09:57:24 [Relaychain] Received imported block via RPC: #49 (0xc298…6ef9 -> 0x8948…1704)
+2026-09-15 09:57:24 [Parachain] Update at relay chain block #49 (0x8948…1704) - included: #18 (0x7a76…da14)    
+2026-09-15 09:57:28 [Relaychain] Received finalized block via RPC: #47 (0x9cbc…a95e -> 0x2485…9b09)
+2026-09-15 09:57:28 [Parachain] 💤 Idle (1 peers), best: #18 (0x7a76…da14), finalized #17 (0xe5d9…7f62), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:57:30 [Relaychain] Received imported block via RPC: #50 (0x8948…1704 -> 0x2d66…e77b)
+2026-09-15 09:57:30 [Parachain] Update at relay chain block #50 (0x2d66…e77b) - backed: #19 (0x23ff…7c29)    
+2026-09-15 09:57:30 [Parachain] 🏆 Imported #19 (0x7a76…da14 → 0x23ff…7c29)    
+2026-09-15 09:57:32 [Relaychain] Received finalized block via RPC: #48 (0x2485…9b09 -> 0xc298…6ef9)
+2026-09-15 09:57:33 [Parachain] 💤 Idle (1 peers), best: #19 (0x23ff…7c29), finalized #17 (0xe5d9…7f62), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:57:36 [Relaychain] Received imported block via RPC: #51 (0x2d66…e77b -> 0xc49b…0f07)
+2026-09-15 09:57:36 [Parachain] Update at relay chain block #51 (0xc49b…0f07) - included: #19 (0x23ff…7c29)    
+2026-09-15 09:57:38 [Parachain] 💤 Idle (1 peers), best: #19 (0x23ff…7c29), finalized #17 (0xe5d9…7f62), ⬇ 0 ⬆ 0    
+2026-09-15 09:57:40 [Relaychain] Received finalized block via RPC: #49 (0xc298…6ef9 -> 0x8948…1704)
+2026-09-15 09:57:41 [Parachain] 🏆 Imported #20 (0x23ff…7c29 → 0x5990…a0e8)    
+2026-09-15 09:57:42 [Relaychain] Received imported block via RPC: #52 (0xc49b…0f07 -> 0x07dd…6105)
+2026-09-15 09:57:42 [Parachain] Update at relay chain block #52 (0x07dd…6105) - backed: #20 (0x5990…a0e8)    
+2026-09-15 09:57:43 [Parachain] 💤 Idle (1 peers), best: #20 (0x5990…a0e8), finalized #18 (0x7a76…da14), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:57:44 [Relaychain] Received finalized block via RPC: #50 (0x8948…1704 -> 0x2d66…e77b)
+2026-09-15 09:57:48 [Relaychain] Received imported block via RPC: #53 (0x07dd…6105 -> 0xf2e4…be96)
+2026-09-15 09:57:48 [Parachain] Update at relay chain block #53 (0xf2e4…be96) - included: #20 (0x5990…a0e8)    
+2026-09-15 09:57:48 [Parachain] 💤 Idle (1 peers), best: #20 (0x5990…a0e8), finalized #18 (0x7a76…da14), ⬇ 0.2kiB/s ⬆ 0.2kiB/s    
+2026-09-15 09:57:52 [Relaychain] Received finalized block via RPC: #51 (0x2d66…e77b -> 0xc49b…0f07)
+2026-09-15 09:57:53 [Parachain] 💤 Idle (1 peers), best: #20 (0x5990…a0e8), finalized #19 (0x23ff…7c29), ⬇ 1.3kiB/s ⬆ 0.5kiB/s    
+2026-09-15 09:57:54 [Relaychain] Received imported block via RPC: #54 (0xf2e4…be96 -> 0xee64…db63)
+2026-09-15 09:57:54 [Parachain] Update at relay chain block #54 (0xee64…db63) - backed: #21 (0x01b1…e163)    
+2026-09-15 09:57:55 [Parachain] 🏆 Imported #21 (0x5990…a0e8 → 0x01b1…e163)    
+2026-09-15 09:57:56 [Relaychain] Received finalized block via RPC: #52 (0xc49b…0f07 -> 0x07dd…6105)
+2026-09-15 09:57:58 [Parachain] 💤 Idle (1 peers), best: #21 (0x01b1…e163), finalized #19 (0x23ff…7c29), ⬇ 0 ⬆ 0    
+2026-09-15 09:58:00 [Relaychain] Received imported block via RPC: #55 (0xee64…db63 -> 0x98e9…3fc4)
+2026-09-15 09:58:00 [Parachain] Update at relay chain block #55 (0x98e9…3fc4) - included: #21 (0x01b1…e163)    
+2026-09-15 09:58:03 [Parachain] 💤 Idle (1 peers), best: #21 (0x01b1…e163), finalized #19 (0x23ff…7c29), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:58:04 [Relaychain] Received finalized block via RPC: #53 (0x07dd…6105 -> 0xf2e4…be96)
+2026-09-15 09:58:06 [Relaychain] Received imported block via RPC: #56 (0x98e9…3fc4 -> 0x2e20…1ade)
+2026-09-15 09:58:08 [Parachain] 🏆 Imported #22 (0x01b1…e163 → 0xf794…7338)    
+2026-09-15 09:58:08 [Relaychain] Received finalized block via RPC: #54 (0xf2e4…be96 -> 0xee64…db63)
+2026-09-15 09:58:08 [Parachain] 💤 Idle (1 peers), best: #22 (0xf794…7338), finalized #20 (0x5990…a0e8), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:58:12 [Relaychain] Received imported block via RPC: #57 (0x2e20…1ade -> 0x45f3…b7e1)
+2026-09-15 09:58:12 [Parachain] Update at relay chain block #57 (0x45f3…b7e1) - backed: #22 (0xf794…7338)    
+2026-09-15 09:58:13 [Parachain] 💤 Idle (1 peers), best: #22 (0xf794…7338), finalized #20 (0x5990…a0e8), ⬇ 0 ⬆ 0    
+2026-09-15 09:58:16 [Relaychain] Received finalized block via RPC: #55 (0xee64…db63 -> 0x98e9…3fc4)
+2026-09-15 09:58:18 [Relaychain] Received imported block via RPC: #58 (0x45f3…b7e1 -> 0x2f29…7d3b)
+2026-09-15 09:58:18 [Parachain] Update at relay chain block #58 (0x2f29…7d3b) - included: #22 (0xf794…7338)    
+2026-09-15 09:58:18 [Parachain] 💤 Idle (1 peers), best: #22 (0xf794…7338), finalized #21 (0x01b1…e163), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:58:20 [Relaychain] Received finalized block via RPC: #56 (0x98e9…3fc4 -> 0x2e20…1ade)
+2026-09-15 09:58:23 [Parachain] 💤 Idle (1 peers), best: #22 (0xf794…7338), finalized #21 (0x01b1…e163), ⬇ 0 ⬆ 0    
+2026-09-15 09:58:24 [Relaychain] Received imported block via RPC: #59 (0x2f29…7d3b -> 0xb005…f9ac)
+2026-09-15 09:58:26 [Parachain] 🏆 Imported #23 (0xf794…7338 → 0x573c…041e)    
+2026-09-15 09:58:28 [Relaychain] Received finalized block via RPC: #57 (0x2e20…1ade -> 0x45f3…b7e1)
+2026-09-15 09:58:28 [Parachain] 💤 Idle (1 peers), best: #23 (0x573c…041e), finalized #21 (0x01b1…e163), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:58:30 [Relaychain] Received imported block via RPC: #60 (0xb005…f9ac -> 0x7881…e36c)
+2026-09-15 09:58:30 [Parachain] Update at relay chain block #60 (0x7881…e36c) - backed: #23 (0x573c…041e)    
+2026-09-15 09:58:32 [Relaychain] Received finalized block via RPC: #58 (0x45f3…b7e1 -> 0x2f29…7d3b)
+2026-09-15 09:58:33 [Parachain] 💤 Idle (1 peers), best: #23 (0x573c…041e), finalized #22 (0xf794…7338), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:58:36 [Relaychain] Received imported block via RPC: #61 (0x7881…e36c -> 0xce9c…b213)
+2026-09-15 09:58:36 [Parachain] Update at relay chain block #61 (0xce9c…b213) - included: #23 (0x573c…041e)    
+2026-09-15 09:58:38 [Parachain] 💤 Idle (1 peers), best: #23 (0x573c…041e), finalized #22 (0xf794…7338), ⬇ 0 ⬆ 0    
+2026-09-15 09:58:40 [Relaychain] Received finalized block via RPC: #59 (0x2f29…7d3b -> 0xb005…f9ac)
+2026-09-15 09:58:42 [Relaychain] Received imported block via RPC: #62 (0xce9c…b213 -> 0xc683…31e6)
+2026-09-15 09:58:42 [Parachain] Update at relay chain block #62 (0xc683…31e6) - backed: #24 (0x6bfe…bfe8)    
+2026-09-15 09:58:42 [Parachain] 🏆 Imported #24 (0x573c…041e → 0x6bfe…bfe8)    
+2026-09-15 09:58:43 [Parachain] 💤 Idle (1 peers), best: #24 (0x6bfe…bfe8), finalized #22 (0xf794…7338), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:58:44 [Relaychain] Received finalized block via RPC: #60 (0xb005…f9ac -> 0x7881…e36c)
+2026-09-15 09:58:48 [Relaychain] Received imported block via RPC: #63 (0xc683…31e6 -> 0xc508…5820)
+2026-09-15 09:58:48 [Parachain] Update at relay chain block #63 (0xc508…5820) - included: #24 (0x6bfe…bfe8)    
+2026-09-15 09:58:48 [Parachain] 💤 Idle (1 peers), best: #24 (0x6bfe…bfe8), finalized #22 (0xf794…7338), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:58:52 [Relaychain] Received finalized block via RPC: #61 (0x7881…e36c -> 0xce9c…b213)
+2026-09-15 09:58:53 [Parachain] 💤 Idle (1 peers), best: #24 (0x6bfe…bfe8), finalized #23 (0x573c…041e), ⬇ 0.9kiB/s ⬆ 85 B/s    
+2026-09-15 09:58:54 [Relaychain] Received imported block via RPC: #64 (0xc508…5820 -> 0x6ad1…0bb6)
+2026-09-15 09:58:54 [Parachain] Update at relay chain block #64 (0x6ad1…0bb6) - backed: #25 (0xfa65…c45c)    
+2026-09-15 09:58:54 [Parachain] 🏆 Imported #25 (0x6bfe…bfe8 → 0xfa65…c45c)    
+2026-09-15 09:58:56 [Relaychain] Received finalized block via RPC: #62 (0xce9c…b213 -> 0xc683…31e6)
+2026-09-15 09:58:58 [Parachain] 💤 Idle (1 peers), best: #25 (0xfa65…c45c), finalized #23 (0x573c…041e), ⬇ 0 ⬆ 0    
+2026-09-15 09:59:00 [Relaychain] Received imported block via RPC: #65 (0x6ad1…0bb6 -> 0x0006…d057)
+2026-09-15 09:59:00 [Parachain] Update at relay chain block #65 (0x0006…d057) - included: #25 (0xfa65…c45c)    
+2026-09-15 09:59:03 [Parachain] 💤 Idle (1 peers), best: #25 (0xfa65…c45c), finalized #23 (0x573c…041e), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:59:04 [Relaychain] Received finalized block via RPC: #63 (0xc683…31e6 -> 0xc508…5820)
+2026-09-15 09:59:06 [Relaychain] Received imported block via RPC: #66 (0x0006…d057 -> 0xe5c9…385e)
+2026-09-15 09:59:06 [Parachain] Update at relay chain block #66 (0xe5c9…385e) - backed: #26 (0x09ee…3e24)    
+2026-09-15 09:59:06 [Parachain] 🏆 Imported #26 (0xfa65…c45c → 0x09ee…3e24)    
+2026-09-15 09:59:08 [Relaychain] Received finalized block via RPC: #64 (0xc508…5820 -> 0x6ad1…0bb6)
+2026-09-15 09:59:08 [Parachain] 💤 Idle (1 peers), best: #26 (0x09ee…3e24), finalized #24 (0x6bfe…bfe8), ⬇ 0.8kiB/s ⬆ 32 B/s    
+2026-09-15 09:59:12 [Relaychain] Received imported block via RPC: #67 (0xe5c9…385e -> 0xaa50…70ae)
+2026-09-15 09:59:12 [Relaychain] Received imported block via RPC: #67 (0xe5c9…385e -> 0x31c0…d5ca)
+2026-09-15 09:59:12 [Parachain] Update at relay chain block #67 (0xaa50…70ae) - included: #26 (0x09ee…3e24)    
+2026-09-15 09:59:12 [Parachain] Update at relay chain block #67 (0x31c0…d5ca) - included: #26 (0x09ee…3e24)    
+2026-09-15 09:59:13 [Parachain] 💤 Idle (1 peers), best: #26 (0x09ee…3e24), finalized #24 (0x6bfe…bfe8), ⬇ 0 ⬆ 0    
+2026-09-15 09:59:16 [Relaychain] Received finalized block via RPC: #65 (0x6ad1…0bb6 -> 0x0006…d057)
+2026-09-15 09:59:18 [Relaychain] Received imported block via RPC: #68 (0xaa50…70ae -> 0x41b5…e203)
+2026-09-15 09:59:18 [Parachain] Update at relay chain block #68 (0x41b5…e203) - backed: #27 (0xdeb9…10bd)    
+2026-09-15 09:59:18 [Parachain] 🏆 Imported #27 (0x09ee…3e24 → 0xdeb9…10bd)    
+2026-09-15 09:59:18 [Parachain] 💤 Idle (1 peers), best: #27 (0xdeb9…10bd), finalized #25 (0xfa65…c45c), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 09:59:20 [Relaychain] Received finalized block via RPC: #66 (0x0006…d057 -> 0xe5c9…385e)
+2026-09-15 09:59:23 [Parachain] 🆕 Imported #27 (0x09ee…3e24 → 0x50ea…ab88)    
+2026-09-15 09:59:23 [Parachain] 💤 Idle (1 peers), best: #27 (0xdeb9…10bd), finalized #25 (0xfa65…c45c), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 09:59:24 [Relaychain] Received imported block via RPC: #69 (0x41b5…e203 -> 0x4861…02f1)
+2026-09-15 09:59:24 [Parachain] Update at relay chain block #69 (0x4861…02f1) - included: #27 (0xdeb9…10bd)    
+2026-09-15 09:59:28 [Relaychain] Received finalized block via RPC: #67 (0xe5c9…385e -> 0xaa50…70ae)
+2026-09-15 09:59:28 [Parachain] 💤 Idle (1 peers), best: #27 (0xdeb9…10bd), finalized #25 (0xfa65…c45c), ⬇ 0 ⬆ 0    
+2026-09-15 09:59:30 [Relaychain] Received imported block via RPC: #70 (0x4861…02f1 -> 0x4915…92d4)
+2026-09-15 09:59:30 [Parachain] Update at relay chain block #70 (0x4915…92d4) - backed: #28 (0xf57a…330d)    
+2026-09-15 09:59:30 [Parachain] 🏆 Imported #28 (0xdeb9…10bd → 0xf57a…330d)    
+2026-09-15 09:59:32 [Relaychain] Received finalized block via RPC: #68 (0xaa50…70ae -> 0x41b5…e203)
+2026-09-15 09:59:33 [Parachain] 💤 Idle (1 peers), best: #28 (0xf57a…330d), finalized #26 (0x09ee…3e24), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 09:59:36 [Relaychain] Received imported block via RPC: #71 (0x4915…92d4 -> 0xdfd3…6dac)
+2026-09-15 09:59:36 [Parachain] Update at relay chain block #71 (0xdfd3…6dac) - included: #28 (0xf57a…330d)    
+2026-09-15 09:59:38 [Parachain] 💤 Idle (1 peers), best: #28 (0xf57a…330d), finalized #26 (0x09ee…3e24), ⬇ 0 ⬆ 0    
+2026-09-15 09:59:40 [Relaychain] Received finalized block via RPC: #69 (0x41b5…e203 -> 0x4861…02f1)
+2026-09-15 09:59:42 [Relaychain] Received imported block via RPC: #72 (0xdfd3…6dac -> 0xf268…4b42)
+2026-09-15 09:59:42 [Parachain] Update at relay chain block #72 (0xf268…4b42) - backed: #29 (0xb5bf…e69b)    
+2026-09-15 09:59:42 [Parachain] 🏆 Imported #29 (0xf57a…330d → 0xb5bf…e69b)    
+2026-09-15 09:59:43 [Parachain] 💤 Idle (1 peers), best: #29 (0xb5bf…e69b), finalized #27 (0xdeb9…10bd), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 09:59:44 [Relaychain] Received finalized block via RPC: #70 (0x4861…02f1 -> 0x4915…92d4)
+2026-09-15 09:59:48 [Relaychain] Received imported block via RPC: #73 (0xf268…4b42 -> 0x7d9f…b8c3)
+2026-09-15 09:59:48 [Parachain] Update at relay chain block #73 (0x7d9f…b8c3) - included: #29 (0xb5bf…e69b)    
+2026-09-15 09:59:48 [Parachain] 💤 Idle (1 peers), best: #29 (0xb5bf…e69b), finalized #27 (0xdeb9…10bd), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 09:59:52 [Relaychain] Received finalized block via RPC: #71 (0x4915…92d4 -> 0xdfd3…6dac)
+2026-09-15 09:59:53 [Parachain] 💤 Idle (1 peers), best: #29 (0xb5bf…e69b), finalized #28 (0xf57a…330d), ⬇ 0.9kiB/s ⬆ 85 B/s    
+2026-09-15 09:59:54 [Relaychain] Received imported block via RPC: #74 (0x7d9f…b8c3 -> 0x4886…b4f9)
+2026-09-15 09:59:54 [Parachain] Update at relay chain block #74 (0x4886…b4f9) - backed: #30 (0xb5e5…244d)    
+2026-09-15 09:59:54 [Parachain] 🏆 Imported #30 (0xb5bf…e69b → 0xb5e5…244d)    
+2026-09-15 09:59:56 [Relaychain] Received finalized block via RPC: #72 (0xdfd3…6dac -> 0xf268…4b42)
+2026-09-15 09:59:58 [Parachain] 💤 Idle (1 peers), best: #30 (0xb5e5…244d), finalized #28 (0xf57a…330d), ⬇ 0 ⬆ 0    
+2026-09-15 10:00:00 [Relaychain] Received imported block via RPC: #75 (0x4886…b4f9 -> 0x87fe…a450)
+2026-09-15 10:00:00 [Parachain] Update at relay chain block #75 (0x87fe…a450) - included: #30 (0xb5e5…244d)    
+2026-09-15 10:00:03 [Parachain] 💤 Idle (1 peers), best: #30 (0xb5e5…244d), finalized #28 (0xf57a…330d), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:00:04 [Relaychain] Received finalized block via RPC: #73 (0xf268…4b42 -> 0x7d9f…b8c3)
+2026-09-15 10:00:06 [Parachain] Update at relay chain block #76 (0x9585…3c19) - backed: #31 (0x72cd…a848)    
+2026-09-15 10:00:06 [Relaychain] Received imported block via RPC: #76 (0x87fe…a450 -> 0x9585…3c19)
+2026-09-15 10:00:06 [Parachain] 🏆 Imported #31 (0xb5e5…244d → 0x72cd…a848)    
+2026-09-15 10:00:08 [Relaychain] Received finalized block via RPC: #74 (0x7d9f…b8c3 -> 0x4886…b4f9)
+2026-09-15 10:00:08 [Parachain] 💤 Idle (1 peers), best: #31 (0x72cd…a848), finalized #29 (0xb5bf…e69b), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:00:12 [Relaychain] Received imported block via RPC: #77 (0x9585…3c19 -> 0xf64b…8952)
+2026-09-15 10:00:12 [Parachain] Update at relay chain block #77 (0xf64b…8952) - included: #31 (0x72cd…a848)    
+2026-09-15 10:00:13 [Parachain] 💤 Idle (1 peers), best: #31 (0x72cd…a848), finalized #29 (0xb5bf…e69b), ⬇ 0 ⬆ 0    
+2026-09-15 10:00:16 [Relaychain] Received finalized block via RPC: #75 (0x4886…b4f9 -> 0x87fe…a450)
+2026-09-15 10:00:18 [Relaychain] Received imported block via RPC: #78 (0xf64b…8952 -> 0x1f62…3e21)
+2026-09-15 10:00:18 [Parachain] Update at relay chain block #78 (0x1f62…3e21) - backed: #32 (0x6019…6e56)    
+2026-09-15 10:00:18 [Parachain] 🏆 Imported #32 (0x72cd…a848 → 0x6019…6e56)    
+2026-09-15 10:00:18 [Parachain] 💤 Idle (1 peers), best: #32 (0x6019…6e56), finalized #30 (0xb5e5…244d), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:00:20 [Relaychain] Received finalized block via RPC: #76 (0x87fe…a450 -> 0x9585…3c19)
+2026-09-15 10:00:23 [Parachain] 💤 Idle (1 peers), best: #32 (0x6019…6e56), finalized #30 (0xb5e5…244d), ⬇ 0 ⬆ 0    
+2026-09-15 10:00:24 [Relaychain] Received imported block via RPC: #79 (0x1f62…3e21 -> 0x5d64…cafa)
+2026-09-15 10:00:24 [Parachain] Update at relay chain block #79 (0x5d64…cafa) - included: #32 (0x6019…6e56)    
+2026-09-15 10:00:28 [Relaychain] Received finalized block via RPC: #77 (0x9585…3c19 -> 0xf64b…8952)
+2026-09-15 10:00:28 [Parachain] 💤 Idle (1 peers), best: #32 (0x6019…6e56), finalized #30 (0xb5e5…244d), ⬇ 0 ⬆ 0    
+2026-09-15 10:00:30 [Relaychain] Received imported block via RPC: #80 (0x5d64…cafa -> 0xe778…27c0)
+2026-09-15 10:00:30 [Parachain] Update at relay chain block #80 (0xe778…27c0) - backed: #33 (0xaac0…632d)    
+2026-09-15 10:00:30 [Parachain] 🏆 Imported #33 (0x6019…6e56 → 0xaac0…632d)    
+2026-09-15 10:00:32 [Relaychain] Received finalized block via RPC: #78 (0xf64b…8952 -> 0x1f62…3e21)
+2026-09-15 10:00:33 [Parachain] 💤 Idle (1 peers), best: #33 (0xaac0…632d), finalized #31 (0x72cd…a848), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:00:36 [Relaychain] Received imported block via RPC: #81 (0xe778…27c0 -> 0xbbb3…dae7)
+2026-09-15 10:00:36 [Parachain] Update at relay chain block #81 (0xbbb3…dae7) - included: #33 (0xaac0…632d)    
+2026-09-15 10:00:38 [Parachain] 💤 Idle (1 peers), best: #33 (0xaac0…632d), finalized #31 (0x72cd…a848), ⬇ 0 ⬆ 0    
+2026-09-15 10:00:40 [Relaychain] Received finalized block via RPC: #79 (0x1f62…3e21 -> 0x5d64…cafa)
+2026-09-15 10:00:42 [Relaychain] Received imported block via RPC: #82 (0xbbb3…dae7 -> 0xc09d…fd5d)
+2026-09-15 10:00:42 [Parachain] Update at relay chain block #82 (0xc09d…fd5d) - backed: #34 (0x288d…9096)    
+2026-09-15 10:00:42 [Parachain] 🏆 Imported #34 (0xaac0…632d → 0x288d…9096)    
+2026-09-15 10:00:43 [Parachain] 💤 Idle (1 peers), best: #34 (0x288d…9096), finalized #32 (0x6019…6e56), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:00:44 [Relaychain] Received finalized block via RPC: #80 (0x5d64…cafa -> 0xe778…27c0)
+2026-09-15 10:00:48 [Relaychain] Received imported block via RPC: #83 (0xc09d…fd5d -> 0x91bb…ee36)
+2026-09-15 10:00:48 [Parachain] Update at relay chain block #83 (0x91bb…ee36) - included: #34 (0x288d…9096)    
+2026-09-15 10:00:48 [Parachain] 💤 Idle (1 peers), best: #34 (0x288d…9096), finalized #32 (0x6019…6e56), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:00:52 [Relaychain] Received finalized block via RPC: #81 (0xe778…27c0 -> 0xbbb3…dae7)
+2026-09-15 10:00:53 [Parachain] 💤 Idle (1 peers), best: #34 (0x288d…9096), finalized #33 (0xaac0…632d), ⬇ 0.9kiB/s ⬆ 85 B/s    
+2026-09-15 10:00:54 [Relaychain] Received imported block via RPC: #84 (0x91bb…ee36 -> 0x2b93…0f33)
+2026-09-15 10:00:54 [Parachain] Update at relay chain block #84 (0x2b93…0f33) - backed: #35 (0x2e81…3421)    
+2026-09-15 10:00:54 [Parachain] 🏆 Imported #35 (0x288d…9096 → 0x2e81…3421)    
+2026-09-15 10:00:56 [Relaychain] Received finalized block via RPC: #82 (0xbbb3…dae7 -> 0xc09d…fd5d)
+2026-09-15 10:00:58 [Parachain] 💤 Idle (1 peers), best: #35 (0x2e81…3421), finalized #33 (0xaac0…632d), ⬇ 0 ⬆ 0    
+2026-09-15 10:01:00 [Relaychain] Received imported block via RPC: #85 (0x2b93…0f33 -> 0xf049…6bf3)
+2026-09-15 10:01:00 [Relaychain] Received imported block via RPC: #85 (0x2b93…0f33 -> 0x5a30…cded)
+2026-09-15 10:01:00 [Parachain] Update at relay chain block #85 (0xf049…6bf3) - included: #35 (0x2e81…3421)    
+2026-09-15 10:01:00 [Parachain] Update at relay chain block #85 (0x5a30…cded) - included: #35 (0x2e81…3421)    
+2026-09-15 10:01:03 [Parachain] 💤 Idle (1 peers), best: #35 (0x2e81…3421), finalized #33 (0xaac0…632d), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:01:04 [Relaychain] Received finalized block via RPC: #83 (0xc09d…fd5d -> 0x91bb…ee36)
+2026-09-15 10:01:06 [Relaychain] Received imported block via RPC: #86 (0xf049…6bf3 -> 0x6d7a…62bf)
+2026-09-15 10:01:06 [Parachain] Update at relay chain block #86 (0x6d7a…62bf) - backed: #36 (0x3429…5a6a)    
+2026-09-15 10:01:07 [Parachain] 🏆 Imported #36 (0x2e81…3421 → 0x3429…5a6a)    
+2026-09-15 10:01:08 [Relaychain] Received finalized block via RPC: #84 (0x91bb…ee36 -> 0x2b93…0f33)
+2026-09-15 10:01:08 [Parachain] 💤 Idle (1 peers), best: #36 (0x3429…5a6a), finalized #34 (0x288d…9096), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:01:12 [Relaychain] Received imported block via RPC: #87 (0x6d7a…62bf -> 0xeeaa…c695)
+2026-09-15 10:01:12 [Parachain] Update at relay chain block #87 (0xeeaa…c695) - included: #36 (0x3429…5a6a)    
+2026-09-15 10:01:13 [Parachain] 🆕 Imported #36 (0x2e81…3421 → 0xf420…ed44)    
+2026-09-15 10:01:13 [Parachain] 💤 Idle (1 peers), best: #36 (0x3429…5a6a), finalized #34 (0x288d…9096), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:01:16 [Relaychain] Received finalized block via RPC: #85 (0x2b93…0f33 -> 0xf049…6bf3)
+2026-09-15 10:01:18 [Relaychain] Received imported block via RPC: #88 (0xeeaa…c695 -> 0x5d32…d033)
+2026-09-15 10:01:18 [Parachain] 💤 Idle (1 peers), best: #36 (0x3429…5a6a), finalized #35 (0x2e81…3421), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:01:20 [Parachain] 🏆 Imported #37 (0x3429…5a6a → 0xe5ea…2bf8)    
+2026-09-15 10:01:20 [Relaychain] Received finalized block via RPC: #86 (0xf049…6bf3 -> 0x6d7a…62bf)
+2026-09-15 10:01:23 [Parachain] 💤 Idle (1 peers), best: #37 (0xe5ea…2bf8), finalized #35 (0x2e81…3421), ⬇ 0 ⬆ 0    
+2026-09-15 10:01:24 [Relaychain] Received imported block via RPC: #89 (0x5d32…d033 -> 0xf2d6…7bd8)
+2026-09-15 10:01:24 [Parachain] Update at relay chain block #89 (0xf2d6…7bd8) - backed: #37 (0xe5ea…2bf8)    
+2026-09-15 10:01:28 [Parachain] 💤 Idle (1 peers), best: #37 (0xe5ea…2bf8), finalized #35 (0x2e81…3421), ⬇ 0 ⬆ 0    
+2026-09-15 10:01:28 [Relaychain] Received finalized block via RPC: #87 (0x6d7a…62bf -> 0xeeaa…c695)
+2026-09-15 10:01:30 [Relaychain] Received imported block via RPC: #90 (0xf2d6…7bd8 -> 0x2fe9…b024)
+2026-09-15 10:01:30 [Parachain] Update at relay chain block #90 (0x2fe9…b024) - included: #37 (0xe5ea…2bf8)    
+2026-09-15 10:01:32 [Relaychain] Received finalized block via RPC: #88 (0xeeaa…c695 -> 0x5d32…d033)
+2026-09-15 10:01:33 [Parachain] 💤 Idle (1 peers), best: #37 (0xe5ea…2bf8), finalized #36 (0x3429…5a6a), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:01:36 [Relaychain] Received imported block via RPC: #91 (0x2fe9…b024 -> 0x843b…f2b7)
+2026-09-15 10:01:38 [Parachain] 💤 Idle (1 peers), best: #37 (0xe5ea…2bf8), finalized #36 (0x3429…5a6a), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:01:38 [Parachain] 🏆 Imported #38 (0xe5ea…2bf8 → 0xa280…b78d)    
+2026-09-15 10:01:40 [Relaychain] Received finalized block via RPC: #89 (0x5d32…d033 -> 0xf2d6…7bd8)
+2026-09-15 10:01:42 [Relaychain] Received imported block via RPC: #92 (0x843b…f2b7 -> 0x8538…3983)
+2026-09-15 10:01:42 [Relaychain] Received imported block via RPC: #92 (0x843b…f2b7 -> 0xadfc…e021)
+2026-09-15 10:01:43 [Parachain] 💤 Idle (1 peers), best: #38 (0xa280…b78d), finalized #36 (0x3429…5a6a), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:01:44 [Relaychain] Received finalized block via RPC: #90 (0xf2d6…7bd8 -> 0x2fe9…b024)
+2026-09-15 10:01:45 [Parachain] 🆕 Imported #38 (0xe5ea…2bf8 → 0x661e…3c1d)    
+2026-09-15 10:01:48 [Relaychain] Received imported block via RPC: #93 (0x8538…3983 -> 0xc4c6…c76e)
+2026-09-15 10:01:48 [Relaychain] Received imported block via RPC: #93 (0x8538…3983 -> 0xb90b…321a)
+2026-09-15 10:01:48 [Parachain] 💤 Idle (1 peers), best: #38 (0xa280…b78d), finalized #37 (0xe5ea…2bf8), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:01:52 [Relaychain] Received finalized block via RPC: #91 (0x2fe9…b024 -> 0x843b…f2b7)
+2026-09-15 10:01:53 [Parachain] 💤 Idle (1 peers), best: #38 (0xa280…b78d), finalized #37 (0xe5ea…2bf8), ⬇ 53 B/s ⬆ 53 B/s    
+2026-09-15 10:01:54 [Relaychain] Received imported block via RPC: #94 (0xb90b…321a -> 0x114d…2532)
+2026-09-15 10:01:54 [Parachain] Update at relay chain block #94 (0x114d…2532) - backed: #38 (0x661e…3c1d)    
+2026-09-15 10:01:56 [Relaychain] Received finalized block via RPC: #92 (0x843b…f2b7 -> 0x8538…3983)
+2026-09-15 10:01:58 [Parachain] 💤 Idle (1 peers), best: #38 (0xa280…b78d), finalized #37 (0xe5ea…2bf8), ⬇ 0 ⬆ 0    
+2026-09-15 10:02:00 [Relaychain] Received imported block via RPC: #95 (0x114d…2532 -> 0x3370…28f4)
+2026-09-15 10:02:00 [Parachain] Update at relay chain block #95 (0x3370…28f4) - included: #38 (0x661e…3c1d)    
+2026-09-15 10:02:00 [Parachain] ♻️  Reorg on #38,0xa280…b78d to #38,0x661e…3c1d, common ancestor #37,0xe5ea…2bf8    
+2026-09-15 10:02:03 [Parachain] 💤 Idle (1 peers), best: #38 (0x661e…3c1d), finalized #37 (0xe5ea…2bf8), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:02:04 [Relaychain] Received finalized block via RPC: #93 (0x8538…3983 -> 0xb90b…321a)
+2026-09-15 10:02:06 [Relaychain] Received imported block via RPC: #96 (0x3370…28f4 -> 0x7857…9457)
+2026-09-15 10:02:08 [Parachain] 💤 Idle (1 peers), best: #38 (0x661e…3c1d), finalized #37 (0xe5ea…2bf8), ⬇ 0 ⬆ 0    
+2026-09-15 10:02:08 [Relaychain] Received finalized block via RPC: #94 (0xb90b…321a -> 0x114d…2532)
+2026-09-15 10:02:12 [Relaychain] Received imported block via RPC: #97 (0x7857…9457 -> 0x4eb6…0101)
+2026-09-15 10:02:12 [Parachain] Update at relay chain block #97 (0x4eb6…0101) - backed: #39 (0x5669…8d73)    
+2026-09-15 10:02:12 [Parachain] 🏆 Imported #39 (0x661e…3c1d → 0x5669…8d73)    
+2026-09-15 10:02:13 [Parachain] 💤 Idle (1 peers), best: #39 (0x5669…8d73), finalized #37 (0xe5ea…2bf8), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:02:16 [Relaychain] Received finalized block via RPC: #95 (0x114d…2532 -> 0x3370…28f4)
+2026-09-15 10:02:18 [Relaychain] Received imported block via RPC: #98 (0x4eb6…0101 -> 0x50a2…e027)
+2026-09-15 10:02:18 [Parachain] Update at relay chain block #98 (0x50a2…e027) - included: #39 (0x5669…8d73)    
+2026-09-15 10:02:18 [Relaychain] Received imported block via RPC: #98 (0x4eb6…0101 -> 0xea69…403f)
+2026-09-15 10:02:18 [Parachain] Update at relay chain block #98 (0xea69…403f) - included: #39 (0x5669…8d73)    
+2026-09-15 10:02:18 [Parachain] 💤 Idle (1 peers), best: #39 (0x5669…8d73), finalized #38 (0x661e…3c1d), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:02:20 [Relaychain] Received finalized block via RPC: #96 (0x3370…28f4 -> 0x7857…9457)
+2026-09-15 10:02:23 [Parachain] 💤 Idle (1 peers), best: #39 (0x5669…8d73), finalized #38 (0x661e…3c1d), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:02:24 [Relaychain] Received imported block via RPC: #99 (0xea69…403f -> 0x9619…5702)
+2026-09-15 10:02:24 [Parachain] 🏆 Imported #40 (0x5669…8d73 → 0x0a57…97a0)    
+2026-09-15 10:02:28 [Parachain] 💤 Idle (1 peers), best: #40 (0x0a57…97a0), finalized #38 (0x661e…3c1d), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:02:28 [Relaychain] Received finalized block via RPC: #97 (0x7857…9457 -> 0x4eb6…0101)
+2026-09-15 10:02:30 [Relaychain] Received imported block via RPC: #100 (0x9619…5702 -> 0x338a…9406)
+2026-09-15 10:02:30 [Parachain] Update at relay chain block #100 (0x338a…9406) - backed: #40 (0x99b7…09df)    
+2026-09-15 10:02:30 [Parachain] 🆕 Imported #40 (0x5669…8d73 → 0x99b7…09df)    
+2026-09-15 10:02:32 [Relaychain] Received finalized block via RPC: #98 (0x4eb6…0101 -> 0xea69…403f)
+2026-09-15 10:02:33 [Parachain] 💤 Idle (1 peers), best: #40 (0x0a57…97a0), finalized #39 (0x5669…8d73), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:02:36 [Relaychain] Received imported block via RPC: #101 (0x338a…9406 -> 0xcbed…23dd)
+2026-09-15 10:02:36 [Parachain] Update at relay chain block #101 (0xcbed…23dd) - included: #40 (0x99b7…09df)    
+2026-09-15 10:02:36 [Parachain] ♻️  Reorg on #40,0x0a57…97a0 to #40,0x99b7…09df, common ancestor #39,0x5669…8d73    
+2026-09-15 10:02:38 [Parachain] 💤 Idle (1 peers), best: #40 (0x99b7…09df), finalized #39 (0x5669…8d73), ⬇ 0 ⬆ 0    
+2026-09-15 10:02:40 [Relaychain] Received finalized block via RPC: #99 (0xea69…403f -> 0x9619…5702)
+2026-09-15 10:02:42 [Relaychain] Received imported block via RPC: #102 (0xcbed…23dd -> 0xb05e…da6e)
+2026-09-15 10:02:43 [Parachain] 💤 Idle (1 peers), best: #40 (0x99b7…09df), finalized #39 (0x5669…8d73), ⬇ 0 ⬆ 0    
+2026-09-15 10:02:44 [Relaychain] Received finalized block via RPC: #100 (0x9619…5702 -> 0x338a…9406)
+2026-09-15 10:02:48 [Relaychain] Received imported block via RPC: #103 (0xb05e…da6e -> 0x6a08…2add)
+2026-09-15 10:02:48 [Parachain] Update at relay chain block #103 (0x6a08…2add) - backed: #41 (0x5dbe…97ff)    
+2026-09-15 10:02:48 [Relaychain] Successfully persisted AddrCache on disk    
+2026-09-15 10:02:48 [Parachain] 🏆 Imported #41 (0x99b7…09df → 0x5dbe…97ff)    
+2026-09-15 10:02:48 [Parachain] 💤 Idle (1 peers), best: #41 (0x5dbe…97ff), finalized #39 (0x5669…8d73), ⬇ 1.1kiB/s ⬆ 0.2kiB/s    
+2026-09-15 10:02:52 [Relaychain] Received finalized block via RPC: #101 (0x338a…9406 -> 0xcbed…23dd)
+2026-09-15 10:02:53 [Parachain] 💤 Idle (1 peers), best: #41 (0x5dbe…97ff), finalized #40 (0x99b7…09df), ⬇ 0.5kiB/s ⬆ 0.5kiB/s    
+2026-09-15 10:02:54 [Relaychain] Received imported block via RPC: #104 (0x6a08…2add -> 0x6739…2b7e)
+2026-09-15 10:02:54 [Parachain] Update at relay chain block #104 (0x6739…2b7e) - included: #41 (0x5dbe…97ff)    
+2026-09-15 10:02:56 [Relaychain] Received finalized block via RPC: #102 (0xcbed…23dd -> 0xb05e…da6e)
+2026-09-15 10:02:58 [Parachain] 💤 Idle (1 peers), best: #41 (0x5dbe…97ff), finalized #40 (0x99b7…09df), ⬇ 0 ⬆ 0    
+2026-09-15 10:03:00 [Relaychain] Received imported block via RPC: #105 (0x6739…2b7e -> 0x263f…eec5)
+2026-09-15 10:03:00 [Parachain] Update at relay chain block #105 (0x263f…eec5) - backed: #42 (0x8403…2947)    
+2026-09-15 10:03:00 [Parachain] 🏆 Imported #42 (0x5dbe…97ff → 0x8403…2947)    
+2026-09-15 10:03:03 [Parachain] 💤 Idle (1 peers), best: #42 (0x8403…2947), finalized #40 (0x99b7…09df), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:03:04 [Relaychain] Received finalized block via RPC: #103 (0xb05e…da6e -> 0x6a08…2add)
+2026-09-15 10:03:06 [Relaychain] Received imported block via RPC: #106 (0x263f…eec5 -> 0xe572…5d91)
+2026-09-15 10:03:06 [Parachain] Update at relay chain block #106 (0xe572…5d91) - included: #42 (0x8403…2947)    
+2026-09-15 10:03:08 [Parachain] 💤 Idle (1 peers), best: #42 (0x8403…2947), finalized #40 (0x99b7…09df), ⬇ 0 ⬆ 0    
+2026-09-15 10:03:08 [Relaychain] Received finalized block via RPC: #104 (0x6a08…2add -> 0x6739…2b7e)
+2026-09-15 10:03:12 [Relaychain] Received imported block via RPC: #107 (0xe572…5d91 -> 0x762f…ae80)
+2026-09-15 10:03:13 [Parachain] 💤 Idle (1 peers), best: #42 (0x8403…2947), finalized #41 (0x5dbe…97ff), ⬇ 0 ⬆ 0    
+2026-09-15 10:03:16 [Relaychain] Received finalized block via RPC: #105 (0x6739…2b7e -> 0x263f…eec5)
+2026-09-15 10:03:17 [Parachain] 🏆 Imported #43 (0x8403…2947 → 0x18d7…9c8d)    
+2026-09-15 10:03:18 [Relaychain] Received imported block via RPC: #108 (0x762f…ae80 -> 0x2920…4268)
+2026-09-15 10:03:18 [Parachain] Update at relay chain block #108 (0x2920…4268) - backed: #43 (0x18d7…9c8d)    
+2026-09-15 10:03:18 [Parachain] 💤 Idle (1 peers), best: #43 (0x18d7…9c8d), finalized #41 (0x5dbe…97ff), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:03:20 [Relaychain] Received finalized block via RPC: #106 (0x263f…eec5 -> 0xe572…5d91)
+2026-09-15 10:03:23 [Parachain] 💤 Idle (1 peers), best: #43 (0x18d7…9c8d), finalized #42 (0x8403…2947), ⬇ 0 ⬆ 0    
+2026-09-15 10:03:24 [Relaychain] Received imported block via RPC: #109 (0x2920…4268 -> 0x5cc8…d7b9)
+2026-09-15 10:03:24 [Parachain] Update at relay chain block #109 (0x5cc8…d7b9) - included: #43 (0x18d7…9c8d)    
+2026-09-15 10:03:28 [Parachain] 💤 Idle (1 peers), best: #43 (0x18d7…9c8d), finalized #42 (0x8403…2947), ⬇ 0 ⬆ 0    
+2026-09-15 10:03:29 [Relaychain] Received finalized block via RPC: #107 (0xe572…5d91 -> 0x762f…ae80)
+2026-09-15 10:03:30 [Relaychain] Received imported block via RPC: #110 (0x5cc8…d7b9 -> 0xf503…f171)
+2026-09-15 10:03:32 [Parachain] 🏆 Imported #44 (0x18d7…9c8d → 0x6c3d…1cb7)    
+2026-09-15 10:03:33 [Relaychain] Received finalized block via RPC: #108 (0x762f…ae80 -> 0x2920…4268)
+2026-09-15 10:03:33 [Parachain] 💤 Idle (1 peers), best: #44 (0x6c3d…1cb7), finalized #42 (0x8403…2947), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:03:36 [Relaychain] Received imported block via RPC: #111 (0xf503…f171 -> 0x4f7c…f9d6)
+2026-09-15 10:03:38 [Parachain] 💤 Idle (1 peers), best: #44 (0x6c3d…1cb7), finalized #42 (0x8403…2947), ⬇ 0 ⬆ 0    
+2026-09-15 10:03:41 [Relaychain] Received finalized block via RPC: #109 (0x2920…4268 -> 0x5cc8…d7b9)
+2026-09-15 10:03:42 [Relaychain] Received imported block via RPC: #112 (0x4f7c…f9d6 -> 0x0f70…2253)
+2026-09-15 10:03:43 [Parachain] 💤 Idle (1 peers), best: #44 (0x6c3d…1cb7), finalized #43 (0x18d7…9c8d), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:03:44 [Parachain] 🆕 Imported #44 (0x18d7…9c8d → 0x71b5…631f)    
+2026-09-15 10:03:45 [Relaychain] Received finalized block via RPC: #110 (0x5cc8…d7b9 -> 0xf503…f171)
+2026-09-15 10:03:48 [Relaychain] Received imported block via RPC: #113 (0x0f70…2253 -> 0x7bbe…f9dc)
+2026-09-15 10:03:48 [Parachain] Update at relay chain block #113 (0x7bbe…f9dc) - backed: #44 (0x71b5…631f)    
+2026-09-15 10:03:48 [Parachain] 💤 Idle (1 peers), best: #44 (0x6c3d…1cb7), finalized #43 (0x18d7…9c8d), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:03:53 [Relaychain] Received finalized block via RPC: #111 (0xf503…f171 -> 0x4f7c…f9d6)
+2026-09-15 10:03:53 [Parachain] 💤 Idle (1 peers), best: #44 (0x6c3d…1cb7), finalized #43 (0x18d7…9c8d), ⬇ 53 B/s ⬆ 53 B/s    
+2026-09-15 10:03:54 [Relaychain] Received imported block via RPC: #114 (0x7bbe…f9dc -> 0x39ea…612e)
+2026-09-15 10:03:54 [Parachain] Update at relay chain block #114 (0x39ea…612e) - included: #44 (0x71b5…631f)    
+2026-09-15 10:03:54 [Parachain] ♻️  Reorg on #44,0x6c3d…1cb7 to #44,0x71b5…631f, common ancestor #43,0x18d7…9c8d    
+2026-09-15 10:03:57 [Relaychain] Received finalized block via RPC: #112 (0x4f7c…f9d6 -> 0x0f70…2253)
+2026-09-15 10:03:58 [Parachain] 💤 Idle (1 peers), best: #44 (0x71b5…631f), finalized #43 (0x18d7…9c8d), ⬇ 0 ⬆ 0    
+2026-09-15 10:04:00 [Relaychain] Received imported block via RPC: #115 (0x39ea…612e -> 0x9b25…24c3)
+2026-09-15 10:04:03 [Parachain] 💤 Idle (1 peers), best: #44 (0x71b5…631f), finalized #43 (0x18d7…9c8d), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:04:05 [Relaychain] Received finalized block via RPC: #113 (0x0f70…2253 -> 0x7bbe…f9dc)
+2026-09-15 10:04:06 [Relaychain] Received imported block via RPC: #116 (0x9b25…24c3 -> 0x9a75…4688)
+2026-09-15 10:04:08 [Parachain] 💤 Idle (1 peers), best: #44 (0x71b5…631f), finalized #43 (0x18d7…9c8d), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:04:09 [Relaychain] Received finalized block via RPC: #114 (0x7bbe…f9dc -> 0x39ea…612e)
+2026-09-15 10:04:11 [Parachain] 🏆 Imported #45 (0x71b5…631f → 0x5204…4d2b)    
+2026-09-15 10:04:12 [Relaychain] Received imported block via RPC: #117 (0x9a75…4688 -> 0x7be5…53dc)
+2026-09-15 10:04:13 [Parachain] 💤 Idle (1 peers), best: #45 (0x5204…4d2b), finalized #44 (0x71b5…631f), ⬇ 0 ⬆ 0    
+2026-09-15 10:04:17 [Relaychain] Received finalized block via RPC: #115 (0x39ea…612e -> 0x9b25…24c3)
+2026-09-15 10:04:18 [Relaychain] Received imported block via RPC: #118 (0x7be5…53dc -> 0xc19a…65fd)
+2026-09-15 10:04:18 [Parachain] Update at relay chain block #118 (0xc19a…65fd) - backed: #45 (0x5204…4d2b)    
+2026-09-15 10:04:18 [Parachain] 💤 Idle (1 peers), best: #45 (0x5204…4d2b), finalized #44 (0x71b5…631f), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:04:21 [Relaychain] Received finalized block via RPC: #116 (0x9b25…24c3 -> 0x9a75…4688)
+2026-09-15 10:04:23 [Parachain] 💤 Idle (1 peers), best: #45 (0x5204…4d2b), finalized #44 (0x71b5…631f), ⬇ 0 ⬆ 0    
+2026-09-15 10:04:24 [Relaychain] Received imported block via RPC: #119 (0xc19a…65fd -> 0xb6f8…9437)
+2026-09-15 10:04:24 [Parachain] Update at relay chain block #119 (0xb6f8…9437) - included: #45 (0x5204…4d2b)    
+2026-09-15 10:04:28 [Parachain] 💤 Idle (1 peers), best: #45 (0x5204…4d2b), finalized #44 (0x71b5…631f), ⬇ 0 ⬆ 0    
+2026-09-15 10:04:29 [Relaychain] Received finalized block via RPC: #117 (0x9a75…4688 -> 0x7be5…53dc)
+2026-09-15 10:04:30 [Relaychain] Received imported block via RPC: #120 (0xb6f8…9437 -> 0x64a6…92c7)
+2026-09-15 10:04:30 [Parachain] Update at relay chain block #120 (0x64a6…92c7) - backed: #46 (0xcd57…268b)    
+2026-09-15 10:04:31 [Parachain] 🏆 Imported #46 (0x5204…4d2b → 0xcd57…268b)    
+2026-09-15 10:04:33 [Relaychain] Received finalized block via RPC: #118 (0x7be5…53dc -> 0xc19a…65fd)
+2026-09-15 10:04:33 [Parachain] 💤 Idle (1 peers), best: #46 (0xcd57…268b), finalized #44 (0x71b5…631f), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:04:36 [Relaychain] Received imported block via RPC: #121 (0x64a6…92c7 -> 0xbe60…b3fa)
+2026-09-15 10:04:36 [Parachain] Update at relay chain block #121 (0xbe60…b3fa) - included: #46 (0xcd57…268b)    
+2026-09-15 10:04:38 [Parachain] 💤 Idle (1 peers), best: #46 (0xcd57…268b), finalized #44 (0x71b5…631f), ⬇ 0 ⬆ 0    
+2026-09-15 10:04:41 [Relaychain] Received finalized block via RPC: #119 (0xc19a…65fd -> 0xb6f8…9437)
+2026-09-15 10:04:42 [Relaychain] Received imported block via RPC: #122 (0xbe60…b3fa -> 0x069a…aa43)
+2026-09-15 10:04:42 [Parachain] Update at relay chain block #122 (0x069a…aa43) - backed: #47 (0x0e04…403a)    
+2026-09-15 10:04:43 [Parachain] 🏆 Imported #47 (0xcd57…268b → 0x0e04…403a)    
+2026-09-15 10:04:43 [Parachain] 💤 Idle (1 peers), best: #47 (0x0e04…403a), finalized #45 (0x5204…4d2b), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:04:45 [Relaychain] Received finalized block via RPC: #120 (0xb6f8…9437 -> 0x64a6…92c7)
+2026-09-15 10:04:48 [Relaychain] Received imported block via RPC: #123 (0x069a…aa43 -> 0xe051…63ea)
+2026-09-15 10:04:48 [Parachain] Update at relay chain block #123 (0xe051…63ea) - included: #47 (0x0e04…403a)    
+2026-09-15 10:04:48 [Parachain] 💤 Idle (1 peers), best: #47 (0x0e04…403a), finalized #45 (0x5204…4d2b), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:04:53 [Relaychain] Received finalized block via RPC: #121 (0x64a6…92c7 -> 0xbe60…b3fa)
+2026-09-15 10:04:53 [Parachain] 💤 Idle (1 peers), best: #47 (0x0e04…403a), finalized #46 (0xcd57…268b), ⬇ 0.9kiB/s ⬆ 85 B/s    
+2026-09-15 10:04:54 [Relaychain] Received imported block via RPC: #124 (0xe051…63ea -> 0x0df2…9e84)
+2026-09-15 10:04:54 [Parachain] Update at relay chain block #124 (0x0df2…9e84) - backed: #48 (0xc62f…22a2)    
+2026-09-15 10:04:54 [Relaychain] Received imported block via RPC: #124 (0xe051…63ea -> 0x7467…8e68)
+2026-09-15 10:04:54 [Parachain] Update at relay chain block #124 (0x7467…8e68) - backed: #48 (0xc62f…22a2)    
+2026-09-15 10:04:54 [Parachain] 🏆 Imported #48 (0x0e04…403a → 0xc62f…22a2)    
+2026-09-15 10:04:57 [Relaychain] Received finalized block via RPC: #122 (0xbe60…b3fa -> 0x069a…aa43)
+2026-09-15 10:04:58 [Parachain] 💤 Idle (1 peers), best: #48 (0xc62f…22a2), finalized #46 (0xcd57…268b), ⬇ 0 ⬆ 0    
+2026-09-15 10:05:00 [Relaychain] Received imported block via RPC: #125 (0x0df2…9e84 -> 0x7618…0775)
+2026-09-15 10:05:00 [Parachain] Update at relay chain block #125 (0x7618…0775) - included: #48 (0xc62f…22a2)    
+2026-09-15 10:05:03 [Parachain] 💤 Idle (1 peers), best: #48 (0xc62f…22a2), finalized #46 (0xcd57…268b), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:05:05 [Relaychain] Received finalized block via RPC: #123 (0x069a…aa43 -> 0xe051…63ea)
+2026-09-15 10:05:06 [Relaychain] Received imported block via RPC: #126 (0x7618…0775 -> 0x7486…7019)
+2026-09-15 10:05:06 [Parachain] Update at relay chain block #126 (0x7486…7019) - backed: #49 (0x04f9…e6e9)    
+2026-09-15 10:05:06 [Parachain] 🏆 Imported #49 (0xc62f…22a2 → 0x04f9…e6e9)    
+2026-09-15 10:05:08 [Parachain] 💤 Idle (1 peers), best: #49 (0x04f9…e6e9), finalized #47 (0x0e04…403a), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:05:09 [Relaychain] Received finalized block via RPC: #124 (0xe051…63ea -> 0x0df2…9e84)
+2026-09-15 10:05:12 [Relaychain] Received imported block via RPC: #127 (0x7486…7019 -> 0xf038…6d63)
+2026-09-15 10:05:12 [Parachain] Update at relay chain block #127 (0xf038…6d63) - included: #49 (0x04f9…e6e9)    
+2026-09-15 10:05:13 [Parachain] 💤 Idle (1 peers), best: #49 (0x04f9…e6e9), finalized #47 (0x0e04…403a), ⬇ 0 ⬆ 0    
+2026-09-15 10:05:17 [Relaychain] Received finalized block via RPC: #125 (0x0df2…9e84 -> 0x7618…0775)
+2026-09-15 10:05:18 [Relaychain] Received imported block via RPC: #128 (0xf038…6d63 -> 0x067e…6678)
+2026-09-15 10:05:18 [Parachain] Update at relay chain block #128 (0x067e…6678) - backed: #50 (0x6391…9489)    
+2026-09-15 10:05:18 [Parachain] 💤 Idle (1 peers), best: #49 (0x04f9…e6e9), finalized #48 (0xc62f…22a2), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:05:19 [Parachain] 🏆 Imported #50 (0x04f9…e6e9 → 0x6391…9489)    
+2026-09-15 10:05:21 [Relaychain] Received finalized block via RPC: #126 (0x7618…0775 -> 0x7486…7019)
+2026-09-15 10:05:23 [Parachain] 💤 Idle (1 peers), best: #50 (0x6391…9489), finalized #48 (0xc62f…22a2), ⬇ 0 ⬆ 0    
+2026-09-15 10:05:24 [Relaychain] Received imported block via RPC: #129 (0x067e…6678 -> 0x0579…a40a)
+2026-09-15 10:05:24 [Parachain] Update at relay chain block #129 (0x0579…a40a) - included: #50 (0x6391…9489)    
+2026-09-15 10:05:24 [Relaychain] Received imported block via RPC: #129 (0x067e…6678 -> 0xe474…5b68)
+2026-09-15 10:05:24 [Parachain] Update at relay chain block #129 (0xe474…5b68) - included: #50 (0x6391…9489)    
+2026-09-15 10:05:28 [Parachain] 💤 Idle (1 peers), best: #50 (0x6391…9489), finalized #48 (0xc62f…22a2), ⬇ 0 ⬆ 0    
+2026-09-15 10:05:29 [Relaychain] Received finalized block via RPC: #127 (0x7486…7019 -> 0xf038…6d63)
+2026-09-15 10:05:30 [Relaychain] Received imported block via RPC: #130 (0x0579…a40a -> 0xfdde…e2c7)
+2026-09-15 10:05:30 [Parachain] Update at relay chain block #130 (0xfdde…e2c7) - backed: #51 (0x0cd3…00c2)    
+2026-09-15 10:05:31 [Parachain] 🏆 Imported #51 (0x6391…9489 → 0x0cd3…00c2)    
+2026-09-15 10:05:33 [Relaychain] Received finalized block via RPC: #128 (0xf038…6d63 -> 0x067e…6678)
+2026-09-15 10:05:33 [Parachain] 💤 Idle (1 peers), best: #51 (0x0cd3…00c2), finalized #49 (0x04f9…e6e9), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:05:36 [Relaychain] Received imported block via RPC: #131 (0xfdde…e2c7 -> 0xc3b2…fda8)
+2026-09-15 10:05:36 [Parachain] Update at relay chain block #131 (0xc3b2…fda8) - included: #51 (0x0cd3…00c2)    
+2026-09-15 10:05:37 [Parachain] 🆕 Imported #51 (0x6391…9489 → 0x8378…b8eb)    
+2026-09-15 10:05:38 [Parachain] 💤 Idle (1 peers), best: #51 (0x0cd3…00c2), finalized #49 (0x04f9…e6e9), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:05:41 [Relaychain] Received finalized block via RPC: #129 (0x067e…6678 -> 0x0579…a40a)
+2026-09-15 10:05:42 [Relaychain] Received imported block via RPC: #132 (0xc3b2…fda8 -> 0xf748…f324)
+2026-09-15 10:05:43 [Parachain] 🏆 Imported #52 (0x0cd3…00c2 → 0x285a…9e7f)    
+2026-09-15 10:05:43 [Parachain] 💤 Idle (1 peers), best: #52 (0x285a…9e7f), finalized #50 (0x6391…9489), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:05:45 [Relaychain] Received finalized block via RPC: #130 (0x0579…a40a -> 0xfdde…e2c7)
+2026-09-15 10:05:48 [Relaychain] Received imported block via RPC: #133 (0xf748…f324 -> 0xd625…a7a9)
+2026-09-15 10:05:48 [Parachain] Update at relay chain block #133 (0xd625…a7a9) - backed: #52 (0x285a…9e7f)    
+2026-09-15 10:05:48 [Parachain] 💤 Idle (1 peers), best: #52 (0x285a…9e7f), finalized #50 (0x6391…9489), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:05:53 [Relaychain] Received finalized block via RPC: #131 (0xfdde…e2c7 -> 0xc3b2…fda8)
+2026-09-15 10:05:53 [Parachain] 💤 Idle (1 peers), best: #52 (0x285a…9e7f), finalized #51 (0x0cd3…00c2), ⬇ 53 B/s ⬆ 53 B/s    
+2026-09-15 10:05:54 [Relaychain] Received imported block via RPC: #134 (0xd625…a7a9 -> 0x69fd…eddb)
+2026-09-15 10:05:54 [Parachain] Update at relay chain block #134 (0x69fd…eddb) - included: #52 (0x285a…9e7f)    
+2026-09-15 10:05:57 [Relaychain] Received finalized block via RPC: #132 (0xc3b2…fda8 -> 0xf748…f324)
+2026-09-15 10:05:58 [Parachain] 💤 Idle (1 peers), best: #52 (0x285a…9e7f), finalized #51 (0x0cd3…00c2), ⬇ 0 ⬆ 0    
+2026-09-15 10:06:00 [Relaychain] Received imported block via RPC: #135 (0x69fd…eddb -> 0x0740…9447)
+2026-09-15 10:06:00 [Parachain] Update at relay chain block #135 (0x0740…9447) - backed: #53 (0x495b…284a)    
+2026-09-15 10:06:00 [Parachain] 🏆 Imported #53 (0x285a…9e7f → 0x495b…284a)    
+2026-09-15 10:06:03 [Parachain] 💤 Idle (1 peers), best: #53 (0x495b…284a), finalized #51 (0x0cd3…00c2), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:06:05 [Relaychain] Received finalized block via RPC: #133 (0xf748…f324 -> 0xd625…a7a9)
+2026-09-15 10:06:06 [Relaychain] Received imported block via RPC: #136 (0x0740…9447 -> 0x7367…8883)
+2026-09-15 10:06:06 [Parachain] Update at relay chain block #136 (0x7367…8883) - included: #53 (0x495b…284a)    
+2026-09-15 10:06:06 [Relaychain] Received imported block via RPC: #136 (0x0740…9447 -> 0xc834…56ed)
+2026-09-15 10:06:06 [Parachain] Update at relay chain block #136 (0xc834…56ed) - included: #53 (0x495b…284a)    
+2026-09-15 10:06:08 [Parachain] 💤 Idle (1 peers), best: #53 (0x495b…284a), finalized #51 (0x0cd3…00c2), ⬇ 0 ⬆ 0    
+2026-09-15 10:06:09 [Relaychain] Received finalized block via RPC: #134 (0xd625…a7a9 -> 0x69fd…eddb)
+2026-09-15 10:06:12 [Relaychain] Received imported block via RPC: #137 (0x7367…8883 -> 0x747c…5160)
+2026-09-15 10:06:12 [Parachain] Update at relay chain block #137 (0x747c…5160) - backed: #54 (0xe326…cc96)    
+2026-09-15 10:06:12 [Parachain] 🏆 Imported #54 (0x495b…284a → 0xe326…cc96)    
+2026-09-15 10:06:13 [Parachain] 💤 Idle (1 peers), best: #54 (0xe326…cc96), finalized #52 (0x285a…9e7f), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:06:17 [Relaychain] Received finalized block via RPC: #135 (0x69fd…eddb -> 0x0740…9447)
+2026-09-15 10:06:18 [Relaychain] Received imported block via RPC: #138 (0x747c…5160 -> 0xe888…600b)
+2026-09-15 10:06:18 [Parachain] Update at relay chain block #138 (0xe888…600b) - included: #54 (0xe326…cc96)    
+2026-09-15 10:06:18 [Parachain] 💤 Idle (1 peers), best: #54 (0xe326…cc96), finalized #52 (0x285a…9e7f), ⬇ 0.9kiB/s ⬆ 45 B/s    
+2026-09-15 10:06:19 [Parachain] 🆕 Imported #54 (0x495b…284a → 0xe8eb…d85b)    
+2026-09-15 10:06:21 [Relaychain] Received finalized block via RPC: #136 (0x0740…9447 -> 0x7367…8883)
+2026-09-15 10:06:23 [Parachain] 💤 Idle (1 peers), best: #54 (0xe326…cc96), finalized #53 (0x495b…284a), ⬇ 0 ⬆ 0    
+2026-09-15 10:06:24 [Relaychain] Received imported block via RPC: #139 (0xe888…600b -> 0xbd95…8170)
+2026-09-15 10:06:27 [Parachain] 🏆 Imported #55 (0xe326…cc96 → 0x2c27…1122)    
+2026-09-15 10:06:28 [Parachain] 💤 Idle (1 peers), best: #55 (0x2c27…1122), finalized #53 (0x495b…284a), ⬇ 0.9kiB/s ⬆ 32 B/s    
+2026-09-15 10:06:29 [Relaychain] Received finalized block via RPC: #137 (0x7367…8883 -> 0x747c…5160)
+2026-09-15 10:06:30 [Relaychain] Received imported block via RPC: #140 (0xbd95…8170 -> 0x6081…7506)
+2026-09-15 10:06:30 [Parachain] Update at relay chain block #140 (0x6081…7506) - backed: #55 (0x2c27…1122)    
+2026-09-15 10:06:33 [Relaychain] Received finalized block via RPC: #138 (0x747c…5160 -> 0xe888…600b)
+2026-09-15 10:06:33 [Parachain] 💤 Idle (1 peers), best: #55 (0x2c27…1122), finalized #54 (0xe326…cc96), ⬇ 12 B/s ⬆ 12 B/s    
+2026-09-15 10:06:36 [Relaychain] Received imported block via RPC: #141 (0x6081…7506 -> 0x6510…c5a1)
+2026-09-15 10:06:36 [Parachain] Update at relay chain block #141 (0x6510…c5a1) - included: #55 (0x2c27…1122)    
+2026-09-15 10:06:38 [Parachain] 💤 Idle (1 peers), best: #55 (0x2c27…1122), finalized #54 (0xe326…cc96), ⬇ 0 ⬆ 0    
+2026-09-15 10:06:41 [Relaychain] Received finalized block via RPC: #139 (0xe888…600b -> 0xbd95…8170)
+2026-09-15 10:06:42 [Relaychain] Received imported block via RPC: #142 (0x6510…c5a1 -> 0x333c…17f6)
+2026-09-15 10:06:42 [Parachain] Update at relay chain block #142 (0x333c…17f6) - backed: #56 (0xef88…44dd)    
+2026-09-15 10:06:43 [Parachain] 🏆 Imported #56 (0x2c27…1122 → 0xef88…44dd)    
+2026-09-15 10:06:43 [Parachain] Essential task `txpool-background` failed. Shutting down service.    

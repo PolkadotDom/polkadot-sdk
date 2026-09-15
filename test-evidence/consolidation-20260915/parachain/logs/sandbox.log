@@ -1,0 +1,4 @@
+--check-can-enable-landlock: exit 0
+--check-can-enable-seccomp: exit 0
+--check-can-unshare-user-namespace-and-change-root: exit 0
+--check-can-do-secure-clone: exit 0

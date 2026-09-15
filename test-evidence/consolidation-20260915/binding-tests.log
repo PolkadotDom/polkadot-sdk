@@ -1,0 +1,13 @@
+test_authenticated_but_insufficient_pov_limit_is_rejected (__main__.BindingTests) ... ok
+test_changed_parent_code_is_rejected (__main__.BindingTests) ... ok
+test_changed_runtime_api_code_is_rejected (__main__.BindingTests) ... ok
+test_forged_max_pov_size_is_rejected (__main__.BindingTests) ... ok
+test_pov_header_mismatch_is_rejected (__main__.BindingTests) ... ok
+test_valid_input_is_copied_exactly (__main__.BindingTests) ... ok
+test_stock_default_options (__main__.WorkerOptionTests) ... ok
+test_worker_and_version_overrides_are_rejected (__main__.WorkerOptionTests) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.021s
+
+OK

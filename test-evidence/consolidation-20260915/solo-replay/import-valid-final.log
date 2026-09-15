@@ -1,0 +1,9 @@
+2026-09-15 09:50:57 Reading uncanonicalized journal #0 (0x4e32c57337becd2f3c114aba98f247d29d0e2d7d5893061ceb8ead622231b9b1)    
+2026-09-15 09:50:57 Finished reading uncanonicalized journal, 20 entries    
+2026-09-15 09:51:08 Creating transaction pool txpool_type=SingleState ready=Limit { count: 8192, total_bytes: 20971520 } future=Limit { count: 512, total_bytes: 1048576 }
+2026-09-15 09:51:08 Essential task `txpool-background` failed. Shutting down service.    
+2026-09-15 09:51:08 Essential task `transaction-pool-task-0` failed. Shutting down service.    
+2026-09-15 09:51:08 Essential task `transaction-pool-task-1` failed. Shutting down service.    
+2026-09-15 09:51:14 Slot author is equivocating at slot 298246700 with headers 0xcb45f81de94b645751463f9040f95137198de88f934c9337c1e210d32e41f031 and 0xb7e55f866e79ad770e7c73726dc52518004dee25cf061e362f0d9ed3753d846d    
+2026-09-15 09:51:14 🎉 Imported 1 blocks. Best: #21    
+2026-09-15 09:51:14 Essential task `basic-block-import-worker` failed. Shutting down service.    
