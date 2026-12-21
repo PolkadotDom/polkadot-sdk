@@ -15,14 +15,14 @@ use nomt::{
 	hasher::Blake3Hasher, KeyReadWrite, Nomt, NomtIterator, Overlay as NomtOverlay, Session,
 	SessionParams, WitnessMode,
 };
-use nomt_core::witness::Witness as NomtWitness;
+use nomt_core::witness::{Witness as NomtWitness, WitnessSizeEstimator};
 use parking_lot::{ArcRwLockReadGuard, Mutex, RwLock};
 use sp_core::storage::{ChildInfo, StateVersion};
 use sp_trie::recorder::Recorder;
 use std::{
 	cell::RefCell,
 	collections::{BTreeMap, HashMap},
-	sync::{Arc, Weak},
+	sync::Arc,
 };
 use trie_db::RecordedForKey;
 
@@ -236,21 +236,10 @@ where
 				// Create a new nomt session.
 				let overlays = maybe_overlays.clone().unwrap_or(vec![]);
 				let params = SessionParams::default()
-					.witness_mode(WitnessMode::read_write_with_estimation())
+					.witness_mode(new_recorder.witness_mode())
 					.overlay(overlays.iter().map(|o| o.as_ref()))
 					.unwrap();
 				let new_session = Arc::new(db.begin_session(params));
-				// Runtime API calls replace the backend session but share the recorder.
-				// Warm the complete accumulated read set so packing estimates remain cumulative.
-				{
-					let shared = new_recorder.shared.lock();
-					for key in shared.reads.keys().chain(shared.staging_reads.keys()) {
-						new_session.warm_up(key.clone());
-					}
-				}
-
-				// Register the session with the recorder and the current backend.
-				new_recorder.shared.lock().session.replace(Arc::downgrade(&new_session));
 				*session.borrow_mut() = Some(new_session);
 
 				*read_recorder.borrow_mut() = Some(new_recorder);
@@ -268,14 +257,13 @@ where
 			let Some(recorder) = read_recorder.borrow().clone() else { return };
 			recorder.join_staging_reads();
 			let mut shared = recorder.shared.lock();
-			shared.session.take();
 			let accesses = shared
 				.reads
 				.iter()
 				.map(|(key, value)| (key.clone(), KeyReadWrite::Read(value.clone())))
 				.collect();
 			let current = Arc::into_inner(session.borrow_mut().take().expect("Open NOMT session"))
-				.expect("NOMT recorder only holds a weak session reference");
+				.expect("NOMT session is owned exclusively by this backend");
 			shared.witness = current
 				.finish(accesses)
 				.expect("Unable to finish authenticated NOMT read session")
@@ -283,11 +271,10 @@ where
 			shared.last_witness_estimate = shared.witness.as_ref().map_or(0, Encode::encoded_size);
 			let overlays = maybe_overlays.clone().unwrap_or_default();
 			let params = SessionParams::default()
-				.witness_mode(WitnessMode::read_write_with_estimation())
+				.witness_mode(recorder.witness_mode())
 				.overlay(overlays.iter().map(|overlay| overlay.as_ref()))
 				.unwrap();
 			let next = Arc::new(db.begin_session(params));
-			shared.session = Some(Arc::downgrade(&next));
 			*session.borrow_mut() = Some(next);
 		}
 	}
@@ -434,15 +421,6 @@ where
 				if let Some(ref nomt_recorder) = read_recorder.borrow_mut().as_ref() {
 					let mut shared = nomt_recorder.shared.lock();
 					shared.staging_reads.insert(key.to_vec(), val.clone());
-					shared.last_witness_estimate = shared.last_witness_estimate.max(
-						session
-							.borrow()
-							.as_ref()
-							.unwrap()
-							.estimate_witness_size()
-							.unwrap()
-							.byte_length,
-					);
 				}
 				Ok(val)
 			},
@@ -600,13 +578,7 @@ where
 				let reads = read_recorder.as_ref().map(|read_recorder| {
 					read_recorder.join_staging_reads();
 
-					// NOTE: to avoid having to deal with a lock within the critical path
-					// an Arc over the session is shared with the read recorder, now the
-					// backend needs to consume the struct but first the session within
-					// the read recorder needs to be downgraded to make sure no 'use after free'
-					// happens.
-					let mut read_recorder = read_recorder.shared.lock();
-					let _ = read_recorder.session.take();
+					let read_recorder = read_recorder.shared.lock();
 					// TODO: Reads currently need to be moved within the Proof, which
 					// requires cloning them here. It would be better to avoid this cloning.
 					read_recorder.reads.clone()
@@ -688,8 +660,8 @@ where
 				// A backend represents immutable parent state. Root queries do not apply
 				// their delta to it, and callers may keep reading or calculate another root.
 				let overlays = maybe_overlays.clone().unwrap_or_default();
-				let witness_mode = if read_recorder.is_some() {
-					WitnessMode::read_write_with_estimation()
+				let witness_mode = if let Some(recorder) = read_recorder.as_ref() {
+					recorder.witness_mode()
 				} else {
 					WitnessMode::disabled()
 				};
@@ -698,9 +670,6 @@ where
 					.overlay(overlays.iter().map(|overlay| overlay.as_ref()))
 					.unwrap();
 				let next_session = Arc::new(db.begin_session(params));
-				if let Some(recorder) = read_recorder.as_ref() {
-					recorder.shared.lock().session = Some(Arc::downgrade(&next_session));
-				}
 				*session.borrow_mut() = Some(next_session);
 
 				(
@@ -1014,11 +983,14 @@ impl<H: Hasher> Default for ProofRecorder<H> {
 #[derive(Clone)]
 pub struct NomtReadRecorder {
 	shared: Arc<Mutex<SharedNomtReadRecorder>>,
+	// A block records one immutable parent state across many short-lived runtime API
+	// sessions. Reuse its packing estimator so each new session need not reread all
+	// previously observed keys. The final witness still uses the complete read set.
+	estimator: Arc<RwLock<WitnessSizeEstimator>>,
 }
 
 /// Read sets, witness size estimate and finalized witness shared by recorder handles.
 pub struct SharedNomtReadRecorder {
-	session: Option<Weak<Session<Blake3Hasher>>>,
 	last_witness_estimate: usize,
 	reads: BTreeMap<Vec<u8>, Option<Vec<u8>>>,
 	staging_reads: BTreeMap<Vec<u8>, Option<Vec<u8>>>,
@@ -1026,6 +998,10 @@ pub struct SharedNomtReadRecorder {
 }
 
 impl NomtReadRecorder {
+	fn witness_mode(&self) -> WitnessMode {
+		WitnessMode::EnabledWithEstimation(self.estimator.clone())
+	}
+
 	fn join_staging_reads(&self) {
 		let mut shared = self.shared.lock();
 		let staging_reads: BTreeMap<Vec<u8>, Option<Vec<u8>>> =
@@ -1062,8 +1038,8 @@ impl<H: Hasher> ProofRecorder<H> {
 		match backend_type {
 			BackendType::Trie => ProofRecorder::Trie(Default::default()),
 			BackendType::Nomt => ProofRecorder::Nomt(NomtReadRecorder {
+				estimator: Arc::new(RwLock::new(WitnessSizeEstimator::new())),
 				shared: Arc::new(Mutex::new(SharedNomtReadRecorder {
-					session: None,
 					last_witness_estimate: 0,
 					reads: Default::default(),
 					staging_reads: Default::default(),
@@ -1133,11 +1109,8 @@ impl<H: Hasher> ProofRecorder<H> {
 			ProofRecorder::Trie(recorder) => recorder.estimate_encoded_size(),
 			ProofRecorder::Nomt(nomt_read_recorder) => {
 				let recorder = nomt_read_recorder.shared.lock();
-				let maybe_session = recorder.session.as_ref().and_then(Weak::upgrade);
-				let nomt_witness_estimation = match maybe_session {
-					Some(session) => session.estimate_witness_size().unwrap().byte_length,
-					None => 0,
-				};
+				let nomt_witness_estimation =
+					nomt_read_recorder.estimator.read().estimate().byte_length;
 				// Counting staged duplicates twice is conservative during transactions.
 				let read_bytes = recorder
 					.reads
@@ -1269,6 +1242,41 @@ mod tests {
 		}
 		assert!(iter.was_complete());
 		result
+	}
+
+	#[test]
+	fn nomt_recorder_preserves_estimate_and_reads_across_api_sessions() {
+		with_backend(&[(b"a", b"one"), (b"b", b"two")], |parent| {
+			let InnerStateBackend::Nomt { db, .. } = &parent.inner else { unreachable!() };
+			let recorder = ProofRecorder::<Blake2Hasher>::new(BackendType::Nomt);
+			let view = || {
+				let backend = TestBackend::new_nomt_backend(
+					RwLock::read_arc(ArcRwLockReadGuard::rwlock(db)),
+					None,
+				);
+				backend.inject_nomt_recorder(recorder.as_nomt_recorder());
+				backend
+			};
+			let first = view();
+			assert_eq!(first.storage(b"a").unwrap().as_deref(), Some(&b"one"[..]));
+			recorder.commit_transaction().unwrap();
+			let estimate = recorder.estimate_encoded_size();
+			drop(first);
+			assert_eq!(recorder.estimate_encoded_size(), estimate);
+			let second = view();
+			assert_eq!(recorder.estimate_encoded_size(), estimate);
+			assert_eq!(second.storage(b"b").unwrap().as_deref(), Some(&b"two"[..]));
+			second.finalize_nomt_recorder();
+			let StorageProof::Nomt(proof) = recorder.drain_storage_proof() else { unreachable!() };
+			assert_eq!(
+				proof.reads,
+				vec![
+					(b"a".to_vec(), Some(b"one".to_vec())),
+					(b"b".to_vec(), Some(b"two".to_vec()))
+				]
+			);
+			assert_eq!(proof.witness.operations.reads.len(), 2);
+		});
 	}
 
 	#[test]

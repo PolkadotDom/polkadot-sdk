@@ -6,7 +6,7 @@ the shared storage implementation. The parachain additionally authenticates
 e-NOMT proofs inside its validation Wasm, so the relay chain can retain its
 standard database, protocol, and PVF host functions.
 
-The December integration merges [SDK master at 8e921661df31](https://github.com/paritytech/polkadot-sdk/commit/8e921661df31469380f2ac0142452c2bdad5425d)
+The December integration merges [SDK master at b4b6f2deec85](https://github.com/paritytech/polkadot-sdk/commit/b4b6f2deec8548e3a6c47430e88f8476bbb33e95)
 and pins a [compatible e-NOMT port](https://github.com/PolkadotDom/enomt/blob/c491ae70f74fa02071f96abeba6324ce0b1c66b7/NOMT_SYNC_2026-12-21.md)
 of [NOMT at 85a29344fe79](https://github.com/thrumdev/nomt/commit/85a29344fe79580c95e53ae4cae305cf28a349db).
 The [September results](test-evidence/consolidation-20260915/README.md) cover earlier sources.
@@ -72,7 +72,8 @@ removes machine-specific sibling checkout assumptions.
 | Parachain SDK upstream merge and qualification | [`dc89d0bcfec2235060a8825552c76184f6d24a73`](https://github.com/PolkadotDom/polkadot-sdk/commit/dc89d0bcfec2235060a8825552c76184f6d24a73) |
 | Native database standalone verification | [`4c52e99e1595a78b22b016cbf4f33ed58b9a6669`](https://github.com/PolkadotDom/enomt/commit/4c52e99e1595a78b22b016cbf4f33ed58b9a6669) |
 | Native database parachain verification | [`8aaebf76f8db25fbe2528a9bad6b513f26740bee`](https://github.com/PolkadotDom/enomt/commit/8aaebf76f8db25fbe2528a9bad6b513f26740bee) |
-| Official SDK upstream pin | [`b07bc46ed883db53dccf87bca8313608dcde170c`](https://github.com/paritytech/polkadot-sdk/commit/b07bc46ed883db53dccf87bca8313608dcde170c) |
+| September SDK upstream pin | [`b07bc46ed883db53dccf87bca8313608dcde170c`](https://github.com/paritytech/polkadot-sdk/commit/b07bc46ed883db53dccf87bca8313608dcde170c) |
+| December SDK upstream pin | [`b4b6f2deec8548e3a6c47430e88f8476bbb33e95`](https://github.com/paritytech/polkadot-sdk/commit/b4b6f2deec8548e3a6c47430e88f8476bbb33e95) |
 | SDK history consolidation | [`cf058036b0e530cbf2b998f1abbdeb80b7cda1ba`](https://github.com/PolkadotDom/polkadot-sdk/commit/cf058036b0e530cbf2b998f1abbdeb80b7cda1ba) |
 | Native database history consolidation | [`a68bd31e32cbd436e42a6068c87e706076b19a9e`](https://github.com/PolkadotDom/enomt/commit/a68bd31e32cbd436e42a6068c87e706076b19a9e) |
 | Network qualification tooling and tested SDK source | [`cedde7d71feea9dd42d4dffdcfa4de0c23e6662c`](https://github.com/PolkadotDom/polkadot-sdk/commit/cedde7d71feea9dd42d4dffdcfa4de0c23e6662c) |
@@ -90,7 +91,7 @@ git log --graph --oneline --decorate enomt-integration
 git show --stat 615b1474490d29c4d201762a69691c60ca31b480
 git show --stat 279ee0fe756bd4b37e1d5decde226c6caf2d29a7
 git show --stat 2a6cf7c3c2ac24b93cce164bcd505fa08ed3f940
-git diff b07bc46ed883db53dccf87bca8313608dcde170c..enomt-integration --stat
+git diff b4b6f2deec8548e3a6c47430e88f8476bbb33e95..enomt-integration --stat
 git -C ../enomt diff e3ef76e63cb416bc6215767f3f797b721456405f..enomt-integration --stat
 ```
 

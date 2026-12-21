@@ -26,7 +26,7 @@ def main():
     # Do not override it with the rococo-local alias: this collator has no native
     # Rococo chain-spec constructor and must load the generated JSON instead.
     para_args = ['--database=nomt', '--sync=full', f'--state-pruning={args.retention}',
-                 '--relay-chain-rpc-url=ws://127.0.0.1:9945',
+                 '--relay-chain-rpc-url=ws://127.0.0.1:9945', '--log=basic-authorship=debug',
                  '--blocks-pruning=archive', '--no-hardware-benchmarks', '--no-telemetry',
                  '--no-mdns', '-:--prometheus-external', '--', '--database=paritydb', '--sync=full',
                  '--no-telemetry', '--no-mdns']
