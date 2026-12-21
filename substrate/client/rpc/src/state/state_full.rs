@@ -36,7 +36,6 @@ use crate::{
 	DenyUnsafe, MaxResponseSize, SubscriptionTaskExecutor,
 };
 
-use codec::Encode;
 use futures::{future, stream, StreamExt};
 use jsonrpsee::{
 	core::async_trait,

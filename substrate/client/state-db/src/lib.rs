@@ -50,7 +50,6 @@ mod trie_state_db;
 
 use codec::Codec;
 use log::trace;
-use noncanonical::NonCanonicalOverlay;
 use parking_lot::RwLock;
 use pruning::{HaveBlock, RefWindow};
 use std::{

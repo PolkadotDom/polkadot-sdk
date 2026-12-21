@@ -106,9 +106,9 @@ unset SKIP_WASM_BUILD
 export CARGO_TARGET_DIR="$HOME/.cache/enomt-sdk/target"
 export WASM_BUILD_WORKSPACE_HINT="$PWD"
 python3 -B scripts/enomt/prepare-wsl.py
-cargo build --locked --release -p parachain-template-node -p enomt-pvf-check
+cargo build --locked --release -p parachain-template-node -p enomt-pvf-check -p enomt-proof-tools
 BIN="$CARGO_TARGET_DIR/release"
-cargo test --locked -p parachain-template-node --bin enomt-relay-proof
+cargo test --locked -p enomt-proof-tools --bin enomt-relay-proof
 python3 -B scripts/enomt-parachain/test-public-verification.py
 ENOMT_PARA_NODE="$BIN/parachain-template-node" \
   python3 -B scripts/enomt-parachain/public-genesis-test.py -v
