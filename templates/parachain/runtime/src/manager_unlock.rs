@@ -21,7 +21,7 @@ pub mod pallet {
 	pub struct Pallet<T>(_);
 
 	#[pallet::config]
-	pub trait Config: frame_system::Config {}
+	pub trait Config: polkadot_sdk::frame_system::Config {}
 
 	/// Genesis opt-in. Consumed even if queuing the message fails.
 	#[pallet::storage]
