@@ -20,7 +20,7 @@ fn print_hex(bytes: &[u8]) {
 fn recipient(address: &str) -> Result<runtime::AccountId, Error> {
 	let account = runtime::AccountId::from_ss58check(address)
 		.map_err(|_| "expected a checksummed SS58 account")?;
-	if account.to_ss58check_with_version(42.into()) != address ||
+	if account.to_ss58check_with_version(42u16.into()) != address ||
 		account == runtime::AccountId::new([0; 32])
 	{
 		return Err("expected a nonzero SS58 account with prefix 42".into());
@@ -72,7 +72,7 @@ fn main() -> Result<(), Error> {
 	}
 	if args.get(1).is_some_and(|s| s == "faucet-account") {
 		let account = runtime::AccountId::from(faucet_pair(std::io::stdin())?.public());
-		println!("{}", account.to_ss58check_with_version(42.into()));
+		println!("{}", account.to_ss58check_with_version(42u16.into()));
 		return Ok(());
 	}
 	if args.get(1).is_some_and(|s| s == "faucet-version") {
@@ -197,8 +197,8 @@ mod tests {
 	#[test]
 	fn only_canonical_nonzero_accounts_are_accepted() -> Result<(), Error> {
 		let bob = Sr25519Keyring::Bob.to_account_id();
-		assert_eq!(recipient(&bob.to_ss58check_with_version(42.into()))?, bob);
-		assert!(recipient(&bob.to_ss58check_with_version(0.into())).is_err());
+		assert_eq!(recipient(&bob.to_ss58check_with_version(42u16.into()))?, bob);
+		assert!(recipient(&bob.to_ss58check_with_version(0u16.into())).is_err());
 		assert!(recipient(&runtime::AccountId::new([0; 32]).to_string()).is_err());
 		assert!(recipient("//Bob").is_err());
 		Ok(())

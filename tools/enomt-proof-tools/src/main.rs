@@ -17,7 +17,7 @@ const MAX_NODE_BYTES: usize = 128 * 1024;
 
 fn account_key(address: &str) -> Result<Vec<u8>, Error> {
 	let account = AccountId32::from_ss58check(address).map_err(|_| "invalid SS58 account")?;
-	if account.to_ss58check_with_version(42.into()) != address {
+	if account.to_ss58check_with_version(42u16.into()) != address {
 		return Err("expected SS58 prefix 42".into());
 	}
 	let mut key = twox_128(b"System").to_vec();
