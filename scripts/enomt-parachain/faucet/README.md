@@ -12,6 +12,13 @@ operator's published network pins and, ideally, an independently trusted finaliz
 relay header. Follow the [launch guide](../PUBLIC-LAUNCH.md) for exact commands.
 Once funded, try a small transfer to a second test account or a system remark.
 
+After a successful browser claim, save the transaction hash and copy the
+verification command from the receipt. It inserts only the public recipient address.
+Set the other variables per the
+[verification guide](../PUBLIC-LAUNCH.md#how-to-verify-the-demo).
+Use the block that includes the claim as `MIN_HEIGHT` and choose a trusted relay
+anchor at or after its inclusion. Verify the 1 UNIT balance before spending.
+
 ## Try a transfer
 
 Use the operator's published SDK revision on Linux or Ubuntu WSL, Python 3.10+ and
@@ -72,6 +79,9 @@ the exact balance on the follower and collator, and verifies an e-NOMT witness l
 `--community` adds the second transfer and fee checks above. Local RPC ports default
 to 9951 and 9950. The network qualification runner already includes this test through
 the HTTP gateway. Avoid concurrent runs because they advance Alice's nonce.
+For the browser receipt and command generation tests, run
+`node --test scripts/enomt-parachain/faucet/test_web.js` with Node.js 20 or later.
+These tests use simulated browser APIs and send no requests.
 
 For the interactive **local-only** demo, read the local genesis and start the service.
 

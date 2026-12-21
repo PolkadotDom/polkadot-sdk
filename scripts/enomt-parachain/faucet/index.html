@@ -19,25 +19,54 @@
       <span>e-NOMT / PARACHAIN</span>
     </header>
     <h1>Test token faucet</h1>
-    <p>Get <strong>1 UNIT</strong> to try transfers and remarks on the e-NOMT demo.
+    <p id="intro">Get <strong>1 UNIT</strong> to try transfers on the e-NOMT parachain.
       Test tokens have no monetary value.</p>
     <form>
-      <label for="address">Your public wallet address</label>
-      <input id="address" autocomplete="off" spellcheck="false" required maxlength="48"
-             placeholder="5…" aria-describedby="hint" pattern="5[1-9A-HJ-NP-Za-km-z]{47}">
+      <label for="address">Your public test address</label>
       <small id="hint">Use a Substrate address with SS58 prefix 42.
         Never enter a private key or recovery phrase.</small>
-      <button disabled>Request 1 UNIT <span aria-hidden="true">↗</span></button>
+      <input id="address" autocomplete="off" spellcheck="false" autocapitalize="none"
+             required minlength="48" maxlength="48" placeholder="5…"
+             aria-describedby="hint" pattern="5[1-9A-HJ-NP-Za-km-z]{47}">
+      <a data-guide="trial" target="_blank" rel="noopener noreferrer">
+        Create a disposable test address ↗</a>
+      <button type="submit" disabled>Request 1 UNIT <span aria-hidden="true">→</span></button>
       <small>One request per account and network every 24 hours.</small>
     </form>
     <p id="status" role="status" aria-live="polite">Loading faucet configuration…</p>
-    <section hidden id="receipt">
-      <h2>Transfer submitted</h2>
-      <p>The node accepted your transaction. Wait for finality before checking your balance.</p>
+    <section hidden id="receipt" aria-labelledby="receipt-title">
+      <h2 id="receipt-title" tabindex="-1">1 UNIT submitted</h2>
+      <p>The node accepted your transfer. Wait for the relay chain to finalize the block
+        before checking your balance. Save these details before closing this page.</p>
       <dl>
-        <dt>Transaction hash</dt><dd id="hash"></dd>
-        <dt>Account storage key for a state proof</dt><dd id="key"></dd>
+        <dt>Recipient
+          <button type="button" data-copy="recipient" aria-label="Copy recipient">Copy</button>
+        </dt>
+        <dd id="recipient"></dd>
+        <dt>Transaction hash
+          <button type="button" data-copy="hash" aria-label="Copy transaction hash">Copy</button>
+        </dt>
+        <dd id="hash"></dd>
       </dl>
+      <details>
+        <summary>Account storage key</summary>
+        <code id="key"></code>
+      </details>
+      <h3>Verify your balance</h3>
+      <p>Open the <a data-guide="proof" target="_blank" rel="noopener noreferrer">
+        proof verification guide ↗</a> to build the tools and set the network variables.
+        Check the genesis and code hashes against the published release.
+        Choose a trusted relay block that includes the transfer.</p>
+      <p>Run this read-only command from the SDK root. It checks the recipient above.
+        A fresh account should show <code>1000000000000</code> free base units before spending.</p>
+      <pre><code id="verify"></code></pre>
+      <button type="button" data-copy="verify">Copy verification command</button>
+      <h3>Try a transfer</h3>
+      <p>Using the disposable test accounts? Continue at the
+        <a data-guide="trial" target="_blank" rel="noopener noreferrer">transfer step ↗</a>
+        to send 0.1 UNIT to the second account and check the fee. Skip the claim step
+        since you already requested funds here.</p>
+      <p id="copy-status" role="status" aria-live="polite"></p>
     </section>
     <footer>
       <h2>Check the network</h2>
