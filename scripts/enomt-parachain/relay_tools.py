@@ -1,5 +1,8 @@
 """Official Linux x86-64 relay tool pins and matching local chain-spec CLI."""
+import argparse
+import json
 from pathlib import Path
+import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'enomt'))
@@ -46,3 +49,39 @@ def chain_spec_command(binary, chain):
     if identify_relay(sha256(relay)) == 'stable2512':
         return [str(relay), 'build-spec', '--chain', chain, '--disable-default-bootnode']
     return [str(relay), 'export-chain-spec', '--chain', chain]
+
+
+def local_network_json(config):
+    # Zombienet 1.3 renders the input as a Nunjucks template *before* parsing
+    # JSON. Literal braces lose the chain name at this stage. The native provider
+    # needs the placeholder intact to substitute the local alias or patched file.
+    return json.dumps(config, indent=2).replace('{{chainName}}', r'\u007b\u007bchainName\u007d\u007d') + '\n'
+
+
+def check_local_spec(spec, raw):
+    kind = 'raw' if raw else 'runtimeGenesis'
+    if (spec.get('chainType') != 'Local' or spec.get('id') != 'rococo_local_testnet'
+            or spec.get('bootNodes') != [] or set(spec.get('genesis', {})) != {kind}):
+        raise ValueError('Expected the local Rococo testnet without public bootnodes')
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Export a local-only relay spec for Zombienet')
+    parser.add_argument('binary', type=Path)
+    parser.add_argument('chain')
+    parser.add_argument('--raw', action='store_true')
+    args = parser.parse_args()
+    if args.raw:
+        check_local_spec(json.loads(Path(args.chain).read_bytes()), False)
+    elif args.chain != 'rococo-local':
+        parser.error('Refusing a missing or nonlocal relay chain')
+    command = chain_spec_command(args.binary, args.chain)
+    if args.raw:
+        command.append('--raw')
+    result = subprocess.check_output(command, timeout=120)
+    check_local_spec(json.loads(result), args.raw)
+    sys.stdout.buffer.write(result)
+
+
+if __name__ == '__main__':
+    main()

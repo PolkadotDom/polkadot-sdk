@@ -5,6 +5,7 @@ Run with python3 -B scripts/enomt-parachain/test-evidence-binding.py.
 """
 import importlib.util
 from pathlib import Path
+import json
 import shlex
 import tempfile
 import unittest
@@ -126,6 +127,22 @@ class BindingTests(unittest.TestCase):
 
 
 class WorkerOptionTests(unittest.TestCase):
+    def test_chain_placeholder_survives_preprocessing(self):
+        template = {'chain_spec_command': "export '{{chainName}}'"}
+        text = relay_tools.local_network_json(template)
+        self.assertNotIn('{{', text)
+        self.assertEqual(json.loads(text), template)
+
+    def test_local_relay_only(self):
+        plain = dict(chainType='Local', id='rococo_local_testnet', bootNodes=[],
+                     genesis={'runtimeGenesis': {}})
+        relay_tools.check_local_spec(plain, False)
+        relay_tools.check_local_spec(dict(plain, genesis={'raw': {}}), True)
+        for delta in (dict(chainType='Live'), dict(id='polkadot'), dict(bootNodes=['peer']),
+                      dict(genesis={'raw': {}})):
+            with self.assertRaises(ValueError):
+                relay_tools.check_local_spec({**plain, **delta}, False)
+
     def test_stock_workers_must_match_the_relay_release(self):
         current = relay_tools.RELEASES['stable2611']
         legacy = relay_tools.RELEASES['stable2512']
