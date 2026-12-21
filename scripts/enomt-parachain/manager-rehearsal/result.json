@@ -3,9 +3,15 @@
 	"block": "0x9c059565e6ece08c4376475eabcb9313efefdaabed4312bae361bbefa26f27ac",
 	"specVersion": 2007002,
 	"codeHash": "0x940b42cf86ff353d581cfe808c128028897e5dd1cbe000a3bd32afea97eac864",
-	"snapshotHash": "d42d155ee5a7a9a1f780ae504c8674d125203e6b0d8937ccf5373fce2d9e08b3",
+	"snapshotHash": "59e24ebc0ed9939bf38081a6f3bf95c065e800bf5f5a2a582878ba8c2fb083c5",
+	"session": 14399,
 	"paraId": 424242,
 	"keys": {
+		"current": "0xb341e3a63e58a188839b242d17f8c9f8b5cab3380174032968897a4c3ce57c0a",
+		"actions": "0xcd710b30bd2eab0352ddcc26417aa1947e18a20a95b5f505fd64f8ec22bae8cf14ee392a49fbb0a041380000",
+		"buffered": "0x31a3a2ce3603138b8b352e8f192ca55afe916363577f9f8ca28ca8966d649c1a",
+		"code": "0xcd710b30bd2eab0352ddcc26417aa194e2d1c22ba0a888147714a3487bd51c63bbd267a6d0ab25cd32790600",
+		"pastCode": "0xcd710b30bd2eab0352ddcc26417aa19429abfbd4b8147ce6d1fdd68804ea85495e65f7810d26b1fd327906003dfe0c02",
 		"manager": "0x26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da96bb3853c34cfcf3b081e5715f3c82748abababababababababababababababababababababababababababababababab",
 		"sovereign": "0x26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da9c5cc2697f803603ed2d4347318d52f747061726132790600000000000000000000000000000000000000000000000000",
 		"info": "0x3fba98689ebed1138735e0e7a5a790abcd710b30bd2eab0352ddcc26417aa194bbd267a6d0ab25cd32790600",
@@ -20,6 +26,7 @@
 		"agenda": "0x3db7a24cfdc9de785974746c14a99df91643f5419718219c95679ddd2d8255744baa8555f2853b7e3dfe0c02"
 	},
 	"initial": {
+		"0xcd710b30bd2eab0352ddcc26417aa194e2d1c22ba0a888147714a3487bd51c63bbd267a6d0ab25cd32790600": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 		"0x26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da96bb3853c34cfcf3b081e5715f3c82748abababababababababababababababababababababababababababababababab": "0x0000000001000000010000000000000000743ba40b000000000000000000000000ad0e47851d000000000000000000000000000000000000000000000000000000000000000000000000000000000080",
 		"0x26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da9c5cc2697f803603ed2d4347318d52f747061726132790600000000000000000000000000000000000000000000000000": "0x0000000000000000010000000000000000c5015a020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080",
 		"0x3fba98689ebed1138735e0e7a5a790abcd710b30bd2eab0352ddcc26417aa194bbd267a6d0ab25cd32790600": "0xabababababababababababababababababababababababababababababababab00ad0e47851d0000000000000000000000",
@@ -94,6 +101,7 @@
 		{
 			"test": "manager requests offboarding",
 			"changes": {
+				"actions": "0x0432790600",
 				"info": null,
 				"refund": "0xabababababababababababababababababababababababababababababababab00ad0e47851d000000000000000000000100",
 				"lifecycle": "0x05",
@@ -107,7 +115,35 @@
 			}
 		},
 		{
-			"test": "manager claims reserve after mocked cleanup",
+			"test": "first session keeps action pending",
+			"changes": {
+				"current": "0x40380000",
+				"buffered": null,
+				"events": null
+			}
+		},
+		{
+			"test": "still too early after one session",
+			"changes": {
+				"events": "0x040201023dfe0c0200000000000103460700000000"
+			}
+		},
+		{
+			"test": "second session executes offboarding",
+			"changes": {
+				"current": "0x41380000",
+				"actions": null,
+				"buffered": null,
+				"code": null,
+				"pastCode": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+				"head": null,
+				"lifecycle": null,
+				"book": "0x0100000001000000000000000000000000000000000000000000000000",
+				"events": null
+			}
+		},
+		{
+			"test": "manager claims reserve after cleanup",
 			"changes": {
 				"manager": "0x0000000000000000010000000000000000214aeb901d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080",
 				"refund": null,

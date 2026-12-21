@@ -27,6 +27,11 @@ python3 -B scripts/enomt-parachain/coretime-quote.py
 python3 -B scripts/enomt-parachain/check-unlock.py --stage rehearsal --out rehearsal.json
 ```
 
+Add `--max-region-dot 100` to the quote command to model a 100 DOT purchase cap,
+or supply your own cap. The tool reports the earliest remaining relay block at or
+below it if inventory lasts. A null block means the cap is below the floor or there
+is no inventory. The cap covers only the region. No order or reservation is placed.
+
 At 2026-12-21 12:47 UTC, Polkadot relay block 34,405,725 and Coretime block 5,756,809
 reported runtime version 2007002. These numbers illustrate the calculation for that snapshot.
 
@@ -74,8 +79,9 @@ the residual risk. Rehearse the **exact** unlock path on compatible local relay 
 including dispatch success, explicit `Some(false)` and the refund procedure.
 The [local replay](manager-rehearsal/README.md) exercises Polkadot 2.7.2 Wasm with a
 synthetic registration, balances, heads, origins and upward queue entry. It checks lock
-removal, persistence and both deregistrations, with session cleanup simulated manually.
-It leaves delivery from a real parachain and actual offboarding untested. A dry run alone
+removal, persistence and both deregistrations. The relay Wasm performs offboarding
+when given synthetic session notifications. Live delivery from a parachain, elections
+and actual session rotation remain untested. A dry run alone
 cannot guarantee delivery, inclusion or successful unlocking. If the mechanism is disabled,
 unverified or incompatible, keep the network local until a tested exit exists.
 

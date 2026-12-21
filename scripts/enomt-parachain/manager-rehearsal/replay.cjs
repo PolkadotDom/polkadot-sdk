@@ -11,7 +11,7 @@ const { blake2AsHex, xxhashAsHex } = require('@polkadot/util-crypto');
 const height = 34_405_948;
 const block = '0x9c059565e6ece08c4376475eabcb9313efefdaabed4312bae361bbefa26f27ac';
 const codeHash = '0x940b42cf86ff353d581cfe808c128028897e5dd1cbe000a3bd32afea97eac864';
-const snapshotHash = 'd42d155ee5a7a9a1f780ae504c8674d125203e6b0d8937ccf5373fce2d9e08b3';
+const snapshotHash = '59e24ebc0ed9939bf38081a6f3bf95c065e800bf5f5a2a582878ba8c2fb083c5';
 const raw = fs.readFileSync(path.join(__dirname, 'snapshot.json'), 'utf8').replaceAll('\r\n', '\n');
 assert.equal(createHash('sha256').update(raw).digest('hex'), snapshotHash);
 const snapshot = JSON.parse(raw);
@@ -38,7 +38,13 @@ const ed = 10_000_000_000n;
 const balance = (free, reserved = 0n) => '0x' + le(0) + le(reserved ? 1 : 0) + le(1) + le(0)
 	+ le(free, 16) + le(reserved, 16) + le(0, 16) + le(1n << 127n, 16);
 const origin = '0000' + para; // AggregateMessageOrigin::Ump(UmpQueueId::Para(id))
+const session = 14_399;
 const keys = {
+	current: key('ParasShared', 'CurrentSessionIndex'),
+	actions: key('Paras', 'ActionsQueue', le(session + 2)),
+	buffered: key('Initializer', 'BufferedSessionChanges'),
+	code: key('Paras', 'CurrentCodeHash', para),
+	pastCode: key('Paras', 'PastCodeHash', para + le(height + 1)),
 	manager: account(manager),
 	sovereign: account(sovereign),
 	info: key('Registrar', 'Paras', para),
@@ -56,6 +62,7 @@ const info = '0x' + manager + le(deposit, 16);
 const locked = info + '0101';
 const unlocked = info + '0100';
 const initial = {
+	[keys.code]: '0x' + 'cc'.repeat(32), // Marker for the code history transition.
 	[keys.manager]: balance(ed * 5n, deposit),
 	[keys.sovereign]: balance(ed + BigInt(cap)),
 	[keys.info]: info + '00',
@@ -93,8 +100,26 @@ function enqueue(xcm) {
 	};
 }
 
+// Feed the initializer the buffered notification normally produced by session rotation.
+// The validator set and required inherent markers are synthetic. The action queue, lifecycle
+// and head come exclusively from previous relay calls.
+function newSession(index) {
+	const validators = '04' + 'cd'.repeat(32);
+	return {
+		[keys.buffered]: '0x04' + validators + validators + le(index),
+		[key('Session', 'Validators')]: '0x' + validators,
+		[key('AuthorityDiscovery', 'Keys')]: '0x' + validators,
+		[key('ParaSessionInfo', 'AssignmentKeysUnsafe')]: '0x' + validators,
+		[key('Timestamp', 'DidUpdate')]: '0x01',
+		[key('ParaInherent', 'Included')]: '0x',
+	};
+}
+
 const header = '0x' + trim(block) + compact(height + 1) + '00'.repeat(65);
 const heads = key('Paras', 'Heads');
+const relayParents = key('ParasShared', 'AllowedRelayParents');
+const inclusions = key('ParasDisputes', 'Included');
+const pending = key('ParaInclusion', 'V1'); // PendingAvailability
 const results = [];
 function read(k) {
 	assert(Object.hasOwn(snapshot, k), 'Missing snapshot entry ' + k);
@@ -105,8 +130,11 @@ async function step(wasm, test, state, fixture) {
 	const overlay = { ...state, ...fixture };
 	const allHeads = Object.keys({ ...snapshot, ...overlay })
 		.filter(k => k.startsWith(heads) && overlay[k] !== null).sort();
+	const finalize = Object.hasOwn(fixture, keys.buffered);
+	const calls = [['Core_initialize_block', [header]]];
+	if (finalize) calls.push(['BlockBuilder_finalize_block', []]);
 	const result = await run_task({
-		wasm, id: 1, calls: [['Core_initialize_block', [header]]],
+		wasm, id: 1, calls,
 		mockSignatureHost: 0, allowUnresolvedImports: false, runtimeLogLevel: 1, storageProofSize: 0,
 	}, {
 		async getStorage(k) {
@@ -115,19 +143,24 @@ async function step(wasm, test, state, fixture) {
 		async getNextKey(prefix, k) {
 			// The harness has the complete Heads prefix. Stop at the end of this map.
 			if (prefix === '0x' && k.startsWith(heads)) return allHeads.find(x => x > k);
+			// Model empty relay-parent and dispute history and no pending candidates.
+			if (finalize && (prefix.startsWith(relayParents) || prefix.startsWith(inclusions)
+				|| k.startsWith(pending))) return undefined;
 			return read(prefix + '::' + k);
 		},
 	});
 	if (result.Error) throw Error(result.Error);
-	assert.equal(result.Call.result, '0x00');
+	if (finalize) assert(result.Call.result.startsWith(block + compact(height + 1)));
+	else assert.equal(result.Call.result, '0x00');
 	const diff = Object.fromEntries(result.Call.storageDiff.map(([k, v]) => [k, v ?? null]));
-	assert(diff[keys.events], 'No events');
+	if (finalize) assert.equal(diff[keys.buffered], null, 'Session notification not consumed');
+	else assert(diff[keys.events], 'No events');
 	const changes = {};
 	for (const [name, k] of Object.entries(keys)) {
 		if (Object.hasOwn(diff, k) && name !== 'agenda') changes[name] = diff[k];
 	}
 	results.push({ test, changes });
-	// Carry forward the synthetic registration, accounts, head and queue only.
+	// Carry forward only the selected account, registration, session and queue state.
 	const next = { ...state };
 	for (const k of Object.values(keys)) {
 		if (k === keys.agenda || k === keys.events) continue;
@@ -150,6 +183,9 @@ async function main() {
 	assert.equal(blake2AsHex(wasm), codeHash);
 	const { specVersion } = await get_runtime_version(wasm);
 	assert.equal(specVersion, 2_007_002);
+
+	assert.equal(snapshot[keys.current], '0x' + le(session));
+	assert.equal(snapshot[keys.actions], null);
 
 	const first = await step(wasm, 'first head locks manager', initial, setHead(1));
 	const before = first.next;
@@ -197,6 +233,8 @@ async function main() {
 	assert.equal(later.next[keys.info], unlocked);
 
 	const start = await step(wasm, 'manager requests offboarding', later.next, deregister);
+	const action = '0x04' + para;
+	assert.equal(start.next[keys.actions], action);
 	assert.equal(start.next[keys.info], null);
 	assert.equal(start.next[keys.refund], unlocked);
 	assert.equal(start.next[keys.lifecycle], '0x05'); // OffboardingParathread
@@ -207,16 +245,37 @@ async function main() {
 	assert.equal(early.next[keys.refund], unlocked);
 	assert.equal(early.next[keys.manager], initial[keys.manager]);
 
-	// Explicitly model completed cleanup. There is no session rotation in this harness.
-	const retired = { ...start.next, [keys.lifecycle]: null, [keys.head]: null };
-	const final = await step(wasm, 'manager claims reserve after mocked cleanup', retired,
+	const wait = await step(wasm, 'first session keeps action pending', start.next,
+		newSession(session + 1));
+	assert.equal(wait.next[keys.current], '0x' + le(session + 1));
+	assert.equal(wait.next[keys.actions], action);
+	assert.equal(wait.next[keys.head], later.next[keys.head]);
+	assert.equal(wait.next[keys.code], initial[keys.code]);
+	assert.equal(wait.next[keys.lifecycle], '0x05');
+	assert.equal(wait.next[keys.refund], unlocked);
+	const retry = await step(wasm, 'still too early after one session', wait.next, deregister);
+	assert.equal(retry.events, early.events);
+	assert.equal(retry.next[keys.refund], unlocked);
+	assert.equal(retry.next[keys.manager], initial[keys.manager]);
+
+	const clean = await step(wasm, 'second session executes offboarding', wait.next,
+		newSession(session + 2));
+	assert.equal(clean.next[keys.current], '0x' + le(session + 2));
+	for (const k of [keys.actions, keys.head, keys.lifecycle, keys.code]) {
+		assert.equal(clean.next[k], null);
+	}
+	assert.equal(clean.next[keys.pastCode], initial[keys.code]);
+	assert.equal(clean.next[keys.refund], unlocked);
+	assert.equal(clean.next[keys.manager], initial[keys.manager]);
+
+	const final = await step(wasm, 'manager claims reserve after cleanup', clean.next,
 		deregister);
 	assert.equal(final.next[keys.refund], null);
 	assert.equal(final.next[keys.manager], balance(ed * 5n + deposit));
 	assert(final.events.includes('020505' + manager + le(deposit, 16))); // Balances.Unreserved
 
 	console.log(JSON.stringify({
-		height, block, specVersion, codeHash, snapshotHash, paraId, keys, initial,
+		height, block, specVersion, codeHash, snapshotHash, session, paraId, keys, initial,
 		xcm: '0x' + message, wrongTargetXcm: '0x' + wrong,
 		feePlancks: String(fee), releasedPlancks: String(deposit), results,
 	}, null, '\t'));

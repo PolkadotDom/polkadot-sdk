@@ -1,4 +1,5 @@
 """Offline tests. Run python3 -B scripts/enomt-parachain/coretime-quote-test.py."""
+import argparse
 import importlib.util
 from pathlib import Path
 import struct
@@ -23,6 +24,34 @@ CONFIG = struct.pack("<II", 3145728, 20480) + bytes(226)
 
 
 class Costs(unittest.TestCase):
+    def test_purchase_ceiling_and_estimated_schedule(self):
+        sale = quote.bulk(DATA)
+        relay = {"height": sale["relay_parent"], "time_utc": "2026-12-21T12:47:00+00:00"}
+
+        def check(limit):
+            return quote.budget(quote.reserve(CONFIG), sale, relay, quote.region_limit(limit))
+
+        plan = check("100")
+        self.assertEqual(plan["reserve_plus_purchase_dot"], "4155.3527854")
+        self.assertEqual(plan["with_optional_unlock_funding_dot"], "4156.3627854")
+        self.assertEqual(plan["maximum_region_plancks"], "1000000000000")
+        self.assertFalse(plan["affordable_now"])
+        self.assertEqual(plan["earliest_at_cap_if_unsold"], 34395590 + 100800)
+        self.assertEqual(check("10")["earliest_at_cap_if_unsold"], sale["floor_at_block"])
+        self.assertIsNone(check("9.9999999999")["earliest_at_cap_if_unsold"])
+        self.assertTrue(check("909.5267854")["affordable_now"])
+        self.assertFalse(check("909.5267853999")["affordable_now"])
+        sale.update(unsold=0, one_region_spend_dot=None)
+        closed = check("1000")
+        self.assertIsNone(closed["earliest_at_cap_if_unsold"])
+        self.assertIsNone(closed["reserve_plus_purchase_dot"])
+        self.assertFalse(closed["affordable_now"])
+
+    def test_invalid_purchase_ceiling(self):
+        for bad in ("0", "-1", "NaN", "1.00200000001", "1e2"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                quote.region_limit(bad)
+
     def test_real_inventory_and_price(self):
         result = quote.bulk(DATA)
         self.assertEqual(result["sale"], 30)

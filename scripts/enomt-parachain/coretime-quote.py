@@ -5,7 +5,8 @@ The optional manager unlock budget is separate. Nothing is signed or submitted.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 import json
 from pathlib import Path
 import re
@@ -60,6 +61,52 @@ def require(ok, message):
 
 def dot(plancks):
     return f"{plancks // DOT}.{plancks % DOT:010d}".rstrip("0").rstrip(".")
+
+
+def region_limit(value):
+    if not re.fullmatch(r"[0-9]{1,12}(?:\.[0-9]{1,10})?", value) or not Decimal(value):
+        raise argparse.ArgumentTypeError("Use a positive DOT amount with at most ten decimals")
+    return int(Decimal(value) * DOT)
+
+
+def budget(registration, sale, relay, maximum=None):
+    """Quote only. A falling price offers no inventory guarantee."""
+    reserved = int(Decimal(registration["total_reserved_dot"]) * DOT)
+    current = sale["one_region_spend_dot"]
+    combined = (reserved + int(Decimal(current) * DOT)) if current is not None else None
+    anchor = datetime.fromisoformat(relay["time_utc"])
+
+    def estimated(block):
+        return (anchor + timedelta(seconds=6 * (block - relay["height"]))).isoformat()
+
+    plan = {
+        "reserve_plus_purchase_dot": dot(combined) if combined is not None else None,
+        "with_optional_unlock_funding_dot":
+            dot(combined + 101 * DOT // 100) if combined is not None else None,
+        "excludes": "Additional fees, account minimums and hosting",
+        "estimated_start_utc": estimated(sale["region_start_block"]),
+        "estimated_end_exclusive_utc": estimated(sale["region_end_block_exclusive"]),
+        "timing": "Assumes six seconds per relay block. Use finalized heights for scheduling.",
+    }
+    if maximum is None:
+        return plan
+    floor = int(Decimal(sale["floor_dot_if_available"]) * DOT)
+    start, end = sale["sale_opens_after_block"], sale["floor_at_block"]
+    first = None
+    if maximum >= floor and sale["unsold"]:
+        low, high = start + 1, end
+        while low < high:
+            middle = (low + high) // 2
+            if price(floor, middle - start, end - start) <= maximum:
+                high = middle
+            else:
+                low = middle + 1
+        first = max(low, sale["relay_parent"])
+    plan.update(maximum_region_dot=dot(maximum), maximum_region_plancks=str(maximum),
+                affordable_now=current is not None and int(Decimal(current) * DOT) <= maximum,
+                earliest_at_cap_if_unsold=first,
+                estimated_at_cap_utc=estimated(first) if first is not None else None)
+    return plan
 
 
 def decode_hex(value):
@@ -195,14 +242,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--head", type=Path, help="genesis-head.hex or binary (default 98 bytes)")
     parser.add_argument("--code", type=Path, help="Also check validation-code.hex or binary size")
+    parser.add_argument("--max-region-dot", type=region_limit,
+                        help="Estimate when an unsold region reaches this purchase ceiling in DOT")
     args = parser.parse_args()
     try:
         with ThreadPoolExecutor(max_workers=2) as pool:
             (relay, config), (coretime, state) = pool.map(snapshot, [RELAY, CORETIME])
         sale = bulk(state)
         require(abs(relay["height"] - sale["relay_parent"]) <= 60, "Chain snapshots too far apart")
+        registration = reserve(config["Configuration.ActiveConfig"], args.head, args.code)
         print(json.dumps({
-            "registration": reserve(config["Configuration.ActiveConfig"], args.head, args.code),
+            "registration": registration,
+            "budget": budget(registration, sale, relay, args.max_region_dot),
             "only_if_manager_unlock_enabled": {
                 "sovereign_prefunding_dot": "1.01", "includes_relay_minimum_dot": "1",
                 "includes_xcm_fee_cap_dot": "0.01",
