@@ -7,7 +7,7 @@ e-NOMT proofs inside its validation Wasm, so the relay chain can retain its
 standard database, protocol, and PVF host functions.
 
 The December integration merges [SDK master at b4b6f2deec85](https://github.com/paritytech/polkadot-sdk/commit/b4b6f2deec8548e3a6c47430e88f8476bbb33e95)
-and pins a [compatible e-NOMT port](https://github.com/PolkadotDom/enomt/blob/c491ae70f74fa02071f96abeba6324ce0b1c66b7/NOMT_SYNC_2026-12-21.md)
+and pins a [compatible e-NOMT port](https://github.com/PolkadotDom/enomt/blob/be7e9cec196cfab378f7993ec453d1f872faad09/NOMT_SYNC_2026-12-21.md)
 of [NOMT at 85a29344fe79](https://github.com/thrumdev/nomt/commit/85a29344fe79580c95e53ae4cae305cf28a349db).
 The [September results](test-evidence/consolidation-20260915/README.md) cover earlier sources.
 
