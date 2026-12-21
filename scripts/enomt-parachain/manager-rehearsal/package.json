@@ -1,0 +1,8 @@
+{
+  "name": "enomt-manager-rehearsal",
+  "private": true,
+  "dependencies": {
+    "@acala-network/chopsticks-executor": "1.5.1",
+    "@polkadot/util-crypto": "14.0.1"
+  }
+}

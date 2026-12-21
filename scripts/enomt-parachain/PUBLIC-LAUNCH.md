@@ -71,7 +71,11 @@ origin conversion][origin] and call encoding depend on the live runtime.
 
 Stop before committing funds unless the operator accepts these powers, the cost ceiling and
 the residual risk. Rehearse the **exact** unlock path on compatible local relay state,
-including dispatch success, explicit `Some(false)` and the refund procedure. A dry run alone
+including dispatch success, explicit `Some(false)` and the refund procedure.
+The [local replay](manager-rehearsal/README.md) exercises Polkadot 2.7.2 Wasm with a
+synthetic registration, balances, heads, origins and upward queue entry. It checks lock
+removal, persistence and both deregistrations, with session cleanup simulated manually.
+It leaves delivery from a real parachain and actual offboarding untested. A dry run alone
 cannot guarantee delivery, inclusion or successful unlocking. If the mechanism is disabled,
 unverified or incompatible, keep the network local until a tested exit exists.
 

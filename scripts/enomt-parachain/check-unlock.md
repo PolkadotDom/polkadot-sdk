@@ -94,8 +94,13 @@ review the registrar call indices, storage encodings, XCM dispatch and fees,
 retest the runtime and update the pins together.
 
 Polkadot's [dry-run API rolls back every storage write][rollback]. It reports
-execution and balance events and emits no registrar lock-change event. Only the
-post-launch check reads an actual `Some(false)`. A preflight cannot guarantee
+execution and balance events and emits no registrar lock-change event. The
+[offline relay Wasm replay](manager-rehearsal/README.md) separately checks
+the lock changing to `Some(false)`, persistence across a later head and both
+manager deregistrations. It supplies synthetic accounts, registration, heads,
+dispatch origins and an upward queue entry, then models completed offboarding
+by clearing the lifecycle and head. Only the post-launch check reads an actual
+finalized `Some(false)` for your parachain. A preflight cannot guarantee
 queue delivery, the absence of an intervening upgrade or the operator's ability
 to sign later. The [SDK registrar tests][registrar-tests] separately exercise
 locking, unlock persistence and deposit release in a mock relay runtime.
