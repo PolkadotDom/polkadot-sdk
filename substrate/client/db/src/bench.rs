@@ -518,10 +518,18 @@ impl<Hasher: Hash> StateBackend<Hasher> for BenchmarkingState<Hasher> {
 		main_storage_changes: StorageCollection,
 		child_storage_changes: ChildStorageCollection,
 	) -> Result<(), Self::Error> {
+		// A tracking-only commit has no node delta but still updates the write counters.
+		// An actual e-NOMT transaction cannot be applied to this trie database.
+		let mut trie_transaction = if transaction.is_dummy() {
+			Default::default()
+		} else {
+			transaction
+				.try_into_trie_transaction()
+				.ok_or_else(|| String::from("Benchmarking requires a trie transaction"))?
+		};
 		if let Some(db) = self.db.take() {
 			let mut db_transaction = DBTransaction::new();
-			// NOTE: Currently, NOMT is not used in benchmarks.
-			let changes = transaction.trie_transaction().drain();
+			let changes = trie_transaction.drain();
 			let mut keys = Vec::with_capacity(changes.len());
 			for (key, (val, rc)) in changes {
 				if rc > 0 {

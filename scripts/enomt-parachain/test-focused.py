@@ -3,7 +3,9 @@
 Run under WSL after exclusive handoff of the Cargo target. --plan prints commands
 without preparing the checkout, creating directories, or running Cargo. Tests use
 SKIP_WASM_BUILD=1: afterward run build.sh with SKIP_WASM_BUILD unset before installing
-or qualifying live binaries. This runner never installs binaries or starts nodes.
+or qualifying live binaries. --extended builds the test Wasm and runs the full
+state, client database, RPC, relay RPC and codec unit suites. This runner never
+installs binaries or starts nodes.
 """
 import argparse
 import json
@@ -36,6 +38,10 @@ GROUPS = [
     ("relay-trie", "enomt-proof-tools", "tools/enomt-proof-tools/Cargo.toml", "bin", "enomt-relay-proof", [], 3),
     ("relay-registrar", "polkadot-runtime-common", "polkadot/runtime/common/Cargo.toml", "lib", "polkadot_runtime_common", ["paras_registrar::tests::para_lock_works", "paras_registrar::tests::deregister_works"], 2),
 ]
+
+
+EXTENDED_MINIMUM = {"state-backend": 196, "client-db": 149, "rpc-proof": 74,
+                    "relay-rpc": 11, "proof-codec": 23}
 
 
 def test_artifacts(log, target):
@@ -82,6 +88,8 @@ def main():
                         help="Fresh evidence directory outside SDK, database, and target trees")
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--plan", action="store_true")
+    parser.add_argument("--extended", action="store_true",
+                        help="Include full state, client DB and RPC suites with test Wasm")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
@@ -94,12 +102,19 @@ def main():
         compile_command.extend(["-p", package])
     setup_steps = [("prepare", [sys.executable, "scripts/enomt/prepare-wsl.py"], 0),
                    ("compile", compile_command, 0)]
+    groups = [
+        (*group[:5], [], EXTENDED_MINIMUM[group[0]])
+        if args.extended and group[0] in EXTENDED_MINIMUM else group
+        for group in GROUPS
+    ]
     settings = {
         "CARGO_TARGET_DIR": str(target), "CARGO_BUILD_JOBS": str(args.jobs),
         "CARGO_PROFILE_DEV_DEBUG": "0", "CARGO_PROFILE_TEST_DEBUG": "0",
         "CARGO_INCREMENTAL": "0", "RUST_TEST_THREADS": "2",
-        "WASM_BUILD_WORKSPACE_HINT": str(SDK), "SKIP_WASM_BUILD": "1", "CARGO_TERM_COLOR": "never",
+        "WASM_BUILD_WORKSPACE_HINT": str(SDK), "CARGO_TERM_COLOR": "never",
     }
+    if not args.extended:
+        settings["SKIP_WASM_BUILD"] = "1"
     required_next_step = (
         "Run scripts/enomt-parachain/build.sh with SKIP_WASM_BUILD unset and the same native "
         "target before installation or live qualification; focused tests do not validate a fresh runtime Wasm."
@@ -111,7 +126,7 @@ def main():
                           "test_groups": [{"name": name, "package": package, "manifest_path": str(SDK / manifest),
                                            "target_name": target_name, "kind": kind, "test_args": filters,
                                            "minimum_tests": minimum}
-                                          for name, package, manifest, kind, target_name, filters, minimum in GROUPS],
+                                          for name, package, manifest, kind, target_name, filters, minimum in groups],
                           "artifact_resolution": "Resolve exact Cargo compiler-artifact unit executables after the single compile step; no directory globbing.",
                           "required_next_step": required_next_step}, indent=2))
         return
@@ -122,16 +137,19 @@ def main():
             raise ValueError(f"Evidence must be separate from source and target trees: {output}")
     output.mkdir(parents=True, exist_ok=False)
     env = dict(os.environ, **settings)
+    if args.extended:
+        env.pop("SKIP_WASM_BUILD", None)
     record = {"passed": False, "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
               "platform": platform.platform(), "environment": settings, "steps": [],
               "required_next_step": required_next_step,
-              "scope": "Focused native tests only; final build provenance and live qualification are separate."}
+              "extended": args.extended,
+              "scope": "Unit tests only. Final build provenance and live qualification are separate."}
     try:
         def commands():
             yield from setup_steps
             artifacts = test_artifacts(output / "compile.log", target)
             record["test_artifacts"] = artifacts
-            for name, _, _, _, _, filters, minimum in GROUPS:
+            for name, _, _, _, _, filters, minimum in groups:
                 yield name, [artifacts[name]["executable"], *filters], minimum
 
         for name, command, minimum in commands():
@@ -146,7 +164,7 @@ def main():
             except BaseException as error:
                 # Also retain attempts that failed before a child exit status was available.
                 step = {"name": name, "argv": command, "cwd": str(command_cwd), "exit_code": None,
-                        "log": str(log), "SKIP_WASM_BUILD": env["SKIP_WASM_BUILD"],
+                        "log": str(log), "SKIP_WASM_BUILD": env.get("SKIP_WASM_BUILD"),
                         "error": f"{type(error).__name__}: {error}"}
                 if log.is_file():
                     step["log_sha256"] = sha256(log)

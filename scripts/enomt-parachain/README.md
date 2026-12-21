@@ -81,7 +81,10 @@ passed fresh qualification using separate binary and run directories; see
 [the complete update record](../../UPSTREAM_SYNC_PARACHAIN_2026-09-12.md). Earlier showcase
 evidence continues to describe the original implementation.
 
-Run the focused native test groups after the Cargo target is available:
+Run the focused native test groups after the Cargo target is available.
+For a broader check, add `--extended` to the test command. That mode builds
+the test Wasm and runs the entire state machine, client database, RPC,
+relay RPC and proof codec unit suites, including stock trie regressions.
 
 ```sh
 python3 -B scripts/enomt-parachain/test-focused.py \
@@ -104,7 +107,7 @@ Integration-test targets are not selected. It records actual pass/failure counts
 test-binary hashes, compile diagnostics and per-group logs, stopping at the first
 failure, missing/ambiguous artifact, or unexpectedly small test count. Evidence
 must be fresh and outside source/target trees. `--plan` has no
-side effects. Focused tests set `SKIP_WASM_BUILD=1`; a passing result does not
+side effects. The default focused tests set `SKIP_WASM_BUILD=1`. A passing result does not
 replace the subsequent full build with Wasm enabled or the live network checks.
 Use the same native target for testing and the following build, and align any
 `ENOMT_PARA_TARGET_DIR` override with that target.

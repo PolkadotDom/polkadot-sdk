@@ -232,6 +232,13 @@ impl<H: Hasher> BackendTransaction<H> {
 		Self { inner: None }
 	}
 
+	/// Whether this transaction has no backend-specific delta.
+	///
+	/// The default transaction is a placeholder, distinct from an empty trie delta.
+	pub fn is_dummy(&self) -> bool {
+		self.inner.is_none()
+	}
+
 	/// Creates a BackendTransaction from a TrieBackendTransaction.
 	pub fn new_trie_transaction(trie_transaction: TrieBackendTransaction<H>) -> Self {
 		Self { inner: Some(InnerBackendTransaction::Trie(trie_transaction)) }

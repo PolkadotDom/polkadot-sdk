@@ -1876,8 +1876,9 @@ impl<Block: BlockT> Backend<Block> {
 			HashMap::new();
 		let mut finalized_blocks = operation.finalized_blocks.into_iter().peekable();
 
-		// Release the state guard before finalization can acquire a write lock.
-		drop(operation.old_state);
+		// A trie parent's pin must survive queued finalizations so that they cannot
+		// prune it. Drop the e-NOMT read guard here, before taking any write lock.
+		let trie_parent = self.storage.nomt_db.is_none().then_some(operation.old_state);
 
 		while let Some((block_hash, justification)) = finalized_blocks.next() {
 			let block_header = self.blockchain.expect_header(block_hash)?;
@@ -2103,6 +2104,9 @@ impl<Block: BlockT> Backend<Block> {
 				"DB Commit {hash:?} ({number}), best={is_best}, state={}, header_in_db={header_exists_in_db} body_in_db={body_exists_in_db} incoming_body={incoming_has_body}, finalized={finalized}",
 				operation.commit_state,
 			);
+
+			// We can now release the trie parent before finalizing the new block.
+			drop(trie_parent);
 
 			if finalized {
 				// TODO: ensure best chain contains this block.
