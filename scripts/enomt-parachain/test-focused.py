@@ -88,7 +88,7 @@ def main():
     target = args.target.expanduser().resolve()
     output = args.out.expanduser().resolve()
     database = (SDK.parent / "enomt").resolve()
-    compile_command = ["cargo", "test", "--locked", "--no-run", "--keep-going", "--lib", "--bins",
+    compile_command = ["cargo", "test", "--locked", "--no-run", "--lib", "--bins",
                        "--message-format=json-render-diagnostics"]
     for package in dict.fromkeys(group[1] for group in GROUPS):
         compile_command.extend(["-p", package])

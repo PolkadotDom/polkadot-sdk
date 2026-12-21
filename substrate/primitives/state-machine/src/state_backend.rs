@@ -119,10 +119,7 @@ where
 	}
 
 	/// Set or remove the trie cache. Panics on an e-NOMT builder.
-	pub fn with_trie_optional_cache<LC>(
-		self,
-		cache: Option<LC>,
-	) -> StateBackendBuilder<S, H, LC> {
+	pub fn with_trie_optional_cache<LC>(self, cache: Option<LC>) -> StateBackendBuilder<S, H, LC> {
 		match self {
 			StateBackendBuilder::Trie { storage, root, recorder, .. } => {
 				StateBackendBuilder::Trie { storage, root, recorder, cache }
@@ -677,7 +674,6 @@ where
 			},
 		};
 
-		//log::info!("storage root took: {}ms", init_time.elapsed().as_millis());
 		res
 	}
 
@@ -747,8 +743,8 @@ where
 				if read_recorder.borrow().is_some() {
 					assert!(args.child_info.is_none(), "{NOMT_CHILD_UNSUPPORTED}");
 					assert!(
-						args.prefix.is_none_or(|prefix| check_nomt_key(prefix).is_ok())
-							&& args.start_at.is_none_or(|start| check_nomt_key(start).is_ok()),
+						args.prefix.is_none_or(|prefix| check_nomt_key(prefix).is_ok()) &&
+							args.start_at.is_none_or(|start| check_nomt_key(start).is_ok()),
 						"Invalid NOMT authenticated range bounds"
 					);
 				}
@@ -1807,7 +1803,8 @@ mod tests {
 				let key = if index < 32 {
 					account_key(index)
 				} else {
-					let mut key = sp_crypto_hashing::twox_128(format!("Pallet{index}").as_bytes()).to_vec();
+					let mut key =
+						sp_crypto_hashing::twox_128(format!("Pallet{index}").as_bytes()).to_vec();
 					key.extend(sp_crypto_hashing::twox_128(b"Storage"));
 					key
 				};
