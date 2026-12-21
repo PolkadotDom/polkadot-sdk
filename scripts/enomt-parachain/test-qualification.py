@@ -12,12 +12,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 SCRIPT = Path(__file__).with_name("qualify-network.py").resolve()
 spec = importlib.util.spec_from_file_location("qualify_network", SCRIPT)
 qualify = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(qualify)
+network = qualify.module("network", "verify-network.py")
 ARCHIVE = SCRIPT.parents[2] / "test-evidence/upstream-sync-2026-09-12/network"
 
 
@@ -25,7 +27,8 @@ class PvfEvidenceTests(unittest.TestCase):
     def setUp(self):
         self.result = qualify.load(ARCHIVE / "pvf-replay.json")
         # Only a schema fixture. The September run predates the trie substitution case.
-        self.result["rejections"].append({"case": "trie proof substituted for NOMT witness"})
+        self.result["rejections"].append({"case": "trie proof substituted for NOMT witness",
+                                           "error": qualify.PVF_TRAP})
         self.result["expected_rejections"] = 12
         recorded = qualify.load(ARCHIVE / "pvf-inputs-verified/binding.json")
         # Use the independent archived input-binding record, rather than deriving
@@ -56,6 +59,22 @@ class PvfEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "did not pass"):
             qualify.validate_pvf(self.result, self.binding)
 
+    def test_invalid_or_absent_trap_evidence_is_rejected(self):
+        item = self.result["rejections"][-1]
+        for error in ("timeout", "preparation failed", "error\n" + qualify.PVF_TRAP, None, 1):
+            with self.subTest(error=error):
+                item["error"] = error
+                with self.assertRaisesRegex(ValueError, "Missing Wasm rejection"):
+                    qualify.validate_pvf(self.result, self.binding)
+        del item["error"]
+        with self.assertRaisesRegex(ValueError, "Missing Wasm rejection"):
+            qualify.validate_pvf(self.result, self.binding)
+
+    def test_inconsistent_failure_record_is_rejected(self):
+        self.result["unexpected_failure"] = {"error": "preparation failed"}
+        with self.assertRaisesRegex(ValueError, "Unexpected PVF failure"):
+            qualify.validate_pvf(self.result, self.binding)
+
     def test_truthy_non_boolean_pass_flag_is_rejected(self):
         self.result["passed"] = "true"
         with self.assertRaisesRegex(ValueError, "did not pass"):
@@ -84,6 +103,67 @@ class PvfEvidenceTests(unittest.TestCase):
                 changed[field] = 3 if field == "candidate_number" else "0x" + "00" * 32
                 with self.assertRaisesRegex(ValueError, "input binding differs: " + field):
                     qualify.validate_pvf(changed, self.binding)
+
+
+class TransferBindingTests(unittest.TestCase):
+    def setUp(self):
+        # Use the archived transfer header and its independently recorded block hash.
+        self.transfer = qualify.load(ARCHIVE / "transfer-header.json")
+        self.transfer_hash = qualify.load(ARCHIVE / "network-result.json")["transfer_block"]
+        height = int(self.transfer["number"], 16)
+        self.head = dict(self.transfer, parentHash=self.transfer_hash, number=hex(height + 1))
+        self.anchor = {"parachain_number": height + 1, "parachain_hash":
+                       network.binding.block_hash(network.binding.header_bytes(self.head))}
+        self.transaction = "0x0102"
+        self.height = height
+        self.follower = {"header": copy.deepcopy(self.transfer), "extrinsics": [self.transaction]}
+
+    def rpc(self, port, method, args):
+        self.assertEqual(method, "chain_getBlock")
+        if port == 9951:
+            self.assertEqual(args, [self.transfer_hash])
+            return {"block": self.follower} if self.follower else None
+        if args == [self.anchor["parachain_hash"]]:
+            return {"block": {"header": self.head, "extrinsics": []}}
+        self.assertEqual(args, [self.transfer_hash])
+        return {"block": {"header": self.transfer, "extrinsics": [self.transaction]}}
+
+    def walk(self):
+        with patch.object(network, "rpc", side_effect=self.rpc):
+            return network.finalized_transfer_path(self.anchor, self.height - 1, self.transaction)
+
+    def test_checked_header_path_to_transaction(self):
+        self.assertEqual(self.walk(), [
+            {"hash": self.anchor["parachain_hash"], "header": self.head},
+            {"hash": self.transfer_hash, "header": self.transfer}])
+
+    def test_unbound_parent_or_transaction_root_is_rejected(self):
+        for header, field in ((self.head, "parentHash"), (self.transfer, "stateRoot")):
+            with self.subTest(field=field):
+                original = header[field]
+                header[field] = "0x" + "00" * 32
+                with self.assertRaisesRegex(AssertionError, "Transfer ancestry"):
+                    self.walk()
+                header[field] = original
+
+    def test_incorrect_height_is_rejected(self):
+        self.anchor["parachain_number"] += 1
+        with self.assertRaisesRegex(AssertionError, "Transfer ancestry"):
+            self.walk()
+
+    def test_missing_or_inconsistent_follower_block_cannot_pass(self):
+        self.follower["extrinsics"] = []
+        with self.assertRaisesRegex(AssertionError, "Follower disagrees"):
+            self.walk()
+        self.follower = None
+        self.assertIsNone(self.walk())
+
+    def test_transfer_proof_must_be_bound_to_its_exact_block(self):
+        proof = {"at": self.transfer_hash, "proof": {"Nomt": {}}}
+        self.assertTrue(network.is_bound_witness(proof, self.transfer_hash))
+        self.assertFalse(network.is_bound_witness(proof, self.anchor["parachain_hash"]))
+        proof["proof"]["Trie"] = []
+        self.assertFalse(network.is_bound_witness(proof, self.transfer_hash))
 
 
 class ProvenanceTests(unittest.TestCase):
@@ -142,6 +222,15 @@ class ReadOnlyPlanTests(unittest.TestCase):
             self.assertEqual(list(base.iterdir()), [], "Plan created an output, binary, or other file")
             plan = json.loads(completed.stdout)
             self.assertEqual(plan["timeout_per_wait_seconds"], 30)
+            self.assertEqual(plan["demo_seconds"], 0)
+            enabled = subprocess.run(command + ["--demo-seconds", "600"], capture_output=True,
+                                     text=True, check=True, env=env, timeout=30)
+            self.assertEqual(json.loads(enabled.stdout)["demo_seconds"], 600)
+            for seconds in ("-1", "3601"):
+                rejected = subprocess.run(command + ["--demo-seconds", seconds], capture_output=True,
+                                          text=True, env=env, timeout=30)
+                self.assertEqual(rejected.returncode, 2)
+            self.assertEqual(list(base.iterdir()), [])
             self.assertEqual(plan["retention"], 256)
             commands = {item["name"]: item["argv"] for item in plan["commands"]}
             self.assertEqual(set(commands), {"tools", "sandbox", "cli", "build-before", "launch",

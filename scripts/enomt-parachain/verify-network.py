@@ -3,7 +3,7 @@
 Run against the network created by launch.sh; this script never stops or deletes nodes.
 """
 import argparse
-import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -11,6 +11,12 @@ import time
 import urllib.request
 
 ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY'
+
+spec = importlib.util.spec_from_file_location(
+    'binding', Path(__file__).with_name('bind-pvf-inputs.py'))
+binding = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(binding)
+compact = binding.compact
 
 
 def rpc(port, method, params=None):
@@ -38,14 +44,34 @@ def wait_for(label, predicate, timeout):
     raise AssertionError(f'Timeout: {label}; last error: {last}')
 
 
-def compact(data, offset=0):
-    first = data[offset]
-    mode = first & 3
-    if mode < 3:
-        size = (1, 2, 4)[mode]
-        return int.from_bytes(data[offset:offset + size], 'little') >> 2, offset + size
-    size = (first >> 2) + 4
-    return int.from_bytes(data[offset + 1:offset + 1 + size], 'little'), offset + size + 1
+def finalized_transfer_path(latest, baseline_height, transaction):
+    """Link the transfer header to relay HeadData and compare both nodes' block bodies."""
+    candidate_hash = latest['parachain_hash']
+    path = []
+    for height in range(latest['parachain_number'], baseline_height, -1):
+        response = rpc(9950, 'chain_getBlock', [candidate_hash])
+        if not response:
+            return None
+        block = response['block']
+        header = block['header']
+        if (binding.block_hash(binding.header_bytes(header)) != candidate_hash
+                or int(header['number'], 16) != height):
+            raise AssertionError('Transfer ancestry differs from relay-finalized head')
+        path.append({'hash': candidate_hash, 'header': header})
+        if transaction in block['extrinsics']:
+            follower = rpc(9951, 'chain_getBlock', [candidate_hash])
+            if not follower:
+                return None
+            if follower['block'] != block:
+                raise AssertionError('Follower disagrees on transfer block')
+            return path
+        candidate_hash = header['parentHash']
+    return None
+
+
+def is_bound_witness(proof, transfer_hash):
+    return (proof.get('at') == transfer_hash and isinstance(proof.get('proof'), dict)
+            and set(proof['proof']) == {'Nomt'})
 
 
 def main():
@@ -64,28 +90,34 @@ def main():
     result = {'passed': False, 'checks': []}
 
     def check(label, condition):
-        assert condition, label
+        if not condition:
+            raise AssertionError(label)
         result['checks'].append(label)
         print(f'PASS {label}', flush=True)
 
     def included():
-        relay_hash = rpc(9945, 'chain_getFinalizedHead')
-        relay_header = rpc(9945, 'chain_getHeader', [relay_hash])
-        relay_number = int(relay_header['number'], 16)
-        peer_finalized = rpc(9946, 'chain_getHeader', [rpc(9946, 'chain_getFinalizedHead')])
-        if int(peer_finalized['number'], 16) < relay_number:
-            return None
+        heights = []
+        for port in (9945, 9946):
+            finalized = rpc(port, 'chain_getFinalizedHead')
+            header = rpc(port, 'chain_getHeader', [finalized])
+            if binding.block_hash(binding.header_bytes(header)) != finalized:
+                raise AssertionError('Relay header does not match finalized hash')
+            heights.append(int(header['number'], 16))
+        relay_number = min(heights)
+        relay_hash = rpc(9945, 'chain_getBlockHash', [relay_number])
         if rpc(9946, 'chain_getBlockHash', [relay_number]) != relay_hash:
             raise AssertionError('Relay validators disagree on finalized hash')
         raw = rpc(9945, 'state_getStorage', [head_key, relay_hash])
         if raw is None:
             return None
-        data = bytes.fromhex(raw[2:])
-        length, start = compact(data)
-        header = data[start:]
-        assert len(header) == length, 'Malformed relay HeadData'
+        if raw != rpc(9946, 'state_getStorage', [head_key, relay_hash]):
+            raise AssertionError('Relay validators disagree on finalized HeadData')
+        data = binding.unhex(raw)
+        header, end = binding.vector(data, limit=65536)
+        if end != len(data):
+            raise AssertionError('Malformed relay HeadData')
         number, _ = compact(header, 32)
-        block_hash = '0x' + hashlib.blake2b(header, digest_size=32).hexdigest()
+        block_hash = binding.block_hash(header)
         return {'relay_finalized_hash': relay_hash, 'relay_finalized_number': relay_number,
                 'parachain_hash': block_hash, 'parachain_number': number}
 
@@ -102,7 +134,9 @@ def main():
         collator_header = rpc(9950, 'chain_getHeader', [block_hash])
         follower_header = wait_for('full follower imports relay-finalized head',
                                   lambda: rpc(9951, 'chain_getHeader', [block_hash]), args.timeout)
-        check('collator and follower agree on relay-finalized header', collator_header == follower_header)
+        check('collator and follower agree on relay-finalized header',
+              collator_header == follower_header
+              and binding.block_hash(binding.header_bytes(collator_header)) == block_hash)
         genesis = rpc(9950, 'chain_getBlockHash', [0])
         check('NOMT nodes agree on genesis', genesis == rpc(9951, 'chain_getBlockHash', [0]))
         bob_key = encode('account-key', 'bob')
@@ -113,26 +147,22 @@ def main():
         value = 1_000_000_000_000
         transaction = encode(genesis, nonce, value)
         result['transaction_hash'] = rpc(9950, 'author_submitExtrinsic', [transaction])
+        if result['transaction_hash'] != binding.block_hash(binding.unhex(transaction)):
+            raise AssertionError('Submission hash differs from signed transfer')
+
         def find_finalized_transaction():
             latest = included()
             if not latest:
                 return None
-            candidate_hash = latest['parachain_hash']
-            # Traverse the exact head committed by finalized relay storage, rather
-            # than accepting a block merely because the collator calls it best.
-            for height in range(latest['parachain_number'], baseline['parachain_number'], -1):
-                block = rpc(9950, 'chain_getBlock', [candidate_hash])
-                if block and transaction in block['block']['extrinsics']:
-                    return candidate_hash, latest
-                if not block:
-                    return None
-                candidate_hash = block['block']['header']['parentHash']
-            return None
-        transfer_hash, finalized = wait_for('signed transfer is in relay-finalized candidate',
-                                            find_finalized_transaction, args.timeout)
+            path = finalized_transfer_path(latest, baseline['parachain_number'], transaction)
+            return (path, latest) if path else None
+
+        path, finalized = wait_for('signed transfer is in relay-finalized candidate',
+                                   find_finalized_transaction, args.timeout)
+        transfer_hash, transfer_header = path[-1]['hash'], path[-1]['header']
+        result['inclusion_path'] = path
         result['transfer_block'] = transfer_hash
         result['finalized_inclusion'] = finalized
-        wait_for('follower imports transfer candidate', lambda: rpc(9951, 'chain_getHeader', [transfer_hash]), args.timeout)
         after = rpc(9950, 'state_getStorage', [bob_key, transfer_hash])
         check('recipient receives exact amount', int.from_bytes(bytes.fromhex(after[2:])[16:32], 'little') == prior_free + value)
         check('follower independently agrees on recipient state', rpc(9951, 'state_getStorage', [bob_key, transfer_hash]) == after)
@@ -154,19 +184,21 @@ def main():
                 raise AssertionError(label)
         absent_key = '0x656e6f6d743a6d697373696e67'
         proof = rpc(9950, 'state_getReadProof', [[bob_key, absent_key], transfer_hash])
-        check('state proof uses NOMT witness', 'Nomt' in proof['proof'])
+        check('state proof uses NOMT witness', is_bound_witness(proof, transfer_hash))
         (output / 'transfer-proof.json').write_text(json.dumps(proof, indent=2))
-        transfer_header = rpc(9950, 'chain_getHeader', [transfer_hash])
         (output / 'transfer-header.json').write_text(json.dumps(transfer_header, indent=2))
         witness_file = output / 'transfer-witness.json'
         witness_file.write_text(json.dumps(proof['proof']['Nomt']))
         state_root = transfer_header['stateRoot']
+        result['proof_inputs'] = {'account_key': bob_key, 'account_value': after,
+                                  'absence_key': absent_key, 'state_root': state_root}
         for label, key, expected in [
             ('offline proof authenticates balance against relay-finalized root', bob_key, after),
             ('offline proof authenticates absent key', absent_key, 'absent'),
         ]:
-            subprocess.run([verifier, state_root, key, expected, str(witness_file)], check=True)
-            check(label, True)
+            output_text = subprocess.check_output(
+                [verifier, state_root, key, expected, str(witness_file)], text=True)
+            check(label, output_text.strip() == 'verified')
         wrong_root = bytearray.fromhex(state_root[2:])
         wrong_root[0] ^= 1
         for label, root, key, expected in [

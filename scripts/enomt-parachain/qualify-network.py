@@ -26,6 +26,9 @@ SDK = SCRIPTS.parents[1]
 PORTS = (9945, 9946, 9950, 9951, 30341, 30342, 30343, 30344)
 PVF_CHECKS = {"actual exported candidate validates", "validated head equals exported head",
               "canonical reconstruction validates"}
+# Match tools/enomt-pvf-check's is_expected_rejection. A timeout, compilation error
+# or trap text inside an unrelated backtrace cannot attest to a rejected mutation.
+PVF_TRAP = "Execution aborted due to trap: wasm trap: wasm `unreachable` instruction executed"
 PVF_REJECTIONS = {"omitted present value", "false absence", "forged value",
                   "trie proof substituted for NOMT witness",
                   "unsupported proof version", "wrong parent state root with valid linkage and Aura seal",
@@ -59,6 +62,11 @@ def validate_pvf(result, binding):
     require(result.get("expected_rejections") == len(PVF_REJECTIONS) == len(rejections)
             and {item.get("case") for item in rejections} == PVF_REJECTIONS,
             "PVF replay must reject all twelve distinct mutations")
+    for item in rejections:
+        error = item.get("error")
+        require(isinstance(error, str) and error.startswith(PVF_TRAP),
+                "Missing Wasm rejection for " + item["case"])
+    require("unexpected_failure" not in result, "Unexpected PVF failure recorded")
     for actual, expected in (("candidate_hash", "candidate_hash"),
                              ("candidate_number", "candidate_number"),
                              ("runtime_wasm_blake2_256", "registered_code_blake2_256"),
@@ -122,15 +130,39 @@ def wait_for_community_head(local, binary, height, timeout):
     return local.wait_for("both relays finalize the community transfer", anchor, timeout)
 
 
+def serve_demo(binary, output, seconds, launcher, worker):
+    """Offer the checked local network for a bounded, loopback-only trial."""
+    evidence = load(output / "community/result.json")
+    faucet = module("local_faucet", "faucet/faucet.py")
+    options = faucet.parse_args(["--genesis", evidence["genesis"], "--local-alice",
+                                 "--db", str(output / "local-claims.sqlite3"),
+                                 "--signer", str(binary / "enomt-para-tx")])
+    with faucet.ThreadingHTTPServer(("127.0.0.1", options.port), faucet.Handler) as server:
+        server.app = faucet.Faucet(options, None)
+        server.timeout = 1
+        print(f"Local trial ready for {seconds} seconds. Keep development keys and ports private.",
+              f"Faucet  {server.app.origin}/", "RPC     http://127.0.0.1:8790/",
+              f"Genesis {options.genesis}", f"Proof   {output / 'community/result.json'}",
+              "Press Ctrl+C to close the trial and stop this network.", sep="\n", flush=True)
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            require(launcher.poll() is None and worker.is_alive(), "Lost launcher or RPC gateway")
+            server.handle_request()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin-dir", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="New evidence/run directory outside source and build trees")
     parser.add_argument("--timeout", type=int, default=1200, help="Seconds for each readiness/consensus wait (default: 1200)")
     parser.add_argument("--plan", action="store_true")
+    parser.add_argument("--demo-seconds", type=int, default=0,
+                        help="After verification keep the local faucet and RPC open for up to one hour")
     args = parser.parse_args()
     if args.timeout < 1:
         parser.error("--timeout must be positive")
+    if not 0 <= args.demo_seconds <= 3600:
+        parser.error("--demo-seconds must be in 0..3600")
     binary, output = args.bin_dir.expanduser().resolve(), args.out.expanduser().resolve()
     forbidden = [SDK, SDK.parent / "enomt", binary]
     forbidden.extend(Path(os.environ[key]).expanduser().resolve()
@@ -167,7 +199,8 @@ def main():
         ("stop", script("stop-network.py", "--run", run, "--bin-dir", binary, "--timeout", 60)),
     ]
     plan = {"out": str(output), "run": str(run), "bin_dir": str(binary), "retention": 256,
-            "timeout_per_wait_seconds": args.timeout, "environment": {"ENOMT_PARA_BIN_DIR": str(binary)},
+            "timeout_per_wait_seconds": args.timeout, "demo_seconds": args.demo_seconds,
+            "environment": {"ENOMT_PARA_BIN_DIR": str(binary)},
             "commands": [{"name": name, "argv": command} for name, command in commands],
             "required_results": {"sandbox_checks": 4, "cli_guards": 4, "network_checks": 14,
                                  "pvf_positive": 3, "pvf_rejections": len(PVF_REJECTIONS),
@@ -223,7 +256,7 @@ def main():
     save()
     try:
         # Refuse to start against another network's listeners, rather than testing or stopping it.
-        for port in (*PORTS, 8790):
+        for port in (*PORTS, 8790, *([8787] if args.demo_seconds else [])):
             with socket.socket() as listener:
                 listener.bind(("127.0.0.1", port))
         record_check("all fixed loopback ports were free before launch")
@@ -301,6 +334,11 @@ def main():
                 compare_builds(load(output / "build-before.json"), load(output / "build-after.json"))
                 record_check("source revisions, changed files, lockfile, toolchain and binary hashes remained identical")
             record_check(name + " completed and required evidence validated")
+        if args.demo_seconds:
+            try:
+                serve_demo(binary, output, args.demo_seconds, launcher, worker)
+            except KeyboardInterrupt:
+                print("Stopping local trial.", flush=True)
         result["qualification_checks_passed"] = True
     except BaseException as error:
         result["error"] = type(error).__name__ + ": " + str(error)

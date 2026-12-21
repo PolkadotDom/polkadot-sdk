@@ -23,6 +23,33 @@ twelve invalid variants, tests clean and abrupt restarts and stops its processes
 For deployment read [the Polkadot launch guide](PUBLIC-LAUNCH.md). The commands
 below are for manual inspection of a separate local network.
 
+### Try the checked network locally
+
+Add `--demo-seconds 900` to the complete runner to keep the verified local network
+open for 15 minutes after the restart tests. Wait for **Local trial ready**.
+Visit <http://127.0.0.1:8787/> to use the faucet. It accepts a public test address
+and uses local Alice on this development network only. Keep these ports private.
+Ctrl+C ends the trial early and the runner checks that its nodes have stopped.
+Use a new output directory for each run.
+
+To try both transfers, run the following in a second Linux terminal. Set
+`GENESIS` to the printed parachain genesis. Use either the browser or the
+`claim` command once. The loopback faucet limits the client to a single claim.
+
+```sh
+BIN="${ENOMT_PARA_BIN_DIR:-$HOME/.cache/enomt-parachain/bin}"
+WALLET="$(mktemp -d)/test"
+trial() { python3 -B scripts/enomt-parachain/faucet/community.py "$@" --bin-dir "$BIN" --wallet "$WALLET"; }
+trial new --genesis "$GENESIS"
+trial claim --faucet http://127.0.0.1:8787
+trial transfer --rpc http://127.0.0.1:8790
+```
+
+The wallet contains two private disposable test keys. Keep it outside the repository.
+The printed receipt shows the second address, finalized block, fee and verified balance.
+
+### Manual setup
+
 ```sh
 export CARGO_TARGET_DIR="$HOME/.cache/enomt-sdk/target"
 python3 scripts/enomt-parachain/setup-tools.py
@@ -58,7 +85,7 @@ unset SKIP_WASM_BUILD
 bash scripts/enomt-parachain/build.sh
 ```
 
-The runner prepares the checkout, then compiles the seven selected packages in
+The runner prepares the checkout, then compiles the selected packages in
 one `cargo test --locked --no-run --lib --bins` invocation. This keeps their
 dependency features unified, avoiding repeated native dependency builds between
 groups. It selects exact unit-test executables from Cargo's JSON artifact output
