@@ -40,7 +40,7 @@ GROUPS = [
 ]
 
 
-EXTENDED_MINIMUM = {"state-backend": 196, "client-db": 149, "rpc-proof": 74,
+EXTENDED_MINIMUM = {"state-backend": 197, "client-db": 149, "rpc-proof": 74,
                     "relay-rpc": 11, "proof-codec": 23}
 
 

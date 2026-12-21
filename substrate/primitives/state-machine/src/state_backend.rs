@@ -362,6 +362,39 @@ fn prefix_end(prefix: &[u8]) -> Option<Vec<u8>> {
 	Some(end)
 }
 
+/// Runtime API calls repeatedly open fresh views and load the same multi-page Wasm.
+/// Check the current view's e-NOMT value hash (including pending overlays) on every
+/// lookup. Cache at most one verified blob across views, never a block or a key alone.
+/// Proof-recording reads must still traverse the full value for witness estimation.
+fn runtime_code(session: &Session<Blake3Hasher>) -> Result<Option<StorageValue>, String> {
+	use nomt_core::hasher::ValueHasher;
+	use sp_core::storage::well_known_keys::CODE;
+
+	static CACHE: Mutex<Option<([u8; 32], Arc<[u8]>)>> = Mutex::new(None);
+	let Some(hash) = session.read_hash(CODE.to_vec()).map_err(|e| format!("{e:?}"))? else {
+		return Ok(None);
+	};
+	let hit = CACHE
+		.lock()
+		.as_ref()
+		.filter(|(key, _)| *key == hash)
+		.map(|(_, data)| data.clone());
+	if let Some(data) = hit {
+		return Ok(Some(data.to_vec()));
+	}
+	let code = session
+		.read(CODE.to_vec())
+		.map_err(|e| format!("{e:?}"))?
+		.ok_or("e-NOMT runtime code missing for stored hash")?;
+	if Blake3Hasher::hash_value(&code) != hash {
+		return Err("e-NOMT runtime code does not match stored hash".into());
+	}
+	if code.len() <= 8 * 1024 * 1024 {
+		*CACHE.lock() = Some((hash, Arc::from(code.as_slice())));
+	}
+	Ok(Some(code))
+}
+
 impl<S, H, C> Backend<H> for StateBackend<S, H, C>
 where
 	S: TrieBackendStorage<H>,
@@ -378,6 +411,11 @@ where
 			InnerStateBackend::Trie(trie_backend) => trie_backend.storage(key),
 			InnerStateBackend::Nomt { session, read_recorder, .. } => {
 				check_nomt_stored_key(key)?;
+				if key == sp_core::storage::well_known_keys::CODE &&
+					read_recorder.borrow().is_none()
+				{
+					return runtime_code(session.borrow().as_ref().ok_or("Session must be open")?);
+				}
 				// TODO: if read recorder is enabled there could be a `warm_up` read to
 				// reduce the i/o required during the commit.
 				// The same applies for writes, that otherwise are entirely traversed
@@ -1231,6 +1269,37 @@ mod tests {
 		}
 		assert!(iter.was_complete());
 		result
+	}
+
+	#[test]
+	fn nomt_runtime_code_cache_tracks_overlay_changes_and_deletion() {
+		use sp_core::storage::well_known_keys::CODE;
+
+		let original = vec![1u8; 128 * 1024];
+		let replacement = vec![2u8; 96 * 1024];
+		with_backend(&[(CODE, &original)], |backend| {
+			let InnerStateBackend::Nomt { db, .. } = &backend.inner else { unreachable!() };
+			let child = |value| {
+				let (_, tx) = backend.storage_root([(CODE, value)].into_iter(), StateVersion::V1);
+				TestBackend::new_nomt_backend(
+					RwLock::read_arc(ArcRwLockReadGuard::rwlock(db)),
+					Some(vec![Arc::new(tx.nomt_transaction().transaction)]),
+				)
+			};
+			let changed = child(Some(replacement.as_slice()));
+			let removed = child(None);
+			for (view, expected) in
+				[(&backend, &original), (&changed, &replacement), (&backend, &original)]
+			{
+				assert_eq!(view.storage(CODE).unwrap().as_ref(), Some(expected));
+				assert_eq!(view.storage_hash(CODE).unwrap(), Some(Blake2Hasher::hash(expected)));
+				assert_eq!(removed.storage(CODE).unwrap(), None);
+			}
+			let recorder = ProofRecorder::<Blake2Hasher>::new(BackendType::Nomt);
+			backend.inject_nomt_recorder(recorder.as_nomt_recorder());
+			assert_eq!(backend.storage(CODE).unwrap(), Some(original.clone()));
+			assert!(recorder.estimate_encoded_size() >= original.len());
+		});
 	}
 
 	#[test]

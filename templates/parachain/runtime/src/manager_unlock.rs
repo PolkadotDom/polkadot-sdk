@@ -8,7 +8,7 @@ use polkadot_sdk::*;
 
 use cumulus_pallet_parachain_system::{OnSystemEvent, RelayChainStateProof};
 use cumulus_primitives_core::PersistedValidationData;
-use frame_support::{traits::Get, weights::Weight};
+use frame_support::weights::Weight;
 pub use pallet::*;
 
 #[frame_support::pallet]
