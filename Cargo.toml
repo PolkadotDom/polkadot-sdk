@@ -9,6 +9,7 @@ repository = "https://github.com/paritytech/polkadot-sdk.git"
 resolver = "2"
 
 members = [
+	"tools/enomt-proof-tools",
 	"tools/enomt-pvf-backend-tests",
 	"tools/enomt-pvf-check",
 	"bridges/bin/runtime-common",

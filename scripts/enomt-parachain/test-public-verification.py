@@ -67,9 +67,9 @@ class PublicTests(unittest.TestCase):
         self.fail(f"Unexpected RPC method {method}")
 
     def helper(self, binary, *args, stdin="", reject=False):
-        if binary.name == "enomt-para-tx":
-            return {"account-key": "account-key", "relay-head-key": "head-key"}[args[0]]
         if binary.name == "enomt-relay-proof":
+            if args[0] == "account-key":
+                return "account-key"
             if args == ("2001",):
                 return "head-key\ncode-key"
             self.assertEqual(args, ("2001", self.relay["stateRoot"], self.args.code_hash))

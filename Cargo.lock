@@ -7118,6 +7118,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "enomt-proof-tools"
+version = "0.1.0"
+dependencies = [
+ "nomt-core",
+ "serde_json",
+ "sp-core 28.0.0",
+ "sp-crypto-hashing 0.1.0",
+ "sp-trie 29.0.0",
+]
+
+[[package]]
 name = "enomt-pvf-backend-tests"
 version = "0.1.0"
 dependencies = [
@@ -7134,7 +7145,6 @@ name = "enomt-pvf-check"
 version = "0.1.0"
 dependencies = [
  "cumulus-primitives-core",
- "nomt-core",
  "parity-scale-codec",
  "polkadot-node-core-pvf",
  "polkadot-node-primitives",

@@ -2,19 +2,30 @@
 //! Give just PARA_ID for the two storage keys. With ROOT and CODE_HASH, pass one hex
 //! trie node per line on stdin and receive the verified, SCALE-wrapped HeadData.
 //! ROOT must come from a separately trusted relay header.
-use polkadot_sdk::{
-	sp_core::{bytes::to_hex, Bytes, H256},
-	sp_runtime::traits::BlakeTwo256,
-	sp_state_machine::{read_proof_check, StorageProof},
-	sp_trie,
+use sp_core::{
+	bytes::to_hex,
+	crypto::{AccountId32, Ss58Codec},
+	Blake2Hasher, Bytes, H256,
 };
-use sp_crypto_hashing::{twox_128, twox_64};
+use sp_crypto_hashing::{blake2_128, twox_128, twox_64};
 use std::io::Read;
 
 type Error = Box<dyn std::error::Error>;
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 const MAX_NODES: usize = 512;
 const MAX_NODE_BYTES: usize = 128 * 1024;
+
+fn account_key(address: &str) -> Result<Vec<u8>, Error> {
+	let account = AccountId32::from_ss58check(address).map_err(|_| "invalid SS58 account")?;
+	if account.to_ss58check_with_version(42.into()) != address {
+		return Err("expected SS58 prefix 42".into());
+	}
+	let mut key = twox_128(b"System").to_vec();
+	key.extend_from_slice(&twox_128(b"Account"));
+	key.extend_from_slice(&blake2_128(account.as_ref()));
+	key.extend_from_slice(account.as_ref());
+	Ok(key)
+}
 
 fn storage_keys(id: u32) -> [Vec<u8>; 2] {
 	let id = id.to_le_bytes();
@@ -51,17 +62,26 @@ fn verify(
 	}
 	let trie = sp_trie::StorageProof::new_with_duplicate_nodes_check(nodes)
 		.map_err(|_| "duplicate relay trie node")?;
-	let mut values = read_proof_check::<BlakeTwo256, _>(root, StorageProof::Trie(trie), keys)
-		.map_err(|error| format!("invalid relay storage proof: {error}"))?;
-	let code = values.remove(&keys[1]).flatten().ok_or("missing validation code hash")?;
+	// The relay uses an ordinary Substrate trie. This verifier links neither the fork's
+	// state-machine adapter nor the native e-NOMT database.
+	let db = trie.into_memory_db::<Blake2Hasher>();
+	let read = |key: &[u8]| {
+		sp_trie::read_trie_value::<sp_trie::LayoutV1<Blake2Hasher>, _>(&db, &root, key, None, None)
+			.map_err(|error| format!("invalid relay storage proof: {error:?}"))
+	};
+	let code = read(&keys[1])?.ok_or("missing validation code hash")?;
 	if code.as_slice() != code_hash.as_bytes() {
 		return Err("registered code differs from pinned validation code".into());
 	}
-	values.remove(&keys[0]).flatten().ok_or_else(|| "missing parachain head".into())
+	read(&keys[0])?.ok_or_else(|| "missing parachain head".into())
 }
 
 fn main() -> Result<(), Error> {
 	let args: Vec<_> = std::env::args().collect();
+	if args.len() == 3 && args[1] == "account-key" {
+		println!("{}", to_hex(&account_key(&args[2])?, false));
+		return Ok(());
+	}
 	if !matches!(args.len(), 2 | 4) {
 		return Err(
 			"usage: enomt-relay-proof PARA_ID [RELAY_STATE_ROOT VALIDATION_CODE_HASH]".into()
@@ -82,6 +102,19 @@ fn main() -> Result<(), Error> {
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	#[test]
+	fn balances_key_binds_the_full_account() -> Result<(), Error> {
+		let address = "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY";
+		let key = account_key(address)?;
+		assert_eq!(key.len(), 80);
+		assert_eq!(
+			to_hex(&key[48..], false),
+			"0xd43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d"
+		);
+		assert!(account_key("alice").is_err());
+		Ok(())
+	}
 
 	// rpc.polkadot.io and polkadot-rpc.n.dwellir.com returned identical Asset Hub proofs.
 	// Relay block 34405840, 0x5666fdb9de309c0bee55e172b220ee29ca1a21b780b5d2cdcd7bfa92a2611ea3.

@@ -259,6 +259,15 @@ validation code hash, manager and its powers, finalized evidence, allocation dat
 RPC and faucet URLs. Share only public data. A community member can run an independent follower
 from genesis using the raw spec and their own stock relay node.
 
+For a read-only check, start with the [pinned sibling repositories](../../ENOMT_INTEGRATION.md#get-the-matching-repositories).
+This small build includes the standard relay trie reader and e-NOMT core verifier.
+It needs neither a collator nor a signing key. Run from the SDK root.
+
+```sh
+cargo build --locked -p enomt-proof-tools
+BIN="${CARGO_TARGET_DIR:-$PWD/target}/debug"
+```
+
 1. Use a fresh test-only account, formatted as SS58 prefix 42. Request **1 UNIT** with its
    public address. Never provide a seed. A returned transaction hash means submission.
    Wait for relay finality before verifying the account. UNIT has 12 decimals, with a
@@ -405,7 +414,7 @@ Asset Hub test fixtures in the Rust relay verifier test only the relay trie laye
 [migration]: https://forum.polkadot.network/t/polkadot-technical-fellowship-opendev-call-proceedings-20-october-2026/19084
 [purchase]: https://developers.polkadot.com/parachains/launch-a-parachain/obtain-coretime/
 [renewal]: https://developers.polkadot.com/parachains/runtime-maintenance/coretime-renewal/
-[relay-tool]: ../../templates/parachain/node/src/bin/enomt-relay-proof.rs
+[relay-tool]: ../../tools/enomt-proof-tools/src/main.rs
 [nomt-tool]: ../../templates/solochain/node/src/bin/enomt-solo-proof.rs
 [paseo-spec]: https://github.com/paseo-network/paseo-chain-specs
 [paseo]: https://forum.polkadot.network/t/testnet-q3-2026-the-polkadot-testnet-on-a-new-relay-chain-at-half-the-footprint/19188

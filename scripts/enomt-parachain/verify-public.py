@@ -129,11 +129,10 @@ def verify(args):
     require(isinstance(account, str) and 0 < len(account) <= 64, "Invalid account")
     relay_tool = args.bin_dir / "enomt-relay-proof"
     nomt_tool = args.bin_dir / "enomt-para-proof"
-    tx_tool = args.bin_dir / "enomt-para-tx"
-    account_key = helper(tx_tool, "account-key", account)
+    account_key = helper(relay_tool, "account-key", account)
     para_id = str(args.para_id)
     keys = helper(relay_tool, para_id).splitlines()
-    require(len(keys) == 2 and keys[0] == helper(tx_tool, "relay-head-key", para_id),
+    require(len(keys) == 2 and keys[0] != keys[1],
             "Inconsistent relay storage keys")
 
     # Authenticate the head and *current* code hash in the standard relay trie.

@@ -33,7 +33,7 @@ GROUPS = [
     ("demo-runtime", "parachain-template-runtime", "templates/parachain/runtime/Cargo.toml", "lib", "parachain_template_runtime", [], 5),
     ("collator-cli", "parachain-template-node", "templates/parachain/node/Cargo.toml", "bin", "parachain-template-node", ["cli::tests::"], 3),
     ("faucet-signer", "parachain-template-node", "templates/parachain/node/Cargo.toml", "bin", "enomt-para-tx", [], 2),
-    ("relay-trie", "parachain-template-node", "templates/parachain/node/Cargo.toml", "bin", "enomt-relay-proof", [], 2),
+    ("relay-trie", "enomt-proof-tools", "tools/enomt-proof-tools/Cargo.toml", "bin", "enomt-relay-proof", [], 3),
     ("relay-registrar", "polkadot-runtime-common", "polkadot/runtime/common/Cargo.toml", "lib", "polkadot_runtime_common", ["paras_registrar::tests::para_lock_works", "paras_registrar::tests::deregister_works"], 2),
 ]
 
