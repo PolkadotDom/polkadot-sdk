@@ -128,8 +128,9 @@ impl RelayChainCli {
 #[cfg(test)]
 mod tests {
 	use super::{Cli, Subcommand};
-	use clap::Parser;
-	use polkadot_sdk::sc_cli::{self, CliConfiguration, Database, KeySubcommand, SyncMode};
+	use polkadot_sdk::sc_cli::{
+		self, CliConfiguration, Database, KeySubcommand, SubstrateCli, SyncMode,
+	};
 
 	#[test]
 	fn accepts_current_and_zombienet_chain_spec_exports() {
@@ -137,7 +138,7 @@ mod tests {
 			vec!["node", "build-spec", "--chain", "local", "--disable-default-bootnode", "--raw"],
 			vec!["node", "export-chain-spec", "--chain=local", "--raw"],
 		] {
-			let cli = Cli::try_parse_from(args).expect("valid chain spec command; qed");
+			let cli = Cli::try_from_iter(args).expect("valid chain spec command; qed");
 			let Some(Subcommand::ExportChainSpec { cmd, .. }) = cli.subcommand else {
 				panic!("expected chain spec export");
 			};
@@ -148,7 +149,7 @@ mod tests {
 
 	#[test]
 	fn accepts_interactive_aura_insert() {
-		let cli = Cli::try_parse_from([
+		let cli = Cli::try_from_iter([
 			"node",
 			"key",
 			"insert",
@@ -163,7 +164,7 @@ mod tests {
 
 	#[test]
 	fn keeps_relay_database_separate_from_collator() -> sc_cli::Result<()> {
-		let cli = Cli::try_parse_from([
+		let cli = Cli::try_from_iter([
 			"node",
 			"--collator",
 			"--chain=para.json",
