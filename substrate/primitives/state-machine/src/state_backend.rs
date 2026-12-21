@@ -1470,10 +1470,17 @@ mod tests {
 			assert_eq!(ext.storage(b"p:c"), None);
 			assert_eq!(ext.storage(b"q"), Some(b"q".to_vec()));
 			assert_eq!(ext.next_storage_key(b"items"), Some(b"q".to_vec()));
-			ext.storage_root();
+			let encoded_root = ext.storage_root();
 			drop(ext);
-			// Cloning an overlay after a root query clones the cached NOMT transaction.
-			let _cloned_overlay = overlay.clone();
+			// Drain the cached transaction through the same API as block import.
+			let (root, cached) = overlay.storage_root(&backend, StateVersion::V1);
+			assert!(cached);
+			assert_eq!(encoded_root, root.encode());
+			let changes = overlay.drain_storage_changes(&backend, StateVersion::V1).unwrap();
+			assert_eq!(changes.transaction_storage_root, root);
+			let cloned = changes.transaction.clone().nomt_transaction().transaction;
+			assert_eq!(cloned.root().into_inner(), root.0);
+			assert_eq!(cloned.root(), changes.transaction.nomt_transaction().transaction.root());
 		});
 	}
 
