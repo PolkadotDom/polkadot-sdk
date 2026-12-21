@@ -2,7 +2,10 @@
 import argparse
 import json
 from pathlib import Path
+import shlex
 import time
+
+from relay_tools import chain_spec_command
 
 
 def main():
@@ -32,6 +35,8 @@ def main():
         'settings': {'timeout': 1200, 'provider': 'native', 'bootnode': False, 'isolate_env': True},
         'relaychain': {
             'chain': 'rococo-local', 'default_command': str(binary / 'polkadot'),
+            # Zombienet substitutes the plain JSON path before appending --raw.
+            'chain_spec_command': shlex.join(chain_spec_command(binary, '{{chainName}}')),
             # genCmd adds --no-telemetry and --no-mdns for relay nodes itself.
             'default_args': ['--database=paritydb', '--sync=full', '-:--prometheus-external',
                              '-:--insecure-validator-i-know-what-i-do'],

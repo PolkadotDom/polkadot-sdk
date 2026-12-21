@@ -6,7 +6,6 @@ Worker capability probes remain a separate verify-sandbox.py check.
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -15,8 +14,7 @@ import sys
 import time
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "enomt"))
-from qualification_support import sha256
+from relay_tools import sha256, verify_relay_set
 
 MARKER = "Running in Secure Validator Mode."
 BINARY_NAMES = ("polkadot", "polkadot-prepare-worker", "polkadot-execute-worker", "parachain-template-node")
@@ -68,7 +66,7 @@ def process(proc):
         return None
 
 
-def verify(run, binary, proc_root=Path("/proc"), pinned=None):
+def verify(run, binary, proc_root=Path("/proc")):
     run, binary = Path(run).resolve(strict=True), Path(binary).resolve(strict=True)
     network = (run / "network").resolve(strict=True)
     require(network.is_relative_to(run) and network != run, "Generated network escapes selected run")
@@ -81,18 +79,13 @@ def verify(run, binary, proc_root=Path("/proc"), pinned=None):
     relays = generated["relay"]
     paras = generated["paras"]["1000"]["nodes"]
     require(len(relays) == 2 and len(paras) == 2, "Expected exactly two relay and two parachain definitions")
-    if pinned is None:
-        spec = importlib.util.spec_from_file_location("pinned_tools", Path(__file__).with_name("setup-tools.py"))
-        tools = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(tools)
-        pinned = {name: tools.TOOLS[name][1] for name in BINARY_NAMES[:3]}
     paths = {name: (binary / name).resolve(strict=True) for name in BINARY_NAMES}
     require(all(path.is_relative_to(binary) and path.is_file() for path in paths.values()),
             "Supplied binary path escapes binary directory or is not a file")
     require(all(paths[name].parent == binary for name in BINARY_NAMES[:3]),
             "Stock relay and workers must share the supplied executable directory")
     hashes = {name: sha256(path) for name, path in paths.items()}
-    require(all(hashes[name] == pinned[name] for name in BINARY_NAMES[:3]), "Stock relay/worker hash differs from pinned tools")
+    release = verify_relay_set(hashes)
     expectations = []
     for role, nodes, ports, executable_name in (
         ("relay", relays, {9945: 30341, 9946: 30342}, "polkadot"),
@@ -165,6 +158,7 @@ def verify(run, binary, proc_root=Path("/proc"), pinned=None):
                 for identity, argv, _ in candidates), "Node process changed before verification completed")
     return {"passed": True, "run": str(run), "generated_descriptor": str(descriptor),
             "generated_descriptor_sha256": descriptor_hash, "binaries_sha256": hashes,
+            "relay_release": release,
             "stock_relay_and_workers_verified": True, "live_node_count": 4,
             "secure_relay_validator_count": 2, "nodes": records,
             "scope": "Process identity, generated ports and secure-mode startup evidence; RPC/consensus and worker sandbox probes are separate."}

@@ -1,35 +1,37 @@
 """Install pinned official Linux tools for the local network, checking their SHA-256."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import os
 import urllib.request
 
-RELEASE = 'https://github.com/paritytech/polkadot-sdk/releases/download/polkadot-stable2512/'
-TOOLS = {
-    'polkadot': (RELEASE + 'polkadot', '2bb4d5c8af2375c1713808cf9b11b4d52df6d0a30ff96733a7226578a459fe50'),
-    'polkadot-prepare-worker': (RELEASE + 'polkadot-prepare-worker', 'b063212ae35bae1d641709a69c27084a300e0c91607a59624b0987e67e4955da'),
-    'polkadot-execute-worker': (RELEASE + 'polkadot-execute-worker', 'd31e2e20cfc3b7e6ef27c1ebfc331864b52b57324bc5aadf636bb367eef65a65'),
-    'zombienet': ('https://github.com/paritytech/zombienet/releases/download/v1.3.138/zombienet-linux-x64', '07f793dfabd012d7908581f9ff558e9a59a8eaf0d2a283a3831ce2fad0c8bbee'),
-}
+from relay_tools import DEFAULT_RELEASE, RELEASES, identify_relay, sha256
 
 
-def digest(path):
-    result = hashlib.sha256()
-    with path.open('rb') as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b''):
-            result.update(chunk)
-    return result.hexdigest()
+def tools_for(release):
+    base = f'https://github.com/paritytech/polkadot-sdk/releases/download/polkadot-{release}/'
+    tools = {name: (base + name, digest) for name, digest in RELEASES[release].items()}
+    tools['zombienet'] = (
+        'https://github.com/paritytech/zombienet/releases/download/v1.3.138/zombienet-linux-x64',
+        '07f793dfabd012d7908581f9ff558e9a59a8eaf0d2a283a3831ce2fad0c8bbee',
+    )
+    return tools
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--bin-dir', type=Path, default=Path(str(Path.home() / '.cache/enomt-parachain/bin')))
+    parser.add_argument('--relay-release', choices=RELEASES,
+                        help=f'Default to the existing pinned relay or {DEFAULT_RELEASE} if absent')
     args = parser.parse_args()
     args.bin_dir.mkdir(parents=True, exist_ok=True)
+    relay = args.bin_dir / 'polkadot'
+    release = args.relay_release or (
+        identify_relay(sha256(relay)) if relay.exists() else DEFAULT_RELEASE
+    )
+    print(f'Using Polkadot {release}', flush=True)
     evidence = []
-    for name, (url, expected) in TOOLS.items():
+    for name, (url, expected) in tools_for(release).items():
         destination = args.bin_dir / name
         if not destination.exists():
             temporary = destination.with_suffix('.download')
@@ -40,10 +42,10 @@ def main():
                     if total > 300 * 1024 * 1024:
                         raise ValueError(f'{name} exceeds expected tool size bound')
                     output.write(chunk)
-            if digest(temporary) != expected:
+            if sha256(temporary) != expected:
                 raise ValueError(f'{name} checksum mismatch; downloaded file retained for inspection')
             temporary.rename(destination)
-        if digest(destination) != expected:
+        if sha256(destination) != expected:
             raise ValueError(f'{destination} differs from the pinned tool; refusing to replace it')
         os.chmod(destination, 0o755)
         evidence.append({'name': name, 'url': url, 'sha256': expected})

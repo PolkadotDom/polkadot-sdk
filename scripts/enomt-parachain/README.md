@@ -50,6 +50,14 @@ The printed receipt shows the second address, finalized block, fee and verified 
 
 ### Manual setup
 
+Fresh tool directories use
+[Polkadot stable2611](https://github.com/paritytech/polkadot-sdk/releases/tag/polkadot-stable2611)
+and Zombienet 1.3.138. Setup checks SHA-256 for every executable. Existing stable2512
+directories remain usable. For an explicit fallback, run `setup-tools.py --relay-release stable2512`
+with a separate `--bin-dir`, then set `ENOMT_PARA_BIN_DIR` and the runner's `--bin-dir` to that
+directory. Both process checks require the relay and both PVF workers to match the same
+release and report it in `relay_release`.
+
 ```sh
 export CARGO_TARGET_DIR="$HOME/.cache/enomt-sdk/target"
 python3 scripts/enomt-parachain/setup-tools.py

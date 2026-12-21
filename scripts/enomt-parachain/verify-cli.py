@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import subprocess
 
+from relay_tools import chain_spec_command
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -19,8 +21,8 @@ def main():
     else:
         relay_spec = (output / 'relay-cli.json').resolve()
         with relay_spec.open('w') as handle:
-            subprocess.run([str(Path(args.bin_dir) / 'polkadot'), 'build-spec', '--chain=rococo-local',
-                            '--raw', '--disable-default-bootnode'], stdout=handle, check=True, timeout=60)
+            command = chain_spec_command(Path(args.bin_dir), 'rococo-local')
+            subprocess.run([*command, '--raw'], stdout=handle, check=True, timeout=60)
     # These guards run before client creation, relay connection or network startup.
     common = [node, '--chain=local', '--tmp', '--no-hardware-benchmarks',
               '--no-telemetry', '--no-mdns', '--rpc-port=0', '--port=0',

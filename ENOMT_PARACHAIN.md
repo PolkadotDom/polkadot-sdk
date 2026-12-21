@@ -62,7 +62,9 @@ bash scripts/enomt-parachain/launch.sh
 ```
 
 The setup script verifies SHA-256 hashes of pinned official Zombienet 1.3.138 and
-Polkadot stable2512 binaries, including both PVF workers. The relay executable is
+Polkadot binaries, including both PVF workers. Fresh installations use stable2611
+and the [local harness](scripts/enomt-parachain/README.md) also accepts the
+original pinned stable2512 set. The relay executable is
 not built from this modified SDK. The network has two relay validators, one
 e-NOMT collator, and one independent e-NOMT follower. It uses public development
 keys on loopback ports 9945/9946 (relay) and 9950/9951 (parachain).
@@ -144,7 +146,7 @@ timeouts or preparation failures. The offline helper uses the SDK's production
 PVF preparation/execution functions through their testing facade, in process.
 The live network separately exercises the stock relay's external PVF workers.
 
-The stock relay pin is Polkadot stable2512 (`1.21.0-1b9a876861a`), with official
+The September validation used Polkadot stable2512 (`1.21.0-1b9a876861a`), with official
 prepare/execute workers; Zombienet is 1.3.138. No relay binary, host-function or
 consensus-protocol update was required for this tested version. The validation
 code registered for the parachain contains the e-NOMT verifier.

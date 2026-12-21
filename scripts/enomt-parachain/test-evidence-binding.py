@@ -5,9 +5,12 @@ Run with python3 -B scripts/enomt-parachain/test-evidence-binding.py.
 """
 import importlib.util
 from pathlib import Path
+import shlex
 import tempfile
 import unittest
 from unittest.mock import patch
+
+import relay_tools
 
 
 def load(name, filename):
@@ -123,6 +126,31 @@ class BindingTests(unittest.TestCase):
 
 
 class WorkerOptionTests(unittest.TestCase):
+    def test_stock_workers_must_match_the_relay_release(self):
+        current = relay_tools.RELEASES['stable2611']
+        legacy = relay_tools.RELEASES['stable2512']
+        for release, pins in relay_tools.RELEASES.items():
+            self.assertEqual(relay_tools.verify_relay_set(pins), release)
+        for name in current:
+            for changed in (legacy[name], '0' * 64):
+                with self.subTest(name=name, digest=changed), self.assertRaises(ValueError):
+                    relay_tools.verify_relay_set({**current, name: changed})
+
+    def test_zombienet_exports_plain_and_raw_specs_for_both_releases(self):
+        for release, pins in relay_tools.RELEASES.items():
+            with patch.object(relay_tools, 'sha256', return_value=pins['polkadot']):
+                command = relay_tools.chain_spec_command(Path('bin'), '{{chainName}}')
+            args = ['build-spec'] if release == 'stable2512' else ['export-chain-spec']
+            for chain, raw in [('rococo-local', False), ('/tmp/relay.json', True)]:
+                shell = shlex.join(command).replace('{{chainName}}', chain)
+                expected = [str(Path('bin/polkadot')), *args, '--chain', chain]
+                if release == 'stable2512':
+                    expected.append('--disable-default-bootnode')
+                if raw:
+                    shell += ' --raw'
+                    expected.append('--raw')
+                self.assertEqual(shlex.split(shell), expected)
+
     def test_stock_default_options(self):
         processes.verify_worker_options(["polkadot", "--validator"])
 
