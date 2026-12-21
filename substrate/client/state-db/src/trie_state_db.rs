@@ -1,10 +1,8 @@
 use super::{
-	choose_pruning_mode, fetch_stored_pruning_mode,
 	noncanonical::NonCanonicalOverlay,
 	pruning::{HaveBlock, RefWindow},
 	Constraints, DBValue, Error, Hash, IsPruned, LastCanonicalized, PinError, PruningMode,
-	StateDbError, LOG_TARGET, LOG_TARGET_PIN, PRUNING_MODE, PRUNING_MODE_ARCHIVE,
-	PRUNING_MODE_ARCHIVE_CANON, PRUNING_MODE_CONSTRAINED,
+	StateDbError, LOG_TARGET, LOG_TARGET_PIN,
 };
 
 use codec::Codec;

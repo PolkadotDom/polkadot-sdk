@@ -117,8 +117,11 @@ fn wrong_root_version_and_malformed_terminal_are_rejected() {
 	assert!(NomtValidationBackend::new(proof, root).is_err());
 	let (mut proof, root) = single_leaf();
 	let encoded = (vec![0u8], 8192u16, 0u8).encode();
-	let malformed = TriePosition::decode(&mut &encoded[..]).unwrap();
-	proof.proof.paths[0].terminal = PathProofTerminal::Terminator(malformed);
+	// The codec now rejects an impossible depth before it can reach validation.
+	assert!(TriePosition::decode(&mut &encoded[..]).is_err());
+	// A well-formed terminator still cannot replace a committed leaf.
+	proof.proof.paths[0].terminal = PathProofTerminal::Terminator(TriePosition::new());
+	let proof = NomtCompactProof::decode(&mut &proof.encode()[..]).unwrap();
 	assert!(NomtValidationBackend::new(proof, root).is_err());
 }
 

@@ -49,13 +49,8 @@ mod test;
 mod trie_state_db;
 
 use codec::Codec;
-use log::trace;
 use parking_lot::RwLock;
-use pruning::{HaveBlock, RefWindow};
-use std::{
-	collections::{hash_map::Entry, HashMap},
-	fmt,
-};
+use std::fmt;
 
 use nomt::Overlay as NomtOverlay;
 use trie_state_db::to_meta_key;

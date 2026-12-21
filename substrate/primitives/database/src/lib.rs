@@ -22,7 +22,7 @@ mod kvdb;
 mod mem;
 
 use nomt::Overlay as NomtOverlay;
-use parking_lot::{ArcMutexGuard, Condvar, Mutex, RawMutex, RwLock};
+use parking_lot::{ArcMutexGuard, RawMutex};
 use std::sync::Arc;
 
 pub use crate::kvdb::as_database;
