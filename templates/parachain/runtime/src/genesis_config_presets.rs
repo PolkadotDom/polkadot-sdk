@@ -30,9 +30,9 @@ fn testnet_genesis() -> Value {
 
 pub fn get_preset(id: &PresetId) -> Option<Vec<u8>> {
 	match id.as_ref() {
-		sp_genesis_builder::LOCAL_TESTNET_RUNTIME_PRESET
-		| sp_genesis_builder::DEV_RUNTIME_PRESET => {
-			Some(serde_json::to_vec(&testnet_genesis()).expect("Genesis JSON encodes"))
+		sp_genesis_builder::LOCAL_TESTNET_RUNTIME_PRESET |
+		sp_genesis_builder::DEV_RUNTIME_PRESET => {
+			Some(serde_json::to_vec(&testnet_genesis()).expect("preset is a JSON value; qed"))
 		},
 		_ => None,
 	}

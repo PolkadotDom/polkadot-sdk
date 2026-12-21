@@ -258,21 +258,54 @@ fn nested_transactions_and_repeated_roots_use_immutable_parent() {
 	let (proof, root) = single_leaf();
 	let backend = NomtValidationBackend::new(proof, root).unwrap();
 	let mut overlay = OverlayedChanges::<Blake2Hasher>::default();
-	let mut ext = sp_state_machine::Ext::<Blake2Hasher, _>::new(&mut overlay, &backend, None);
+	let mut ext = sp_state_machine::Ext::<Blake2Hasher, _>::new(
+		&mut overlay,
+		&backend,
+		None,
+		StateVersion::V1,
+	);
 	ext.storage_start_transaction();
 	ext.place_storage(b"account".to_vec(), Some(b"outer".to_vec()));
 	ext.storage_start_transaction();
 	ext.place_storage(b"account".to_vec(), Some(b"inner".to_vec()));
 	ext.storage_commit_transaction().unwrap();
 	assert_eq!(ext.storage(b"account"), Some(b"inner".to_vec()));
-	assert_eq!(
-		ext.storage_root(StateVersion::V1),
-		Blake3Hasher::hash_leaf(&leaf(b"account", b"inner")).encode()
-	);
+	assert_eq!(ext.storage_root(), Blake3Hasher::hash_leaf(&leaf(b"account", b"inner")).encode());
 	ext.storage_rollback_transaction().unwrap();
 	assert_eq!(ext.storage(b"account"), Some(b"old value".to_vec()));
-	assert_eq!(ext.storage_root(StateVersion::V1), root.encode());
-	assert_eq!(ext.storage_root(StateVersion::V1), root.encode());
+	assert_eq!(ext.storage_root(), root.encode());
+	assert_eq!(ext.storage_root(), root.encode());
+}
+
+#[test]
+fn dirty_key_recording_checks_paths_without_building_a_trie() {
+	let (proof, root) = partial_two_leaf();
+	let backend = NomtValidationBackend::new(proof, root).expect("Valid test witness");
+	let record = |key: &[u8], op| {
+		let mut estimation = None;
+		<NomtValidationBackend as Backend<Blake2Hasher>>::record_proof_for_dirty_keys(
+			&backend,
+			core::iter::once((key, op)),
+			&mut estimation,
+			StateVersion::V1,
+		);
+		assert!(estimation.is_none());
+	};
+	for op in [DeltaKeyOp::Updated, DeltaKeyOp::Deleted] {
+		record(&[0x20], op);
+		record(&[0x40], op);
+		assert!(std::panic::catch_unwind(|| record(&[0xa0], op)).is_err());
+	}
+	assert!(std::panic::catch_unwind(|| {
+		<NomtValidationBackend as Backend<Blake2Hasher>>::record_proof_for_child_dirty_keys(
+			&backend,
+			&ChildInfo::new_default(b"child"),
+			core::iter::once((b"account".as_slice(), DeltaKeyOp::Updated)),
+			&mut None,
+			StateVersion::V1,
+		)
+	})
+	.is_err());
 }
 
 #[test]

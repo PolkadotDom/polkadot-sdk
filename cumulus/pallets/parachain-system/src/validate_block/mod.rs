@@ -26,6 +26,9 @@ mod nomt_backend;
 #[doc(hidden)]
 pub mod scheduling;
 
+#[cfg(any(test, not(feature = "std")))]
+mod sharded_hash_map;
+
 #[cfg(test)]
 mod tests;
 

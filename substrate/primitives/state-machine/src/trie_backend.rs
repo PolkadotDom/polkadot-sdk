@@ -23,9 +23,9 @@ use crate::{
 	state_backend::StateBackend,
 };
 use crate::{
-	backend::{BackendTransaction, IterArgs, StorageIterator},
+	backend::{BackendTransaction, EstimationTrie, IterArgs, StorageIterator},
 	trie_backend_essence::{RawIter, TrieBackendEssence, TrieBackendStorage},
-	Backend, StorageKey, StorageValue,
+	Backend, DeltaKeyOp, StorageKey, StorageValue,
 };
 
 use codec::Codec;
@@ -40,7 +40,7 @@ use sp_trie::{
 };
 #[cfg(not(feature = "std"))]
 use sp_trie::{Error, NodeCodec};
-use sp_trie::{MerkleValue, PrefixedMemoryDB, StorageProof, TrieRecorderProvider};
+use sp_trie::{MerkleValue, StorageProof, TrieRecorderProvider};
 
 use trie_db::TrieCache as TrieCacheT;
 #[cfg(not(feature = "std"))]
@@ -142,6 +142,14 @@ impl<H: Hasher> trie_db::TrieCache<NodeCodec<H>> for UnimplementedCacheProvider<
 	}
 
 	fn get_node(&mut self, _hash: &H::Out) -> Option<&NodeOwned<H::Out>> {
+		unimplemented!()
+	}
+
+	fn get_or_insert_value(
+		&mut self,
+		_hash: H::Out,
+		_fetch_value: &mut dyn FnMut() -> trie_db::Result<trie_db::Bytes, H::Out, Error<H::Out>>,
+	) -> trie_db::Result<&trie_db::Bytes, H::Out, Error<H::Out>> {
 		unimplemented!()
 	}
 }
@@ -403,7 +411,7 @@ where
 		self.essence.recorder.take().and_then(|r| r.drain_storage_proof())
 	}
 
-	/// Extrate the [`ProofRecorder`]
+	/// Take the proof recorder, if one was attached to this trie.
 	pub fn extract_recorder(mut self) -> Option<R> {
 		self.essence.recorder.take()
 	}
@@ -538,6 +546,34 @@ where
 		self.essence.child_storage_root(child_info, delta, state_version)
 	}
 
+	fn record_proof_for_dirty_keys<'a>(
+		&self,
+		delta: impl Iterator<Item = (&'a [u8], DeltaKeyOp)>,
+		estimation_trie: &mut Option<EstimationTrie<H>>,
+		state_version: StateVersion,
+	) where
+		H::Out: Ord,
+	{
+		self.essence.record_proof_for_dirty_keys(delta, estimation_trie, state_version)
+	}
+
+	fn record_proof_for_child_dirty_keys<'a>(
+		&self,
+		child_info: &ChildInfo,
+		delta: impl Iterator<Item = (&'a [u8], DeltaKeyOp)>,
+		estimation_trie: &mut Option<EstimationTrie<H>>,
+		state_version: StateVersion,
+	) where
+		H::Out: Ord,
+	{
+		self.essence.record_proof_for_child_dirty_keys(
+			child_info,
+			delta,
+			estimation_trie,
+			state_version,
+		)
+	}
+
 	fn register_overlay_stats(&self, _stats: &crate::stats::StateMachineStats) {}
 
 	fn usage_info(&self) -> crate::UsageInfo {
@@ -562,8 +598,8 @@ impl<S: TrieBackendStorage<H>, H: Hasher, C> AsTrieBackend<H, C> for TrieBackend
 impl<S: TrieBackendStorage<H>, H: Hasher, C> AsStateBackend<H> for TrieBackend<S, H, C> {
 	type TrieBackendStorage = S;
 
-	fn as_state_backend(&self) -> &StateBackend<S, H> {
-		unimplemented!()
+	fn as_state_backend(&self) -> Option<&StateBackend<S, H>> {
+		None
 	}
 }
 
@@ -1028,7 +1064,7 @@ pub mod tests {
 		cache: Option<Cache>,
 		recorder: Option<Recorder>,
 	) {
-		let (new_root, mut tx) = test_trie(state_version, cache, recorder)
+		let (new_root, tx) = test_trie(state_version, cache, recorder)
 			.storage_root(iter::once((&b"new-key"[..], Some(&b"new-value"[..]))), state_version);
 		assert!(!tx.trie_transaction().drain().is_empty());
 		assert!(
@@ -1131,9 +1167,8 @@ pub mod tests {
 				.collect::<Vec<_>>()
 		);
 
-		let (trie_root, mut trie_mdb) =
-			trie_backend.storage_root(std::iter::empty(), state_version);
-		let (proving_root, mut proving_mdb) =
+		let (trie_root, trie_mdb) = trie_backend.storage_root(std::iter::empty(), state_version);
+		let (proving_root, proving_mdb) =
 			proving_backend.storage_root(std::iter::empty(), state_version);
 		assert_eq!(trie_root, proving_root);
 		assert_eq!(trie_mdb.trie_transaction().drain(), proving_mdb.trie_transaction().drain());
@@ -1378,7 +1413,7 @@ pub mod tests {
 			.unwrap()
 			.0;
 		let trie = in_memory.as_trie_backend();
-		let nodes = {
+		let (nodes, value) = {
 			let backend = TrieBackendBuilder::wrap(trie).with_recorder(Default::default()).build();
 			let value = backend.child_storage(child_info_1, &[65]).unwrap().unwrap();
 			let value_hash = BlakeTwo256::hash(&value);
@@ -1387,6 +1422,7 @@ pub mod tests {
 			let proof = backend.extract_proof().unwrap();
 
 			let mut nodes = Vec::new();
+			let mut value = None;
 			for node in proof.into_iter_nodes() {
 				let hash = BlakeTwo256::hash(&node);
 				// Only insert the node/value that contains the important data.
@@ -1401,12 +1437,12 @@ pub mod tests {
 							nodes.push((hash, node));
 						}
 					}
-				} else if hash == value_hash {
-					nodes.push((hash, trie_db::node::NodeOwned::Value(node.into(), hash)));
+				} else {
+					value = Some((hash, trie_db::Bytes::from(node)));
 				}
 			}
 
-			nodes
+			(nodes, value)
 		};
 
 		let cache = SharedTrieCache::<BlakeTwo256>::new(CacheSize::unlimited(), None);
@@ -1421,6 +1457,14 @@ pub mod tests {
 				if let Some(data) = node.data() {
 					trie_cache.cache_value_for_key(&[65], (data.clone(), hash).into());
 				}
+			}
+
+			if let Some((hash, value)) = value {
+				let value = trie_cache
+					.get_or_insert_value(hash, &mut || Ok(value.clone()))
+					.unwrap()
+					.clone();
+				trie_cache.cache_value_for_key(&[65], (value, hash).into());
 			}
 		}
 

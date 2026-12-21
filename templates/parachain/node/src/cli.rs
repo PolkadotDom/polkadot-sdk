@@ -5,16 +5,20 @@ use std::path::PathBuf;
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, clap::Subcommand)]
 pub enum Subcommand {
-	/// Build a chain specification.
-	/// DEPRECATED: `build-spec` command will be removed after 1/04/2026. Use `export-chain-spec`
-	/// command instead.
-	#[deprecated(
-		note = "build-spec command will be removed after 1/04/2026. Use export-chain-spec command instead"
-	)]
-	BuildSpec(sc_cli::BuildSpecCmd),
+	/// Manage the collator's Aura and networking keys.
+	#[command(subcommand)]
+	Key(sc_cli::KeySubcommand),
 
 	/// Export the chain specification.
-	ExportChainSpec(sc_cli::ExportChainSpecCmd),
+	#[command(alias = "build-spec")]
+	ExportChainSpec {
+		/// Chain spec and output options.
+		#[command(flatten)]
+		cmd: sc_cli::ExportChainSpecCmd,
+		/// Accepted for Zombienet 1.x. The SDK exporter never adds a default bootnode.
+		#[arg(long = "disable-default-bootnode", hide = true)]
+		_disable_default_bootnode: bool,
+	},
 
 	/// Validate blocks.
 	CheckBlock(sc_cli::CheckBlockCmd),
@@ -51,14 +55,16 @@ pub enum Subcommand {
 
 const AFTER_HELP_EXAMPLE: &str = color_print::cstr!(
 	r#"<bold><underline>Examples:</></>
-   <bold>parachain-template-node build-spec --disable-default-bootnode > plain-parachain-chainspec.json</>
-           Export a chainspec for a local testnet in json format.
-   <bold>parachain-template-node --chain plain-parachain-chainspec.json --tmp -- --chain rococo-local</>
-           Launch a full node with chain specification loaded from plain-parachain-chainspec.json.
-   <bold>parachain-template-node</>
-           Launch a full node with default parachain <italic>local-testnet</> and relay chain <italic>rococo-local</>.
-   <bold>parachain-template-node --collator</>
-           Launch a collator with default parachain <italic>local-testnet</> and relay chain <italic>rococo-local</>.
+   <bold>parachain-template-node export-chain-spec --chain local --output local.json</>
+           Export a local development chain spec with publicly known keys.
+   <bold>parachain-template-node key insert --chain para.json --base-path data \
+       --key-type aura --scheme Sr25519</>
+           Insert an Aura key interactively before starting a collator.
+   <bold>parachain-template-node --chain para.json --base-path data --database nomt \
+       --sync full --blocks-pruning archive --state-pruning 256 --rpc-methods safe \
+       -- --chain relay.json --database paritydb</>
+           Run a follower with matching parachain and relay specifications.
+           Add --collator before the separator to author blocks with an authorized Aura key.
  "#
 );
 #[derive(Debug, clap::Parser)]
@@ -116,5 +122,66 @@ impl RelayChainCli {
 			chain_id,
 			base: clap::Parser::parse_from(relay_chain_args),
 		}
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::{Cli, Subcommand};
+	use clap::Parser;
+	use polkadot_sdk::sc_cli::{self, CliConfiguration, Database, KeySubcommand, SyncMode};
+
+	#[test]
+	fn accepts_current_and_zombienet_chain_spec_exports() {
+		for args in [
+			vec!["node", "build-spec", "--chain", "local", "--disable-default-bootnode", "--raw"],
+			vec!["node", "export-chain-spec", "--chain=local", "--raw"],
+		] {
+			let cli = Cli::try_parse_from(args).expect("valid chain spec command; qed");
+			let Some(Subcommand::ExportChainSpec { cmd, .. }) = cli.subcommand else {
+				panic!("expected chain spec export");
+			};
+			assert_eq!(cmd.chain, "local");
+			assert!(cmd.raw);
+		}
+	}
+
+	#[test]
+	fn accepts_interactive_aura_insert() {
+		let cli = Cli::try_parse_from([
+			"node",
+			"key",
+			"insert",
+			"--chain=para.json",
+			"--base-path=data",
+			"--key-type=aura",
+			"--scheme=Sr25519",
+		])
+		.expect("valid key command; qed");
+		assert!(matches!(cli.subcommand, Some(Subcommand::Key(KeySubcommand::Insert(_)))));
+	}
+
+	#[test]
+	fn keeps_relay_database_separate_from_collator() -> sc_cli::Result<()> {
+		let cli = Cli::try_parse_from([
+			"node",
+			"--collator",
+			"--chain=para.json",
+			"--database=nomt",
+			"--sync=full",
+			"--blocks-pruning=archive",
+			"--state-pruning=256",
+			"--rpc-methods=safe",
+			"--",
+			"--chain=relay.json",
+			"--database=paritydb",
+		])
+		.expect("valid collator command; qed");
+		let run = cli.run.normalize();
+		assert!(run.role(false)?.is_authority());
+		assert_eq!(run.database()?, Some(Database::Nomt));
+		assert_eq!(run.network_params().map(|p| p.sync), Some(SyncMode::Full));
+		assert_eq!(cli.relay_chain_args, ["--chain=relay.json", "--database=paritydb"]);
+		Ok(())
 	}
 }

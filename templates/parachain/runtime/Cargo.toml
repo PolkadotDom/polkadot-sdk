@@ -23,6 +23,7 @@ log = { workspace = true }
 scale-info = { features = ["derive"], workspace = true }
 serde_json = { workspace = true, default-features = false, features = ["alloc"] }
 smallvec = { workspace = true, default-features = true }
+xcm = { workspace = true }
 
 # Local
 pallet-parachain-template = { workspace = true }
@@ -47,6 +48,11 @@ polkadot-sdk = { workspace = true, default-features = false, features = [
 # Cumulus
 cumulus-pallet-parachain-system = { workspace = true }
 
+[dev-dependencies]
+cumulus-primitives-parachain-inherent = { workspace = true, default-features = true }
+cumulus-test-relay-sproof-builder = { workspace = true, default-features = true }
+hex-literal = { workspace = true, default-features = true }
+
 [build-dependencies]
 docify = { workspace = true }
 substrate-wasm-builder = { optional = true, workspace = true, default-features = true }
@@ -62,6 +68,7 @@ std = [
 	"scale-info/std",
 	"serde_json/std",
 	"substrate-wasm-builder",
+	"xcm/std",
 ]
 runtime-benchmarks = [
 	"cumulus-pallet-parachain-system/runtime-benchmarks",

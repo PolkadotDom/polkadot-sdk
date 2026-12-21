@@ -33,6 +33,8 @@ pub struct ReadProof<Hash> {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Proof {
-	Trie(Vec<Bytes>),
 	Nomt(nomt_core::witness::Witness),
+	// A stock Substrate RPC client expects an array, without an enum tag.
+	#[serde(untagged)]
+	Trie(Vec<Bytes>),
 }

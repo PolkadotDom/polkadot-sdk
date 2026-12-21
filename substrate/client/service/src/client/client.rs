@@ -23,11 +23,13 @@ use super::{
 	CodeProvider,
 };
 use crate::client::notification_pinning::NotificationPinningWorker;
+use codec::Encode;
+use futures::channel::oneshot;
 use log::{debug, info, trace, warn};
 use parking_lot::{Mutex, RwLock};
 use prometheus_endpoint::Registry;
 use rand::Rng;
-use sc_chain_spec::{resolve_state_version_from_wasm, BuildGenesisBlock};
+use sc_chain_spec::BuildGenesisBlock;
 use sc_client_api::{
 	backend::{
 		self, apply_aux, BlockImportOperation, ClientImportOperation, FinalizeSummary, Finalizer,
@@ -40,7 +42,8 @@ use sc_client_api::{
 	},
 	execution_extensions::ExecutionExtensions,
 	notifications::{StorageEventStream, StorageNotifications},
-	CallExecutor, ExecutorProvider, KeysIter, OnFinalityAction, OnImportAction, PairsIter,
+	CallExecutor, DecodedCompactProof, ExecutorProvider, KeysIter, OnFinalityAction,
+	OnImportAction, PairsIter, PartialStateImport, PartialStateStore,
 	PrefetchedIndexedTransactions, ProofProvider, StaleBlock, TrieCacheContext, UnpinWorkerMessage,
 	UsageProvider,
 };
@@ -61,34 +64,59 @@ use sp_consensus::{BlockOrigin, BlockStatus, Error as ConsensusError};
 
 use sc_utils::mpsc::{tracing_unbounded, TracingUnboundedSender};
 use sp_core::{
-	storage::{ChildInfo, ChildType, PrefixedStorageKey, StorageChild, StorageData, StorageKey},
+	storage::{ChildInfo, ChildType, PrefixedStorageKey, StorageData, StorageKey},
 	traits::{CallContext, SpawnNamed},
 	H256,
 };
 use sp_runtime::{
 	generic::{BlockId, SignedBlock},
 	traits::{
-		Block as BlockT, BlockIdTo, HashingFor, Header as HeaderT, NumberFor, One,
+		Block as BlockT, BlockIdTo, Hash as HashT, HashingFor, Header as HeaderT, NumberFor, One,
 		SaturatedConversion, Zero,
 	},
 	Justification, Justifications, StateVersion,
 };
 use sp_state_machine::{
 	prove_child_read, prove_range_read_with_child_with_size, prove_read,
-	read_range_proof_check_with_child_on_proving_backend, Backend as StateBackend,
-	ChildStorageCollection, CompactProof, KeyValueStates, KeyValueStorageLevel, StorageCollection,
-	StorageProof, MAX_NESTED_TRIE_DEPTH,
+	read_range_proof_check_with_child_on_proving_backend, state_backend::BackendType,
+	Backend as StateBackend, ChildStorageCollection, KeyValueStates, KeyValueStorageLevel,
+	StorageCollection, StorageProof, MAX_NESTED_TRIE_DEPTH,
 };
-use sp_trie::{proof_size_extension::ProofSizeExt, MerkleValue};
+use sp_trie::{proof_size_extension::ProofSizeExt, CompactProof, MerkleValue};
 use std::{
 	collections::{HashMap, HashSet},
 	marker::PhantomData,
 	path::PathBuf,
 	sync::Arc,
+	time::Duration,
 };
 
 use super::call_executor::LocalCallExecutor;
 use sp_core::traits::CodeExecutor;
+
+/// Checks that `body` matches the extrinsics root of `header`.
+///
+/// The trie layout of the extrinsics root depends on the `system_version` of the runtime, which
+/// is not known when importing a block without state. Thus, both layouts are accepted.
+fn check_extrinsics_root<Block: BlockT>(
+	header: &Block::Header,
+	body: &[Block::Extrinsic],
+) -> sp_blockchain::Result<()> {
+	let extrinsics = body.iter().map(Encode::encode).collect::<Vec<_>>();
+	let expected = *header.extrinsics_root();
+	let v0_root = HashingFor::<Block>::ordered_trie_root(extrinsics.clone(), StateVersion::V0);
+
+	if v0_root == expected ||
+		HashingFor::<Block>::ordered_trie_root(extrinsics, StateVersion::V1) == expected
+	{
+		return Ok(());
+	}
+
+	Err(Error::ExtrinsicRootInvalid {
+		received: format!("{v0_root:?}"),
+		expected: format!("{expected:?}"),
+	})
+}
 
 type NotificationSinks<T> = Mutex<Vec<TracingUnboundedSender<T>>>;
 
@@ -116,6 +144,8 @@ where
 	telemetry: Option<TelemetryHandle>,
 	unpin_worker_sender: TracingUnboundedSender<UnpinWorkerMessage<Block>>,
 	code_provider: CodeProvider<Block, B, E>,
+	// Spawns the task that records a state sync target.
+	spawn_handle: Box<dyn SpawnNamed>,
 	_phantom: PhantomData<RA>,
 }
 
@@ -396,7 +426,7 @@ where
 				NewBlockState::Normal
 			};
 			let (header, body) = genesis_block.deconstruct();
-			op.set_block_data(header, Some(body), None, None, block_state, true)?;
+			op.set_block_data(header, Some(body), None, block_state, true)?;
 			backend.commit_operation(op)?;
 		}
 
@@ -423,6 +453,7 @@ where
 			telemetry,
 			unpin_worker_sender,
 			code_provider,
+			spawn_handle,
 			_phantom: Default::default(),
 		})
 	}
@@ -477,7 +508,6 @@ where
 			justifications,
 			post_digests,
 			body,
-			indexed_body,
 			finalized,
 			auxiliary,
 			fork_choice,
@@ -523,7 +553,6 @@ where
 			import_headers,
 			justifications,
 			body,
-			indexed_body,
 			storage_changes,
 			finalized,
 			auxiliary,
@@ -560,7 +589,6 @@ where
 		import_headers: PrePostHeader<Block::Header>,
 		justifications: Option<Justifications>,
 		body: Option<Vec<Block::Extrinsic>>,
-		indexed_body: Option<Vec<Vec<u8>>>,
 		storage_changes: Option<sc_consensus::StorageChanges<Block>>,
 		finalized: bool,
 		aux: Vec<(Vec<u8>, Option<Vec<u8>>)>,
@@ -626,51 +654,10 @@ where
 
 				Some((main_sc, child_sc))
 			},
-			Some(sc_consensus::StorageChanges::Import(changes)) => {
-				let mut storage = sp_storage::Storage::default();
-				for state in changes.state.0.into_iter() {
-					if state.parent_storage_keys.is_empty() && state.state_root.is_empty() {
-						for (key, value) in state.key_values.into_iter() {
-							storage.top.insert(key, value);
-						}
-					} else {
-						for parent_storage in state.parent_storage_keys {
-							let storage_key = PrefixedStorageKey::new_ref(&parent_storage);
-							let storage_key = match ChildType::from_prefixed_key(storage_key) {
-								Some((ChildType::ParentKeyId, storage_key)) => storage_key,
-								None => {
-									return Err(Error::Backend(
-										"Invalid child storage key.".to_string(),
-									))
-								},
-							};
-							let entry = storage
-								.children_default
-								.entry(storage_key.to_vec())
-								.or_insert_with(|| StorageChild {
-									data: Default::default(),
-									child_info: ChildInfo::new_default(storage_key),
-								});
-							for (key, value) in state.key_values.iter() {
-								entry.data.insert(key.clone(), value.clone());
-							}
-						}
-					}
-				}
-
-				// This is use by fast sync for runtime version to be resolvable from
-				// changes.
-				let state_version = resolve_state_version_from_wasm::<_, HashingFor<Block>>(
-					&storage,
-					&self.executor,
-				)?;
-				let state_root = operation.op.reset_storage(storage, state_version)?;
-				if state_root != *import_headers.post().state_root() {
-					// State root mismatch when importing state. This should not happen in
-					// safe fast sync mode, but may happen in unsafe mode.
-					warn!("Error importing state: State root mismatch.");
-					return Err(Error::InvalidStateRoot);
-				}
+			Some(sc_consensus::StorageChanges::Import) => {
+				let state_root = *import_headers.post().state_root();
+				partial_state_store(&*self.backend)?.check_complete(state_root)?;
+				operation.op.mark_state_synced()?;
 				None
 			},
 			None => None,
@@ -728,7 +715,6 @@ where
 		operation.op.set_block_data(
 			import_headers.post().clone(),
 			body,
-			indexed_body,
 			justifications,
 			leaf_state,
 			register_as_leaf,
@@ -836,6 +822,12 @@ where
 			(_, StateAction::Execute) => (true, None),
 			(_, StateAction::ExecuteIfPossible) => (true, None),
 		};
+
+		// Executed blocks have their extrinsics root checked by the runtime.
+		let execute = enact_state && storage_changes.is_none();
+		if let (false, Some(body)) = (execute, &import_block.body) {
+			check_extrinsics_root::<Block>(&import_block.header, body)?;
+		}
 
 		let storage_changes = match (enact_state, storage_changes, &import_block.body) {
 			// We have storage changes and should enact the state, so we don't need to do anything
@@ -1219,16 +1211,24 @@ where
 	E: CallExecutor<Block>,
 	Block: BlockT,
 {
+	fn uses_nomt_proofs(&self) -> bool {
+		self.backend.backend_type() == BackendType::Nomt
+	}
+
 	fn read_proof(
 		&self,
 		hash: Block::Hash,
 		keys: &mut dyn Iterator<Item = &[u8]>,
 	) -> sp_blockchain::Result<StorageProof> {
-		let keys: Vec<_> = keys.take(1001).collect();
-		if keys.len() > 1000 || keys.iter().any(|key| key.is_empty() || key.len() > 1024) {
-			return Err(Error::Backend(
-				"e-NOMT point proofs require at most 1000 nonempty keys of at most 1024 bytes".into(),
-			));
+		if self.uses_nomt_proofs() {
+			let keys: Vec<_> = keys.take(1001).collect();
+			if keys.len() > 1000 || keys.iter().any(|key| key.is_empty() || key.len() > 1024) {
+				return Err(Error::Backend(
+					"e-NOMT point proofs require at most 1000 nonempty keys of at most 1024 bytes"
+						.into(),
+				));
+			}
+			return prove_read(self.state_at(hash)?, keys).map_err(Into::into);
 		}
 		self.state_at(hash)
 			.and_then(|state| prove_read(state, keys).map_err(Into::into))
@@ -1240,7 +1240,11 @@ where
 		child_info: &ChildInfo,
 		keys: &mut dyn Iterator<Item = &[u8]>,
 	) -> sp_blockchain::Result<StorageProof> {
-		Err(Error::Backend("Child-storage proofs are not supported by this e-NOMT solochain".into()))
+		if self.uses_nomt_proofs() {
+			return Err(Error::Backend("Child-storage proofs are not supported by e-NOMT".into()));
+		}
+		self.state_at(hash)
+			.and_then(|state| prove_child_read(state, child_info, keys).map_err(Into::into))
 	}
 
 	fn execution_proof(
@@ -1248,8 +1252,12 @@ where
 		hash: Block::Hash,
 		method: &str,
 		call_data: &[u8],
+		timeout: Option<Duration>,
 	) -> sp_blockchain::Result<(Vec<u8>, StorageProof)> {
-		Err(Error::Backend("Execution proofs are not supported by this e-NOMT solochain".into()))
+		if self.uses_nomt_proofs() {
+			return Err(Error::Backend("Execution proofs are not supported by e-NOMT".into()));
+		}
+		self.executor.prove_execution(hash, method, call_data, timeout)
 	}
 
 	fn read_proof_collection(
@@ -1258,7 +1266,24 @@ where
 		start_key: &[Vec<u8>],
 		size_limit: usize,
 	) -> sp_blockchain::Result<(CompactProof, u32)> {
-		Err(Error::Backend("e-NOMT range-proof sync is unsupported; use full block replay".into()))
+		if self.uses_nomt_proofs() {
+			return Err(Error::Backend(
+				"e-NOMT range-proof sync is unsupported; use full block replay".into(),
+			));
+		}
+		let state = self.state_at(hash)?;
+		// this is a read proof, using version V0 or V1 is equivalent.
+		let root = state.storage_root(std::iter::empty(), StateVersion::V0).0;
+
+		let (proof, count) = prove_range_read_with_child_with_size::<_, HashingFor<Block>>(
+			state, size_limit, start_key,
+		)?;
+		let proof = proof
+			.trie_proof()
+			.ok_or_else(|| Error::Backend("Expected a trie range proof".into()))?
+			.into_compact_proof::<HashingFor<Block>>(root)
+			.map_err(|e| sp_blockchain::Error::from_state(Box::new(e)))?;
+		Ok((proof, count))
 	}
 
 	fn storage_collection(
@@ -1267,7 +1292,116 @@ where
 		start_key: &[Vec<u8>],
 		size_limit: usize,
 	) -> sp_blockchain::Result<Vec<(KeyValueStorageLevel, bool)>> {
-		Err(Error::Backend("e-NOMT state snapshot sync is unsupported; use full block replay".into()))
+		if self.uses_nomt_proofs() {
+			return Err(Error::Backend(
+				"e-NOMT state snapshot sync is unsupported; use full block replay".into(),
+			));
+		}
+		if start_key.len() > MAX_NESTED_TRIE_DEPTH {
+			return Err(Error::Backend("Invalid start key.".to_string()));
+		}
+		let state = self.state_at(hash)?;
+		let child_info = |storage_key: &Vec<u8>| -> sp_blockchain::Result<ChildInfo> {
+			let storage_key = PrefixedStorageKey::new_ref(storage_key);
+			match ChildType::from_prefixed_key(storage_key) {
+				Some((ChildType::ParentKeyId, storage_key)) => {
+					Ok(ChildInfo::new_default(storage_key))
+				},
+				None => Err(Error::Backend("Invalid child storage key.".to_string())),
+			}
+		};
+		let mut current_child = if start_key.len() == 2 {
+			let start_key = start_key.get(0).expect("checked len");
+			if let Some(child_root) = state
+				.storage(start_key)
+				.map_err(|e| sp_blockchain::Error::from_state(Box::new(e)))?
+			{
+				Some((child_info(start_key)?, child_root))
+			} else {
+				return Err(Error::Backend("Invalid root start key.".to_string()));
+			}
+		} else {
+			None
+		};
+		let mut current_key = start_key.last().map(Clone::clone).unwrap_or_default();
+		let mut total_size = 0;
+		let mut result = vec![(
+			KeyValueStorageLevel {
+				state_root: Vec::new(),
+				key_values: Vec::new(),
+				parent_storage_keys: Vec::new(),
+			},
+			false,
+		)];
+
+		let mut child_roots = HashSet::new();
+		loop {
+			let mut entries = Vec::new();
+			let mut complete = true;
+			let mut switch_child_key = None;
+			while let Some(next_key) = if let Some(child) = current_child.as_ref() {
+				state
+					.next_child_storage_key(&child.0, &current_key)
+					.map_err(|e| sp_blockchain::Error::from_state(Box::new(e)))?
+			} else {
+				state
+					.next_storage_key(&current_key)
+					.map_err(|e| sp_blockchain::Error::from_state(Box::new(e)))?
+			} {
+				let value = if let Some(child) = current_child.as_ref() {
+					state
+						.child_storage(&child.0, next_key.as_ref())
+						.map_err(|e| sp_blockchain::Error::from_state(Box::new(e)))?
+						.unwrap_or_default()
+				} else {
+					state
+						.storage(next_key.as_ref())
+						.map_err(|e| sp_blockchain::Error::from_state(Box::new(e)))?
+						.unwrap_or_default()
+				};
+				let size = value.len() + next_key.len();
+				if total_size + size > size_limit && !entries.is_empty() {
+					complete = false;
+					break;
+				}
+				total_size += size;
+
+				if current_child.is_none() &&
+					sp_core::storage::well_known_keys::is_child_storage_key(next_key.as_slice()) &&
+					!child_roots.contains(value.as_slice())
+				{
+					child_roots.insert(value.clone());
+					switch_child_key = Some((next_key.clone(), value.clone()));
+					entries.push((next_key.clone(), value));
+					break;
+				}
+				entries.push((next_key.clone(), value));
+				current_key = next_key;
+			}
+			if let Some((child, child_root)) = switch_child_key.take() {
+				result[0].0.key_values.extend(entries.into_iter());
+				current_child = Some((child_info(&child)?, child_root));
+				current_key = Vec::new();
+			} else if let Some((child, child_root)) = current_child.take() {
+				current_key = child.into_prefixed_storage_key().into_inner();
+				result.push((
+					KeyValueStorageLevel {
+						state_root: child_root,
+						key_values: entries,
+						parent_storage_keys: Vec::new(),
+					},
+					complete,
+				));
+				if !complete {
+					break;
+				}
+			} else {
+				result[0].0.key_values.extend(entries.into_iter());
+				result[0].1 = complete;
+				break;
+			}
+		}
+		Ok(result)
 	}
 
 	fn verify_range_proof(
@@ -1275,8 +1409,95 @@ where
 		root: Block::Hash,
 		proof: CompactProof,
 		start_key: &[Vec<u8>],
-	) -> sp_blockchain::Result<(KeyValueStates, usize)> {
-		Err(Error::Backend("e-NOMT range-proof verification is unsupported; use full block replay".into()))
+	) -> sp_blockchain::Result<(KeyValueStates, usize, DecodedCompactProof<HashingFor<Block>>)> {
+		if self.uses_nomt_proofs() {
+			return Err(Error::Backend(
+				"e-NOMT range-proof verification is unsupported; use full block replay".into(),
+			));
+		}
+		let mut db = sp_state_machine::MemoryDB::<HashingFor<Block>>::new(&[]);
+		// Compact encoding
+		sp_trie::decode_compact::<sp_state_machine::LayoutV0<HashingFor<Block>>, _, _>(
+			&mut db,
+			proof.iter_compact_encoded_nodes(),
+			&root,
+		)
+		.map_err(|e| sp_blockchain::Error::from_state(Box::new(e)))?;
+		let proving_backend = sp_state_machine::TrieBackendBuilder::new(db, root).build();
+		let (key_values, completed) = read_range_proof_check_with_child_on_proving_backend::<
+			HashingFor<Block>,
+		>(&proving_backend, start_key)?;
+		let db = proving_backend.into_storage();
+		Ok((key_values, completed, db))
+	}
+}
+
+/// The backend's partial-state store, or the error every state sync operation fails with on a
+/// backend that has none.
+fn partial_state_store<B, Block>(
+	backend: &B,
+) -> sp_blockchain::Result<&dyn PartialStateStore<Block>>
+where
+	B: backend::Backend<Block>,
+	Block: BlockT,
+{
+	backend.partial_state().ok_or_else(|| {
+		sp_blockchain::Error::Backend("state sync is not supported by this backend".into())
+	})
+}
+
+impl<B, E, Block, RA> PartialStateImport<Block> for Client<B, E, Block, RA>
+where
+	B: backend::Backend<Block> + 'static,
+	E: CallExecutor<Block>,
+	Block: BlockT,
+{
+	fn begin_partial_state(
+		&self,
+		target: sc_client_api::partial_state::PartialStateTarget<Block>,
+	) -> oneshot::Receiver<sp_blockchain::Result<()>> {
+		let (result, receiver) = oneshot::channel();
+		let backend = self.backend.clone();
+		self.spawn_handle.spawn_blocking(
+			"state-sync-begin",
+			None,
+			Box::pin(async move {
+				let recorded = partial_state_store(&*backend).and_then(|store| {
+					// Beginning over an earlier sync removes its nodes, so no block import may
+					// run meanwhile.
+					let _import_lock = backend.get_import_lock().write();
+					if result.is_canceled() {
+						// The sync that asked was dropped, and a later one may already have begun.
+						return Ok(());
+					}
+					store.begin(target)
+				});
+				let _ = result.send(recorded);
+			}),
+		);
+		receiver
+	}
+
+	fn import_partial_state(
+		&self,
+		chunk: &sc_client_api::partial_state::StateSyncChunkFor<Block>,
+	) -> sp_blockchain::Result<()> {
+		let store = partial_state_store(&*self.backend)?;
+		let _import_lock = self.backend.get_import_lock().write();
+		store.import(chunk)
+	}
+
+	fn resumable_partial_state(
+		&self,
+	) -> sp_blockchain::Result<Option<sc_client_api::partial_state::ResumablePartialState<Block>>>
+	{
+		partial_state_store(&*self.backend)?.resumable()
+	}
+
+	fn abandon_partial_state(&self) -> sp_blockchain::Result<()> {
+		let store = partial_state_store(&*self.backend)?;
+		let _import_lock = self.backend.get_import_lock().write();
+		store.abandon()
 	}
 }
 
@@ -2000,6 +2221,16 @@ where
 		self.backend
 			.blockchain()
 			.number(hash)
+			.map_err(|e| sp_transaction_storage_proof::Error::Application(Box::new(e)))
+	}
+
+	fn indexed_transaction(
+		&self,
+		hash: &sp_transaction_storage_proof::ContentHash,
+	) -> Result<Option<Vec<u8>>, sp_transaction_storage_proof::Error> {
+		self.backend
+			.blockchain()
+			.indexed_transaction(H256::from(*hash))
 			.map_err(|e| sp_transaction_storage_proof::Error::Application(Box::new(e)))
 	}
 }

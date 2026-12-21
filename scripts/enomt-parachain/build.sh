@@ -14,7 +14,7 @@ unset SKIP_WASM_BUILD
 python3 scripts/enomt/prepare-wsl.py
 cargo build --locked -p parachain-template-node -p enomt-pvf-check
 mkdir -p "$bin_dir"
-for executable in parachain-template-node enomt-para-tx enomt-pvf-check enomt-para-proof; do
+for executable in parachain-template-node enomt-para-tx enomt-pvf-check enomt-para-proof enomt-relay-proof; do
     # Refuse to overwrite an executable currently in use (Linux ETXTBSY).
     cp "$CARGO_TARGET_DIR/debug/$executable" "$bin_dir/$executable"
 done

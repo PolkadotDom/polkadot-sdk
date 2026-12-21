@@ -24,6 +24,9 @@ ARCHIVE = SCRIPT.parents[2] / "test-evidence/upstream-sync-2026-09-12/network"
 class PvfEvidenceTests(unittest.TestCase):
     def setUp(self):
         self.result = qualify.load(ARCHIVE / "pvf-replay.json")
+        # Only a schema fixture. The September run predates the trie substitution case.
+        self.result["rejections"].append({"case": "trie proof substituted for NOMT witness"})
+        self.result["expected_rejections"] = 12
         recorded = qualify.load(ARCHIVE / "pvf-inputs-verified/binding.json")
         # Use the independent archived input-binding record, rather than deriving
         # expected hashes from the PVF output that the validator is checking.
@@ -31,17 +34,21 @@ class PvfEvidenceTests(unittest.TestCase):
             "candidate_hash", "candidate_number", "registered_code_blake2_256",
             "exported_pov_blake2_256")}
 
-    def test_real_archived_replay_matches_independent_binding(self):
+    def test_current_schema_matches_independent_binding(self):
         qualify.validate_pvf(self.result, self.binding)
+
+    def test_original_archive_is_insufficient_for_current_qualification(self):
+        with self.assertRaisesRegex(ValueError, "twelve distinct"):
+            qualify.validate_pvf(qualify.load(ARCHIVE / "pvf-replay.json"), self.binding)
 
     def test_omitted_rejection_is_rejected(self):
         self.result["rejections"].pop()
-        with self.assertRaisesRegex(ValueError, "eleven distinct"):
+        with self.assertRaisesRegex(ValueError, "twelve distinct"):
             qualify.validate_pvf(self.result, self.binding)
 
     def test_duplicate_rejection_cannot_replace_a_required_case(self):
         self.result["rejections"][0] = copy.deepcopy(self.result["rejections"][1])
-        with self.assertRaisesRegex(ValueError, "eleven distinct"):
+        with self.assertRaisesRegex(ValueError, "twelve distinct"):
             qualify.validate_pvf(self.result, self.binding)
 
     def test_false_pass_flag_is_rejected(self):
@@ -66,7 +73,7 @@ class PvfEvidenceTests(unittest.TestCase):
 
     def test_wrong_expected_rejection_count_is_rejected(self):
         self.result["expected_rejections"] = 8
-        with self.assertRaisesRegex(ValueError, "eleven distinct"):
+        with self.assertRaisesRegex(ValueError, "twelve distinct"):
             qualify.validate_pvf(self.result, self.binding)
 
     def test_changed_candidate_wasm_or_pov_binding_is_rejected(self):
@@ -138,11 +145,11 @@ class ReadOnlyPlanTests(unittest.TestCase):
             self.assertEqual(plan["retention"], 256)
             commands = {item["name"]: item["argv"] for item in plan["commands"]}
             self.assertEqual(set(commands), {"tools", "sandbox", "cli", "build-before", "launch",
-                "process-before", "network", "pvf-bind", "pvf-replay", "restart-clean",
+                "process-before", "network", "pvf-bind", "pvf-replay", "faucet", "community", "restart-clean",
                 "restart-kill", "process-after", "build-after", "stop"})
             self.assertIn(str(output.resolve() / "run"), commands["stop"])
             self.assertIn(str(binary.resolve()), commands["stop"])
-            self.assertEqual(plan["required_results"]["pvf_rejections"], 11)
+            self.assertEqual(plan["required_results"]["pvf_rejections"], 12)
 
 
 if __name__ == "__main__":

@@ -19,11 +19,13 @@ targets = ["x86_64-unknown-linux-gnu"]
 [dependencies]
 arbitrary = { features = ["derive"], optional = true, workspace = true }
 codec = { features = ["derive"], workspace = true }
-scale-info = { features = ["derive"], workspace = true }
+foldhash = { workspace = true }
 hash-db = { workspace = true }
+indexmap = { workspace = true, default-features = false }
 log = { workspace = true }
 parking_lot = { optional = true, workspace = true, default-features = true }
 rand = { optional = true, workspace = true, default-features = true }
+scale-info = { features = ["derive"], workspace = true }
 smallvec = { workspace = true, default-features = true }
 sp-core = { workspace = true }
 sp-externalities = { workspace = true }
@@ -50,7 +52,9 @@ default = ["std"]
 fuzzing = ["arbitrary"]
 std = [
 	"codec/std",
+	"foldhash/std",
 	"hash-db/std",
+	"indexmap/std",
 	"log/std",
 	"parking_lot",
 	"rand",

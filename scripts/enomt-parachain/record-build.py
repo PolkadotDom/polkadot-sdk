@@ -48,7 +48,8 @@ def main():
     sdk = Path(__file__).resolve().parents[2]
     binaries = Path(args.bin_dir).resolve()
     names = ('zombienet', 'polkadot', 'polkadot-prepare-worker', 'polkadot-execute-worker',
-             'parachain-template-node', 'enomt-para-tx', 'enomt-pvf-check', 'enomt-para-proof')
+             'parachain-template-node', 'enomt-para-tx', 'enomt-pvf-check', 'enomt-para-proof',
+             'enomt-relay-proof')
     record = {'created_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
               'platform': platform.platform(),
               'rustc': subprocess.check_output(['rustc', '--version'], text=True).strip(),

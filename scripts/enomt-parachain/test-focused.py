@@ -21,13 +21,20 @@ from qualification_support import capture_command, sha256
 
 
 GROUPS = [
-    ("state-backend", "sp-state-machine", "substrate/primitives/state-machine/Cargo.toml", "lib", "sp_state_machine", ["state_backend::tests::"], 13),
-    ("state-db", "sc-state-db", "substrate/client/state-db/Cargo.toml", "lib", "sc_state_db", [], 48),
-    ("client-db", "sc-client-db", "substrate/client/db/Cargo.toml", "lib", "sc_client_db", ["nomt_recovery", "children_write_read_remove", "delete_only_when_negative_rc"], 6),
-    ("pvf-backend", "enomt-pvf-backend-tests", "tools/enomt-pvf-backend-tests/Cargo.toml", "lib", "enomt_pvf_backend_tests", [], 13),
+    ("state-backend", "sp-state-machine", "substrate/primitives/state-machine/Cargo.toml", "lib", "sp_state_machine", ["state_backend::tests::"], 16),
+    ("state-db", "sc-state-db", "substrate/client/state-db/Cargo.toml", "lib", "sc_state_db", [], 49),
+    ("client-db", "sc-client-db", "substrate/client/db/Cargo.toml", "lib", "sc_client_db", ["nomt_recovery", "children_write_read_remove", "delete_only_when_negative_rc", "trie_state_sync_preserves_uncommitted_genesis"], 8),
+    ("pvf-backend", "enomt-pvf-backend-tests", "tools/enomt-pvf-backend-tests/Cargo.toml", "lib", "enomt_pvf_backend_tests", [], 14),
     ("relay-rpc", "cumulus-relay-chain-rpc-interface", "cumulus/client/relay-chain-rpc-interface/Cargo.toml", "lib", "cumulus_relay_chain_rpc_interface", ["rpc_client::stock_relay_read_proof_wire_format_is_preserved", "--exact"], 1),
     ("relay-proof-merge", "cumulus-client-parachain-inherent", "cumulus/client/parachain-inherent/Cargo.toml", "lib", "cumulus_client_parachain_inherent", ["relay_proof_tests::"], 2),
     ("pvf-check", "enomt-pvf-check", "tools/enomt-pvf-check/Cargo.toml", "bin", "enomt-pvf-check", [], 3),
+    ("proof-codec", "cumulus-primitives-core", "cumulus/primitives/core/Cargo.toml", "lib", "cumulus_primitives_core", ["parachain_block_data::tests::"], 5),
+    ("rpc-proof", "sc-rpc", "substrate/client/rpc/Cargo.toml", "lib", "sc_rpc", ["read_proof_wire_formats_and_nomt_response_limit"], 1),
+    ("demo-runtime", "parachain-template-runtime", "templates/parachain/runtime/Cargo.toml", "lib", "parachain_template_runtime", [], 5),
+    ("collator-cli", "parachain-template-node", "templates/parachain/node/Cargo.toml", "bin", "parachain-template-node", ["cli::tests::"], 3),
+    ("faucet-signer", "parachain-template-node", "templates/parachain/node/Cargo.toml", "bin", "enomt-para-tx", [], 2),
+    ("relay-trie", "parachain-template-node", "templates/parachain/node/Cargo.toml", "bin", "enomt-relay-proof", [], 2),
+    ("relay-registrar", "polkadot-runtime-common", "polkadot/runtime/common/Cargo.toml", "lib", "polkadot_runtime_common", ["paras_registrar::tests::para_lock_works", "paras_registrar::tests::deregister_works"], 2),
 ]
 
 
@@ -83,7 +90,7 @@ def main():
     database = (SDK.parent / "enomt").resolve()
     compile_command = ["cargo", "test", "--locked", "--no-run", "--lib", "--bins",
                        "--message-format=json-render-diagnostics"]
-    for _, package, *_ in GROUPS:
+    for package in dict.fromkeys(group[1] for group in GROUPS):
         compile_command.extend(["-p", package])
     setup_steps = [("prepare", [sys.executable, "scripts/enomt/prepare-wsl.py"], 0),
                    ("compile", compile_command, 0)]

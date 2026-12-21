@@ -526,9 +526,9 @@ pub use sp_api_proc_macro::mock_impl_runtime_apis;
 #[cfg(feature = "std")]
 pub type ProofRecorder<B> = sp_state_machine::ProofRecorder<HashingFor<B>>;
 
-// NOTE: Not used within the base substrate binary.
-// #[cfg(feature = "std")]
-// pub type ProofRecorderIgnoredNodes<B> = sp_trie::recorder::IgnoredNodes<<B as BlockT>::Hash>;
+/// Trie nodes already included in a previous proof of the same block bundle.
+#[cfg(feature = "std")]
+pub type ProofRecorderIgnoredNodes<B> = sp_trie::recorder::IgnoredNodes<<B as BlockT>::Hash>;
 
 #[cfg(feature = "std")]
 pub type StorageChanges<Block> = sp_state_machine::StorageChanges<HashingFor<Block>>;
@@ -708,7 +708,10 @@ pub trait CallApiAt<Block: BlockT> {
 		extensions: &mut Extensions,
 	) -> Result<(), ApiError>;
 
-	fn backend_type(&self) -> sp_state_machine::state_backend::BackendType;
+	/// State scheme used for recording proofs. Alternate backends must override this.
+	fn backend_type(&self) -> sp_state_machine::state_backend::BackendType {
+		sp_state_machine::state_backend::BackendType::Trie
+	}
 }
 
 #[cfg(feature = "std")]

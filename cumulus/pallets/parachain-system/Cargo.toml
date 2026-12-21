@@ -53,6 +53,7 @@ cumulus-pallet-parachain-system-proc-macro = { workspace = true }
 cumulus-primitives-core = { workspace = true }
 cumulus-primitives-parachain-inherent = { workspace = true }
 cumulus-primitives-proof-size-hostfunction = { workspace = true }
+cumulus-primitives-spec-messaging = { workspace = true }
 
 # Nomt
 nomt-core = { workspace = true }
@@ -61,6 +62,7 @@ docify = { workspace = true }
 
 [dev-dependencies]
 assert_matches = { workspace = true }
+foldhash = { workspace = true }
 futures = { workspace = true }
 hex-literal = { workspace = true, default-features = true }
 rand = { workspace = true, default-features = true }
@@ -90,7 +92,9 @@ std = [
 	"cumulus-primitives-core/std",
 	"cumulus-primitives-parachain-inherent/std",
 	"cumulus-primitives-proof-size-hostfunction/std",
+	"cumulus-primitives-spec-messaging/std",
 	"environmental/std",
+	"foldhash/std",
 	"frame-benchmarking/std",
 	"frame-executive/std",
 	"frame-support/std",

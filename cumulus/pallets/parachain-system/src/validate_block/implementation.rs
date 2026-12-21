@@ -25,13 +25,15 @@ use alloc::vec::Vec;
 use codec::Encode;
 
 use cumulus_primitives_core::{
+	bundle_provides,
 	relay_chain::{
 		BlockNumber as RNumber, Hash as RHash, Header as RelayChainHeader, MAX_HEAD_DATA_SIZE,
-		UMP_SEPARATOR,
 	},
+	signals::{split_at_separator, ump_signal_tail},
 	CumulusDigestItem, ParachainBlockData, PersistedValidationData, SignedSchedulingInfo,
 	VerifySchedulingSignature,
 };
+use cumulus_primitives_spec_messaging::{ConsumptionRecord, ProvideConsumptionRecord};
 use frame_support::{
 	traits::{ExecuteBlock, Get, IsSubType},
 	BoundedVec,
@@ -45,7 +47,7 @@ use sp_io::{hashing::blake2_128, KillStorageResult};
 use sp_runtime::traits::{
 	Block as BlockT, ExtrinsicCall, Hash as HashT, HashingFor, Header as HeaderT, LazyBlock,
 };
-use sp_state_machine::OverlayedChanges;
+use sp_state_machine::{CompactProof, OverlayedChanges};
 use sp_trie::{HashDBT, ProofSizeProvider, EMPTY_PREFIX};
 use trie_recorder::{SeenNodes, SizeOnlyRecorderProvider};
 
@@ -77,10 +79,50 @@ struct ValidateBlockData<B: BlockT> {
 	processed_downward_messages: u32,
 	upward_messages: UpwardMessages,
 	upward_message_signals: Vec<Vec<u8>>,
+	consumption_records: Vec<ConsumptionRecord>,
 	horizontal_messages: HorizontalMessages,
 	hrmp_watermark: RelayChainBlockNumber,
 	head_data: Option<HeadData>,
 	new_validation_code: Option<sp_runtime::Vec<u8>>,
+}
+
+impl<B: BlockT> ValidateBlockData<B> {
+	/// Collect the same relay-facing outputs for both backends, from the executed overlay.
+	fn collect_outputs<PSC: crate::Config>(&mut self, last_header: Option<&B::Header>) {
+		validate_validation_data(
+			crate::ValidationData::<PSC>::get()
+				.expect("`ValidationData` must be set after executing a block; qed"),
+			&self.parachain_head,
+			self.relay_parent_number,
+			self.relay_parent_storage_root,
+		);
+
+		self.new_validation_code =
+			self.new_validation_code.take().or(crate::NewValidationCode::<PSC>::get());
+
+		let (messages, signals) = split_at_separator(crate::UpwardMessages::<PSC>::get());
+		self.upward_message_signals.extend(signals);
+		for message in messages {
+			self.upward_messages.try_push(message).expect(
+				"Number of upward messages should not be greater than `MAX_UPWARD_MESSAGE_NUM`",
+			);
+		}
+
+		self.processed_downward_messages += crate::ProcessedDownwardMessages::<PSC>::get();
+		self.horizontal_messages
+			.try_extend(crate::HrmpOutboundMessages::<PSC>::get().into_iter())
+			.expect("Number of horizontal messages exceeds `MAX_HORIZONTAL_MESSAGE_NUM`");
+		self.hrmp_watermark = crate::HrmpWatermark::<PSC>::get();
+		self.consumption_records
+			.push(PSC::ConsumptionRecordSource::consumption_record());
+
+		if let Some(header) = last_header {
+			self.head_data = Some(
+				crate::CustomValidationHeadData::<PSC>::get()
+					.map_or_else(|| HeadData(header.encode()), HeadData),
+			);
+		}
+	}
 }
 
 /// Validate the given parachain block.
@@ -199,9 +241,17 @@ where
 	let parent_header =
 		codec::decode_from_bytes::<B::Header>(parachain_head.clone()).expect("Invalid parent head");
 
-	let (blocks, proof) = block_data.into_inner();
+	let (blocks, proof, lifts) = block_data.into_inner();
+	assert!(
+		lifts.is_none() || PSC::ConsumptionRecordSource::ENABLED,
+		"ParachainBlockData::V3 requires speculative messaging to be enabled"
+	);
 
 	verify_blocks_form_chain::<B>(&blocks, &parent_header);
+
+	// Executing each block below checks its header digest against the one the runtime deposits.
+	let provides = bundle_provides(blocks.iter().map(|block| block.header().digest()))
+		.unwrap_or_else(|error| panic!("{error}"));
 
 	let mut validation_data = ValidateBlockData::<B> {
 		parent_header,
@@ -210,21 +260,23 @@ where
 		relay_parent_storage_root,
 		processed_downward_messages: 0,
 		upward_messages: BoundedVec::default(),
-		upward_message_signals: Vec::<Vec<_>>::new(),
+		upward_message_signals: Vec::new(),
+		consumption_records: Vec::new(),
 		horizontal_messages: BoundedVec::default(),
 		hrmp_watermark: Default::default(),
 		head_data: None,
 		new_validation_code: None,
 	};
 
-	match proof {
-		sp_state_machine::CompactProof::Trie(proof) => trie_backend_validate_block::<B, E, PSC>(
+	// The registered validation Wasm fixes the proof scheme, independently of the PoV tag.
+	match (PSC::USE_NOMT, proof) {
+		(false, CompactProof::Trie(proof)) => trie_backend_validate_block::<B, E, PSC>(
 			proof,
 			blocks,
 			&mut validation_data,
 			scheduling_override_inputs.as_ref(),
 		),
-		sp_state_machine::CompactProof::Nomt(proof) => nomt_validation::using(|| {
+		(true, CompactProof::Nomt(proof)) => nomt_validation::using(|| {
 			nomt_backend_validate_block::<B, E, PSC>(
 				proof,
 				blocks,
@@ -232,19 +284,25 @@ where
 				scheduling_override_inputs.as_ref(),
 			)
 		}),
+		(true, CompactProof::Trie(_)) => panic!("This parachain requires a NOMT proof"),
+		(false, CompactProof::Nomt(_)) => panic!("This parachain requires a trie proof"),
 	}
 
-	// Authenticated scheduling overrides replace the block signals wholesale.
-	match scheduling_override_inputs.as_ref() {
-		Some((signed_info, _)) => scheduling::SchedulingSignals::from_scheduling_info(
-			signed_info,
-			&mut validation_data.upward_messages,
-		),
-		None => scheduling::SchedulingSignals::from_block_signals(
-			&validation_data.upward_message_signals,
-			&mut validation_data.upward_messages,
-		),
+	let tail = ump_signal_tail(
+		&validation_data.upward_message_signals,
+		scheduling_override_inputs.as_ref().map(|(signed, _)| signed),
+		provides,
+		&validation_data.consumption_records,
+		lifts.as_ref(),
+	)
+	.unwrap_or_else(|error| panic!("{error}"));
+	for message in tail {
+		validation_data
+			.upward_messages
+			.try_push(message)
+			.expect("UMPSignals does not fit in UMPMessages");
 	}
+
 	validation_data
 		.horizontal_messages
 		.sort_by(|a, b| a.recipient.cmp(&b.recipient));
@@ -262,25 +320,14 @@ where
 fn trie_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config>(
 	proof: sp_trie::CompactProof,
 	blocks: Vec<B::LazyBlock>,
-	ValidateBlockData {
-		ref parent_header,
-		ref parachain_head,
-		ref relay_parent_number,
-		ref relay_parent_storage_root,
-		ref mut processed_downward_messages,
-		ref mut upward_messages,
-		ref mut upward_message_signals,
-		ref mut horizontal_messages,
-		ref mut hrmp_watermark,
-		ref mut head_data,
-		ref mut new_validation_code,
-	}: &mut ValidateBlockData<B>,
+	data: &mut ValidateBlockData<B>,
 	scheduling_override_inputs: Option<&(SignedSchedulingInfo, RelayChainHeader)>,
 ) where
 	B::Extrinsic: ExtrinsicCall,
 	<B::Extrinsic as ExtrinsicCall>::Call: IsSubType<crate::Call<PSC>>,
 {
-	// Create the db
+	let state_version = <PSC as frame_system::Config>::Version::get().state_version();
+	let mut parent_header = data.parent_header.clone();
 	let mut db = match proof.to_memory_db(parent_header.state_root()) {
 		Ok((db, _)) => db,
 		Err(_) => panic!("Compact proof decoding failure."),
@@ -289,7 +336,6 @@ fn trie_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config
 	core::mem::drop(proof);
 
 	let num_blocks = blocks.len();
-	let mut parent_header = parent_header.clone();
 	let cache_provider = trie_cache::CacheProvider::new();
 	let seen_nodes = SeenNodes::<HashingFor<B>>::default();
 
@@ -332,6 +378,7 @@ fn trie_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config
 		parent_header = block.header().clone();
 
 		run_with_externalities_and_recorder::<B, _, _>(
+			state_version,
 			&backend,
 			&mut SizeOnlyRecorderProvider::<HashingFor<B>>::default(),
 			&mut Default::default(),
@@ -341,6 +388,7 @@ fn trie_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config
 		);
 
 		run_with_externalities_and_recorder::<B, _, _>(
+			state_version,
 			&execute_backend,
 			// Here is the only place where we want to use the recorder.
 			// We want to ensure that we not accidentally read something from the proof, that
@@ -365,74 +413,26 @@ fn trie_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config
 			)
 		}
 		run_with_externalities_and_recorder::<B, _, _>(
+			state_version,
 			&backend,
 			&mut SizeOnlyRecorderProvider::<HashingFor<B>>::default(),
 			// We are only reading here, but need to know what the old block has written. Thus, we
 			// are passing here the overlay.
 			&mut overlay,
 			|| {
-				// Ensure the validation data is correct.
-				validate_validation_data(
-					crate::ValidationData::<PSC>::get()
-						.expect("`ValidationData` must be set after executing a block; qed"),
-					&parachain_head,
-					*relay_parent_number,
-					*relay_parent_storage_root,
-				);
-
-				*new_validation_code =
-					new_validation_code.take().or(crate::NewValidationCode::<PSC>::get());
-
-				let mut found_separator = false;
-				crate::UpwardMessages::<PSC>::get()
-					.into_iter()
-					.filter_map(|m| {
-						// Filter out the `UMP_SEPARATOR` and the `UMPSignals`.
-						if m == UMP_SEPARATOR {
-							found_separator = true;
-							None
-						} else if found_separator {
-							upward_message_signals.push(m);
-							None
-						} else {
-							// No signal or separator
-							Some(m)
-						}
-					})
-					.for_each(|m| {
-						upward_messages.try_push(m).expect(
-							"Number of upward messages should not be greater than `MAX_UPWARD_MESSAGE_NUM`",
-						)
-					});
-
-				*processed_downward_messages += crate::ProcessedDownwardMessages::<PSC>::get();
-				horizontal_messages.try_extend(crate::HrmpOutboundMessages::<PSC>::get().into_iter()).expect(
-					"Number of horizontal messages should not be greater than `MAX_HORIZONTAL_MESSAGE_NUM`",
-				);
-				*hrmp_watermark = crate::HrmpWatermark::<PSC>::get();
-
-				if block_index + 1 == num_blocks {
-					*head_data = Some(
-						crate::CustomValidationHeadData::<PSC>::get()
-							.map_or_else(|| HeadData(parent_header.encode()), HeadData),
-					);
-				}
+				let last = (block_index + 1 == num_blocks).then_some(&parent_header);
+				data.collect_outputs::<PSC>(last);
 			},
 		);
 
 		if block_index + 1 != num_blocks {
-			let mut changes = overlay
-				.drain_storage_changes(
-					&backend,
-					<PSC as frame_system::Config>::Version::get().state_version(),
-				)
+			let changes = overlay
+				.drain_storage_changes(&backend, state_version)
 				.expect("Failed to get drain storage changes from the overlay.");
 
 			drop(backend);
 
 			// We just forward the changes directly to our db.
-			// NOTE: This is just to make things compile,
-			// should not be used by a substrate solo chain.
 			changes.transaction.trie_transaction().drain().into_iter().for_each(
 				|(_, (value, count))| {
 					// We only care about inserts and not deletes.
@@ -451,40 +451,29 @@ fn trie_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config
 fn nomt_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config>(
 	compact_proof: sp_state_machine::NomtCompactProof,
 	mut blocks: Vec<B::LazyBlock>,
-	ValidateBlockData {
-		ref parent_header,
-		ref parachain_head,
-		ref relay_parent_number,
-		ref relay_parent_storage_root,
-		ref mut processed_downward_messages,
-		ref mut upward_messages,
-		ref mut upward_message_signals,
-		ref mut horizontal_messages,
-		ref mut hrmp_watermark,
-		ref mut head_data,
-		ref mut new_validation_code,
-	}: &mut ValidateBlockData<B>,
+	data: &mut ValidateBlockData<B>,
 	scheduling_override_inputs: Option<&(SignedSchedulingInfo, RelayChainHeader)>,
 ) where
 	B::Extrinsic: ExtrinsicCall,
 	<B::Extrinsic as ExtrinsicCall>::Call: IsSubType<crate::Call<PSC>>,
 {
 	assert_eq!(blocks.len(), 1, "NOMT validation requires exactly one block per candidate");
-	let mut block = blocks.pop().unwrap();
-
-	let mut parent_header = parent_header.clone();
-	let state_root: &[u8] = parent_header.state_root().as_ref();
-	let backend = NomtValidationBackend::new(compact_proof, state_root.try_into().unwrap())
-		.expect("Invalid NOMT execution proof");
+	let mut block = blocks.pop().expect("One block required above; qed");
+	let state_version = <PSC as frame_system::Config>::Version::get().state_version();
+	let state_root: &[u8] = data.parent_header.state_root().as_ref();
+	let root = state_root.try_into().expect("NOMT requires a 32-byte parent root");
+	let backend =
+		NomtValidationBackend::new(compact_proof, root).expect("Invalid NOMT execution proof");
 	verify_scheduling_override::<B, PSC>(&backend, scheduling_override_inputs);
 	let mut proof_size_provider = backend.proof_size_provider();
 	let mut overlay = OverlayedChanges::default();
 
-	parent_header = block.header().clone();
+	let header = block.header().clone();
 
 	// Verify the seal against authenticated parent state. Its reads must not alter
 	// execution proof-size accounting or the block's storage overlay.
 	run_with_externalities_and_recorder::<B, _, _>(
+		state_version,
 		&backend,
 		&mut sp_state_machine::backend::DummyProofSizeProvider {},
 		&mut Default::default(),
@@ -492,6 +481,7 @@ fn nomt_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config
 	);
 
 	run_with_externalities_and_recorder::<B, _, _>(
+		state_version,
 		&backend,
 		&mut proof_size_provider,
 		&mut overlay,
@@ -500,68 +490,17 @@ fn nomt_backend_validate_block<B: BlockT, E: ExecuteBlock<B>, PSC: crate::Config
 		},
 	);
 	assert_eq!(
-		overlay
-			.storage_root(&backend, <PSC as frame_system::Config>::Version::get().state_version())
-			.0,
-		*parent_header.state_root(),
+		overlay.storage_root(&backend, state_version).0,
+		*header.state_root(),
 		"NOMT execution root does not match candidate header",
 	);
 
 	run_with_externalities_and_recorder::<B, _, _>(
+		state_version,
 		&backend,
-		// NOTE: the trie backend seems to used a proof size provider
-		// with no empty nodes, thus it seems like a dummy proof size provider.
 		&mut sp_state_machine::backend::DummyProofSizeProvider {},
 		&mut overlay,
-		|| {
-			// Ensure the validation data is correct.
-			validate_validation_data(
-				crate::ValidationData::<PSC>::get()
-					.expect("`ValidationData` must be set after executing a block; qed"),
-				&parachain_head,
-				*relay_parent_number,
-				*relay_parent_storage_root,
-			);
-
-			*new_validation_code =
-				new_validation_code.take().or(crate::NewValidationCode::<PSC>::get());
-
-			let mut found_separator = false;
-			crate::UpwardMessages::<PSC>::get()
-				.into_iter()
-				.filter_map(|m| {
-					// Filter out the `UMP_SEPARATOR` and the `UMPSignals`.
-					if m == UMP_SEPARATOR {
-						found_separator = true;
-						None
-					} else if found_separator {
-						upward_message_signals.push(m);
-						None
-					} else {
-						// No signal or separator
-						Some(m)
-					}
-				})
-				.for_each(|m| {
-					upward_messages.try_push(m)
-							.expect(
-								"Number of upward messages should not be greater than `MAX_UPWARD_MESSAGE_NUM`",
-							)
-				});
-
-			*processed_downward_messages += crate::ProcessedDownwardMessages::<PSC>::get();
-			horizontal_messages
-				.try_extend(crate::HrmpOutboundMessages::<PSC>::get().into_iter())
-				.expect(
-					"Number of horizontal messages should not be greater than `MAX_HORIZONTAL_MESSAGE_NUM`",
-				);
-			*hrmp_watermark = crate::HrmpWatermark::<PSC>::get();
-
-			*head_data = Some(
-				crate::CustomValidationHeadData::<PSC>::get()
-					.map_or_else(|| HeadData(parent_header.encode()), HeadData),
-			);
-		},
+		|| data.collect_outputs::<PSC>(Some(&header)),
 	);
 }
 
@@ -574,6 +513,7 @@ fn verify_scheduling_override<B: BlockT, PSC: crate::Config>(
 		let relay_slot = scheduling::relay_slot_from_header(isp_header)
 			.expect("internal_scheduling_parent header must carry a BABE pre-digest");
 		run_with_externalities_and_recorder::<B, _, _>(
+			<PSC as frame_system::Config>::Version::get().state_version(),
 			backend,
 			&mut sp_state_machine::backend::DummyProofSizeProvider {},
 			&mut Default::default(),
@@ -705,12 +645,13 @@ fn build_seed_from_head_data<B: BlockT>(
 
 /// Run the given closure with the externalities and recorder set.
 fn run_with_externalities_and_recorder<Block: BlockT, R, F: FnOnce() -> R>(
+	state_version: StateVersion,
 	backend: &impl sp_state_machine::Backend<HashingFor<Block>>,
 	recorder: &mut impl ProofSizeProvider,
 	overlay: &mut OverlayedChanges<HashingFor<Block>>,
 	execute: F,
 ) -> R {
-	let mut ext = Ext::<Block, _>::new(overlay, backend);
+	let mut ext = Ext::<Block, _>::new(overlay, backend, state_version);
 
 	recorder::using(recorder, || set_and_run_with_externalities(&mut ext, || execute()))
 }
@@ -745,11 +686,14 @@ fn host_storage_clear(key: &[u8]) {
 }
 
 fn host_storage_proof_size() -> u64 {
+	// Runtimes call version 1 of the host function, which does not estimate dirty keys. Uncomment
+	// once version 2 in `cumulus_primitives_proof_size_hostfunction` drops `register_only`.
+	// with_externalities(|ext| ext.record_proof_for_dirty_keys());
 	recorder::with(|rec| rec.estimate_encoded_size()).expect("Recorder is always set; qed") as _
 }
 
 fn host_storage_root(version: StateVersion) -> Vec<u8> {
-	with_externalities(|ext| ext.storage_root(version))
+	with_externalities(|ext| ext.storage_root_with_version(version))
 }
 
 fn host_storage_clear_prefix(prefix: &[u8], limit: Option<u32>) -> KillStorageResult {
@@ -764,6 +708,8 @@ fn host_storage_clear_prefix(prefix: &[u8], limit: Option<u32>) -> KillStorageRe
 }
 
 fn host_storage_append(key: &[u8], value: Vec<u8>) {
+	// Runtimes call version 1 of `storage::append`. Switch to `ext.storage_append_v2(..)` once
+	// version 2 in `sp_io` drops `register_only`.
 	with_externalities(|ext| ext.storage_append(key.to_vec(), value))
 }
 
@@ -857,7 +803,10 @@ fn host_default_child_storage_clear_prefix(
 fn host_default_child_storage_root(storage_key: &[u8], version: StateVersion) -> Vec<u8> {
 	assert_child_storage_supported();
 	let child_info = ChildInfo::new_default(storage_key);
-	with_externalities(|ext| ext.child_storage_root(&child_info, version))
+	// Runtimes call version 2 of `default_child_storage::root`.
+	// Switch to `ext.child_storage_root_v3(&child_info)`, ignoring `version`, once version 3 in
+	// `sp_io` drops `register_only`.
+	with_externalities(|ext| ext.child_storage_root_with_version(&child_info, version))
 }
 
 fn host_default_child_storage_next_key(storage_key: &[u8], key: &[u8]) -> Option<Vec<u8>> {

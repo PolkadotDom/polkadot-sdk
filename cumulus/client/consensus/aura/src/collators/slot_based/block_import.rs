@@ -29,16 +29,14 @@ use sc_client_api::{
 use sc_consensus::{BlockImport, StateAction};
 use sc_utils::mpsc::{tracing_unbounded, TracingUnboundedReceiver, TracingUnboundedSender};
 use sp_api::{
-	ApiExt, CallApiAt, CallContext, Core, ProofRecorder, ProvideRuntimeApi, StorageProof,
+	ApiExt, CallApiAt, CallContext, Core, ProofRecorder, ProofRecorderIgnoredNodes,
+	ProvideRuntimeApi, StorageProof,
 };
 use sp_blockchain::{Error as ClientError, Result as ClientResult};
 use sp_consensus::BlockOrigin;
 use sp_runtime::traits::{Block as BlockT, HashingFor, Header as _};
 use sp_trie::proof_size_extension::{ProofSizeExt, RecordingProofSizeProvider};
 use std::sync::Arc;
-
-// Slot-based bundles use legacy trie node omission only.
-type ProofRecorderIgnoredNodes<Block> = sp_trie::recorder::IgnoredNodes<<Block as BlockT>::Hash>;
 
 /// The aux storage key used to store the ignored nodes for the given block hash.
 fn ignored_nodes_key<H: Encode>(block_hash: H) -> Vec<u8> {
@@ -345,6 +343,10 @@ impl<Block: BlockT, BI, Client> SlotBasedBlockImport<Block, BI, Client> {
 
 		let Some(resubmission_body) = resubmission_body else { return Ok(None) };
 
+		// Use the post-seal header so the block's hash matches the canonical `post_hash()` the rest
+		// of the chain (and the resubmission-segment hydration) keys on. `params.header` is the
+		// pre-seal header; keying the resubmission store by its hash would never match the sealed
+		// hash walked by the resubmittable-headers parent search.
 		let block = Block::new(params.post_header(), resubmission_body);
 		Ok(Some((block, Arc::new(StorageProof::Trie(storage_proof)))))
 	}
@@ -382,9 +384,9 @@ where
 	) -> Result<sc_consensus::ImportResult, Self::Error> {
 		let origin = params.origin;
 
-		let imported = if !(origin == BlockOrigin::Own
-			|| params.with_state()
-			|| params.state_action.skip_execution_checks())
+		let imported = if !(origin == BlockOrigin::Own ||
+			params.with_state() ||
+			params.state_action.skip_execution_checks())
 		{
 			self.execute_block_and_collect_storage_proof(&mut params).await?
 		} else {

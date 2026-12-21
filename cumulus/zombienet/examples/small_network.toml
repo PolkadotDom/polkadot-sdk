@@ -1,17 +1,15 @@
 [relaychain]
-default_command = "/home/gab/polkadot-sdk/target/release/polkadot"
+default_image = "parity/polkadot:latest"
+default_command = "polkadot"
 chain = "rococo-local"
 
 [[relaychain.nodes]]
 name = "alice"
 validator = true
-# args = ["-lpov_creation=debug"]
 
 [[relaychain.nodes]]
 name = "bob"
 validator = true
-# args = ["-lpov_creation=debug --execution native"]
-# args = ["-lparachain=debug,parachain::pvf=debug,parachain::candidate-validation=debug"]
 
 [[parachains]]
 id = 2000

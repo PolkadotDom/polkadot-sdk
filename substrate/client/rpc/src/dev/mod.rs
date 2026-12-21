@@ -100,18 +100,23 @@ where
 		let pre_root = *parent_header.state_root();
 		let mut runtime_api = self.client.runtime_api();
 		runtime_api.record_proof();
+		// The e-NOMT recorder must be finalized by the block builder with its parent
+		// state. The development RPC only executes the block and cannot drain it.
+		if !matches!(runtime_api.proof_recorder(), Some(sp_api::ProofRecorder::<Block>::Trie(_))) {
+			return Err(Error::ProofExtractionFailed);
+		}
 		runtime_api
 			.execute_block(parent_header.hash(), block.into())
 			.map_err(|_| Error::BlockExecutionFailed)?;
 		let witness = runtime_api
 			.extract_proof()
-			.expect("We enabled proof recording. A proof must be available; qed");
+			.and_then(|proof| proof.trie_proof())
+			.ok_or(Error::ProofExtractionFailed)?;
 		let witness_len = witness.encoded_size() as u64;
-		todo!("handle compact proof format")
-		// let witness_compact_len = witness
-		// 	.into_compact_proof::<HasherOf<Block>>(pre_root)
-		// 	.map_err(|_| Error::WitnessCompactionFailed)?
-		// 	.encoded_size() as u64;
-		// Ok(Some(BlockStats { witness_len, witness_compact_len, block_len, num_extrinsics }))
+		let witness_compact_len = witness
+			.into_compact_proof::<HasherOf<Block>>(pre_root)
+			.map_err(|_| Error::WitnessCompactionFailed)?
+			.encoded_size() as u64;
+		Ok(Some(BlockStats { witness_len, witness_compact_len, block_len, num_extrinsics }))
 	}
 }

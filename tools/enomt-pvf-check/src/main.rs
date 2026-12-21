@@ -2,8 +2,8 @@
 //! This uses the production preparation/execution functions through their testing facade.
 //!
 //! Usage: `enomt-pvf-check RUNTIME_WASM EXPORTED_POV RESULT_JSON`.
-//! The source now requires 11 negative cases: the original eight proof/root mutations,
-//! plus a missing, corrupt, and duplicate Aura seal. A successful run must first validate
+//! The twelve negative cases include a trie proof substituted for the e-NOMT witness
+//! and a missing, corrupt, or duplicate Aura seal. A successful run must first validate
 //! the actual candidate and its canonical reconstruction, then reject every mutation with
 //! a Wasm unreachable trap. Preparation errors, timeouts and malformed outputs do not pass.
 //! This expectation does not revise archived eight-case qualification results.
@@ -29,7 +29,7 @@ use sp_state_machine::CompactProof;
 use std::{io::Read, path::Path};
 
 type ParaBlock = Block<Header<u32, BlakeTwo256>, OpaqueExtrinsic>;
-const EXPECTED_REJECTIONS: usize = 11;
+const EXPECTED_REJECTIONS: usize = 12;
 
 #[derive(Clone, Copy)]
 enum SealMutation {
@@ -145,6 +145,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let pvd = PersistedValidationData::decode_all(&mut input)?;
 	let data = sp_maybe_compressed_blob::decompress(&pov.block_data.0, 40 * 1024 * 1024)?;
 	let original = ParachainBlockData::<ParaBlock>::decode_all(&mut &data[..])?;
+	if original.lifts().is_some() {
+		return Err("speculative messaging is unsupported by this replay format".into());
+	}
 	if original.scheduling_proof().is_some() {
 		return Err(
 			"V3 candidate replay requires scheduling validation parameters absent from this export"
@@ -164,7 +167,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	println!("PASS actual exported candidate validates in PVF Wasm engine");
 
 	// Verify the canonical reconstruction before using it for individual mutations.
-	let (blocks, proof) = original.into_inner();
+	let (blocks, proof, _) = original.into_inner();
 	let canonical = ParachainBlockData::new(blocks.clone(), proof.clone(), None).encode();
 	if run(&code, &params(&pvd, canonical.clone()))?.head_data.0 != expected_head {
 		return Err("canonical reconstructed candidate changed head".into());
@@ -181,6 +184,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		return Err("select a later candidate with a witnessed parent System::Number".into());
 	}
 	let mut cases: Vec<(&str, ValidationParams)> = Vec::new();
+	let trie = CompactProof::Trie(sp_trie::CompactProof { encoded_nodes: Vec::new() });
+	cases.push((
+		"trie proof substituted for NOMT witness",
+		params(&pvd, ParachainBlockData::new(blocks.clone(), trie, None).encode()),
+	));
 	for mode in
 		["omitted present value", "false absence", "forged value", "unsupported proof version"]
 	{

@@ -30,7 +30,8 @@ use sp_core::{
 use sp_runtime::{traits::Hash, StateVersion, Storage};
 use sp_state_machine::{
 	backend::Backend as StateBackend, BackendTransaction, ChildStorageCollection, DBValue,
-	IterArgs, StorageCollection, StorageIterator, StorageKey, StorageValue,
+	DeltaKeyOp, EstimationTrie, IterArgs, StorageCollection, StorageIterator, StorageKey,
+	StorageValue,
 };
 use sp_trie::{
 	cache::{CacheSize, SharedTrieCache},
@@ -173,7 +174,7 @@ impl<Hasher: Hash> BenchmarkingState<Hasher> {
 				state_version,
 			);
 		// NOTE: Currently, NOMT is not used in benchmarks.
-		state.genesis = transaction.clone().trie_transaction().drain();
+		state.genesis = transaction.clone().trie_transaction().drain().into_iter().collect();
 		state.genesis_root = root;
 		state.commit(root, transaction, Vec::new(), Vec::new())?;
 		state.record.take();
@@ -472,6 +473,29 @@ impl<Hasher: Hash> StateBackend<Hasher> for BenchmarkingState<Hasher> {
 			.map_or(Default::default(), |s| s.child_storage_root(child_info, delta, state_version))
 	}
 
+	fn record_proof_for_dirty_keys<'a>(
+		&self,
+		delta: impl Iterator<Item = (&'a [u8], DeltaKeyOp)>,
+		estimation_trie: &mut Option<EstimationTrie<Hasher>>,
+		state_version: StateVersion,
+	) {
+		self.state.borrow().as_ref().map_or(Default::default(), |s| {
+			s.record_proof_for_dirty_keys(delta, estimation_trie, state_version)
+		})
+	}
+
+	fn record_proof_for_child_dirty_keys<'a>(
+		&self,
+		child_info: &ChildInfo,
+		delta: impl Iterator<Item = (&'a [u8], DeltaKeyOp)>,
+		estimation_trie: &mut Option<EstimationTrie<Hasher>>,
+		state_version: StateVersion,
+	) {
+		self.state.borrow().as_ref().map_or(Default::default(), |s| {
+			s.record_proof_for_child_dirty_keys(child_info, delta, estimation_trie, state_version)
+		})
+	}
+
 	fn raw_iter(&self, args: IterArgs) -> Result<Self::RawIter, Self::Error> {
 		let child_trie =
 			args.child_info.as_ref().map(|child_info| child_info.storage_key().to_vec());
@@ -490,7 +514,7 @@ impl<Hasher: Hash> StateBackend<Hasher> for BenchmarkingState<Hasher> {
 	fn commit(
 		&self,
 		storage_root: <Hasher as DbHasher>::Out,
-		mut transaction: BackendTransaction<Hasher>,
+		transaction: BackendTransaction<Hasher>,
 		main_storage_changes: StorageCollection,
 		child_storage_changes: ChildStorageCollection,
 	) -> Result<(), Self::Error> {

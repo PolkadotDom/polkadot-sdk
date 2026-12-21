@@ -32,9 +32,9 @@ use sp_runtime::{
 use sp_state_machine::{
 	backend::{AsStateBackend, AsTrieBackend, TryPendingCode},
 	state_backend::BackendType,
-	OverlayedChanges, StateMachine, StorageProof,
+	OverlayedChanges, ProofRecorder as StateProofRecorder, StateMachine, StorageProof,
 };
-use std::{cell::RefCell, sync::Arc};
+use std::{cell::RefCell, sync::Arc, time::Duration};
 
 /// Call executor that executes methods locally, querying all required
 /// data from local backend.
@@ -113,7 +113,8 @@ where
 		let runtime_code =
 			state_runtime_code.runtime_code().map_err(sp_blockchain::Error::RuntimeCode)?;
 
-		let runtime_code = self.code_provider.maybe_override_code(runtime_code, &state, at_hash)?.0;
+		let (runtime_code, runtime_version) =
+			self.code_provider.maybe_override_code(runtime_code, &state, at_hash)?;
 
 		let mut extensions = self.execution_extensions.extensions(at_hash, at_number);
 
@@ -126,6 +127,7 @@ where
 			&mut extensions,
 			&runtime_code,
 			context,
+			runtime_version.state_version(),
 		)
 		.set_parent_hash(at_hash);
 
@@ -154,15 +156,16 @@ where
 
 		let runtime_code =
 			state_runtime_code.runtime_code().map_err(sp_blockchain::Error::RuntimeCode)?;
-		let runtime_code = self.code_provider.maybe_override_code(runtime_code, &state, at_hash)?.0;
+		let (runtime_code, runtime_version) =
+			self.code_provider.maybe_override_code(runtime_code, &state, at_hash)?;
 		let mut extensions = extensions.borrow_mut();
 
-		match recorder {
-			Some(recorder) if self.backend.backend_type() == BackendType::Trie => {
+		match (recorder, self.backend.backend_type()) {
+			(Some(StateProofRecorder::Trie(recorder)), BackendType::Trie) => {
 				let trie_state = state.as_trie_backend();
 
 				let backend = sp_state_machine::TrieBackendBuilder::wrap(&trie_state)
-					.with_recorder(recorder.as_trie_recorder())
+					.with_recorder(recorder.clone())
 					.build();
 
 				let mut state_machine = StateMachine::new(
@@ -174,22 +177,16 @@ where
 					&mut extensions,
 					&runtime_code,
 					call_context,
+					runtime_version.state_version(),
 				)
 				.set_parent_hash(at_hash);
 				state_machine.execute()
 			},
-			Some(recorder) => {
-				let nomt_read_recorder = recorder.as_nomt_recorder();
-				let state_backend = state.as_state_backend();
-
-				// NOTE: This `inject` pattern differs from the `wrapping` which is being performed
-				// by the trie backend. It seems more complicated to replicate with nomt than just
-				// handling those two patterns separately.
-				//
-				// This is only a possible solution, a refactor pass should be performed to
-				// try to identify a better solution which fits best in combination with trie
-				// backend.
-				state_backend.inject_nomt_recorder(nomt_read_recorder);
+			(Some(StateProofRecorder::Nomt(recorder)), BackendType::Nomt) => {
+				let state_backend = state.as_state_backend().ok_or_else(|| {
+					sp_blockchain::Error::Backend("Missing e-NOMT state backend".into())
+				})?;
+				state_backend.inject_nomt_recorder(recorder.clone());
 
 				let mut state_machine = StateMachine::new(
 					&state,
@@ -200,11 +197,17 @@ where
 					&mut extensions,
 					&runtime_code,
 					call_context,
+					runtime_version.state_version(),
 				)
 				.set_parent_hash(at_hash);
 				state_machine.execute()
 			},
-			None => {
+			(Some(_), _) => {
+				return Err(sp_blockchain::Error::Backend(
+					"Proof recorder does not match state backend".into(),
+				));
+			},
+			(None, _) => {
 				let mut state_machine = StateMachine::new(
 					&state,
 					changes,
@@ -214,6 +217,7 @@ where
 					&mut extensions,
 					&runtime_code,
 					call_context,
+					runtime_version.state_version(),
 				)
 				.set_parent_hash(at_hash);
 				state_machine.execute()
@@ -243,7 +247,13 @@ where
 		at_hash: Block::Hash,
 		method: &str,
 		call_data: &[u8],
+		timeout: Option<Duration>,
 	) -> sp_blockchain::Result<(Vec<u8>, StorageProof)> {
+		if self.backend.backend_type() == BackendType::Nomt {
+			return Err(sp_blockchain::Error::Backend(
+				"Execution proofs are not supported by e-NOMT".into(),
+			));
+		}
 		let at_number =
 			self.backend.blockchain().expect_block_number_from_id(&BlockId::Hash(at_hash))?;
 		let state = self.backend.state_at(at_hash, TrieCacheContext::Untrusted)?;
@@ -254,7 +264,8 @@ where
 			sp_state_machine::backend::BackendRuntimeCode::new(trie_backend, TryPendingCode::No);
 		let runtime_code =
 			state_runtime_code.runtime_code().map_err(sp_blockchain::Error::RuntimeCode)?;
-		let runtime_code = self.code_provider.maybe_override_code(runtime_code, &state, at_hash)?.0;
+		let (runtime_code, runtime_version) =
+			self.code_provider.maybe_override_code(runtime_code, &state, at_hash)?;
 
 		sp_state_machine::prove_execution_on_trie_backend(
 			trie_backend,
@@ -264,6 +275,8 @@ where
 			call_data,
 			&runtime_code,
 			&mut self.execution_extensions.extensions(at_hash, at_number),
+			runtime_version.state_version(),
+			timeout,
 		)
 		.map_err(Into::into)
 	}

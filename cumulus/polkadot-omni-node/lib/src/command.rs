@@ -143,13 +143,10 @@ where
 	let mut cli =
 		Cli::<CliConfig>::from_arg_matches(&matches).map_err(|e| sc_cli::Error::Cli(e.into()))?;
 	cli.chain_spec_loader = Some(cmd_config.chain_spec_loader);
+	sc_network_statement::set_dht_enabled(cli.statement_dht);
+	sc_network_statement::set_staging_enabled(cli.statement_staging_protocol);
 
-	#[allow(deprecated)]
 	match &cli.subcommand {
-		Some(Subcommand::BuildSpec(cmd)) => {
-			let runner = cli.create_runner(cmd)?;
-			runner.sync_run(|config| cmd.run(config.chain_spec, config.network))
-		},
 		Some(Subcommand::CheckBlock(cmd)) => {
 			let runner = cli.create_runner(cmd)?;
 			runner.async_run(|config| {
@@ -212,22 +209,7 @@ where
 		},
 		Some(Subcommand::ExportGenesisHead(cmd)) => {
 			let runner = cli.create_runner(cmd)?;
-			runner.sync_run(|mut config| {
-				// NOTE: this command uses by default uses rocksdb thus
-				// hardcoding nomt is needed otherwise zombienet would regiester into the
-				// relay chain a wrong genesis parachain state built with sp-trie.
-				let sc_service::DatabaseSource::RocksDb { path: base_path, .. } = config.database
-				else {
-					panic!();
-				};
-
-				let role_dir = "full";
-				let dbs_base_path = base_path.join("dbs").join(role_dir);
-				let nomt_path = dbs_base_path.join("nomt").join(role_dir);
-				let paritydb_path = dbs_base_path.join("paritydb").join(role_dir);
-
-				config.database = sc_service::DatabaseSource::Nomt { nomt_path, paritydb_path };
-
+			runner.sync_run(|config| {
 				let node =
 					new_node_spec(&config, &cmd_config.runtime_resolver, &cli.node_extra_args())?;
 				node.run_export_genesis_head_cmd(config, cmd)
@@ -307,14 +289,6 @@ where
 				RelayChainCli::<CliConfig>::new(runner.config(), cli.relay_chain_args.iter());
 			let collator_options = cli.run.collator_options();
 
-			if cli.experimental_use_slot_based {
-				log::warn!(
-					"Deprecated: The flag --experimental-use-slot-based is no longer \
-				supported. Please use --authoring slot-based instead. This feature will be removed \
-				after May 2025."
-				);
-			}
-
 			runner.run_node_until_exit(|config| async move {
 				let node_extra_args = cli.node_extra_args();
 				let node_spec =
@@ -377,19 +351,9 @@ where
 					})
 					.flatten();
 				let tokio_handle = config.tokio_handle.clone();
-				let mut polkadot_config =
+				let polkadot_config =
 					SubstrateCli::create_configuration(&polkadot_cli, &polkadot_cli, tokio_handle)
 						.map_err(|err| format!("Relay chain argument error: {}", err))?;
-
-				// The relay chain side of a collator doesn't listen on WebRTC by default;
-				// `--force-enable-webrtc` or explicit `--listen-addr` take precedence.
-				let relay_network_params = &polkadot_cli.base.base.network_params;
-				if config.role.is_authority() &&
-					!relay_network_params.force_enable_webrtc &&
-					relay_network_params.listen_addr.is_empty()
-				{
-					polkadot_config.network.remove_webrtc_addresses();
-				}
 
 				info!("✍️ Is collating: {}", if config.role.is_authority() { "yes" } else { "no" });
 

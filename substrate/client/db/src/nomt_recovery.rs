@@ -138,6 +138,68 @@ mod tests {
 	}
 
 	#[test]
+	fn nomt_rejects_trie_state_sync_and_still_imports_blocks() -> sp_blockchain::Result<()> {
+		use crate::{
+			tests::{insert_header, Block},
+			utils::OpenDb,
+			Backend, BlocksPruning, DatabaseSettings, DatabaseSource, PruningMode,
+		};
+		use sc_client_api::{Backend as _, BlockImportOperation as _};
+		use std::sync::Arc;
+
+		let dir = tempfile::tempdir().expect("test directory is writable; qed");
+		let (db, nomt) = open(dir.path());
+		let config = DatabaseSettings {
+			trie_cache_maximum_size: None,
+			state_pruning: Some(PruningMode::blocks_pruning(8)),
+			source: DatabaseSource::Nomt {
+				nomt_path: dir.path().join("nomt"),
+				paritydb_path: dir.path().join("meta"),
+			},
+			blocks_pruning: BlocksPruning::KeepAll,
+			pruning_filters: Vec::new(),
+			metrics_registry: None,
+		};
+		let backend =
+			Backend::<Block>::from_database(OpenDb::NOMT(db, Arc::new(nomt)), 8, &config, true)?;
+		assert!(backend.requires_full_sync());
+		assert!(backend.partial_state().is_none());
+		assert!(backend.storage.state_db.is_empty());
+		let mut op = backend.begin_operation()?;
+		op.mark_state_synced()?;
+		assert!(matches!(
+			backend.commit_operation(op),
+			Err(sp_blockchain::Error::Backend(msg)) if msg.contains("full block replay")
+		));
+		assert!(backend.storage.state_db.is_empty());
+
+		let genesis = insert_header(&backend, 0, Default::default(), None, Default::default());
+		assert!(!backend.storage.state_db.is_empty());
+		assert!(backend.have_state_at(genesis, 0));
+		let next = insert_header(&backend, 1, genesis, None, Default::default());
+		assert!(backend.have_state_at(next, 1));
+
+		// A speculative write may never enter the committed delta. Its parent path
+		// must still be present when a PVF replays the same execution.
+		use sp_state_machine::{
+			backend::{AsStateBackend, Backend as _},
+			state_backend::{BackendType, ProofRecorder},
+			StorageProof,
+		};
+		let state = backend.state_at(next, sc_client_api::TrieCacheContext::Untrusted)?;
+		let recorder = ProofRecorder::<sp_runtime::traits::BlakeTwo256>::new(BackendType::Nomt);
+		let inner = state.as_state_backend().expect("e-NOMT state was requested; qed");
+		inner.inject_nomt_recorder(recorder.as_nomt_recorder());
+		state.hint_write(b"speculative");
+		inner.finalize_nomt_recorder();
+		let StorageProof::Nomt(proof) = recorder.drain_storage_proof() else {
+			panic!("expected an e-NOMT witness");
+		};
+		assert_eq!(proof.reads, vec![(b"speculative".to_vec(), None)]);
+		Ok(())
+	}
+
+	#[test]
 	fn recover_each_cross_store_commit_boundary() {
 		for phase in 0..3 {
 			let dir = tempfile::tempdir().unwrap();

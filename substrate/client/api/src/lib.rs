@@ -26,18 +26,22 @@ pub mod execution_extensions;
 pub mod in_mem;
 pub mod leaves;
 pub mod notifications;
+pub mod partial_state;
 pub mod proof_provider;
 
 pub use backend::*;
 pub use call_executor::*;
 pub use client::*;
 pub use notifications::*;
+pub use partial_state::{PartialStateImport, PartialStateStore};
 pub use proof_provider::*;
 pub use sp_blockchain as blockchain;
 pub use sp_blockchain::HeaderBackend;
 
-pub use sp_state_machine::{CompactProof, StorageProof};
+pub use sp_state_machine::StorageProof;
 pub use sp_storage::{ChildInfo, PrefixedStorageKey, StorageData, StorageKey};
+// Range sync is trie-only. Keep its wire encoding free of the internal PoV enum tag.
+pub use sp_trie::CompactProof;
 
 /// Usage Information Provider interface
 pub trait UsageProvider<Block: sp_runtime::traits::Block> {

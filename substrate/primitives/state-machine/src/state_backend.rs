@@ -1,25 +1,24 @@
 use crate::{
-	backend::{Backend, StorageIterator},
+	backend::{AsTrieBackend, Backend, NomtBackendTransaction, StorageIterator},
 	stats::StateMachineStats,
 	trie_backend::{DefaultCache, TrieBackend, TrieBackendBuilder},
 	trie_backend_essence::TrieBackendStorage,
-	BackendTransaction, IterArgs, NomtStorageProof, StorageKey, StorageProof, StorageValue,
-	TrieCacheProvider, UsageInfo,
+	BackendTransaction, DeltaKeyOp, EstimationTrie, IterArgs, NomtStorageProof, StorageKey,
+	StorageProof, StorageValue, TrieCacheProvider, UsageInfo,
 };
 
-use crate::backend::{AsTrieBackend, NomtBackendTransaction};
 use alloc::vec::Vec;
 use codec::{Codec, Encode};
-use core::ops::{Deref, DerefMut};
+use core::ops::DerefMut;
 use hash_db::Hasher;
 use nomt::{
 	hasher::Blake3Hasher, KeyReadWrite, Nomt, NomtIterator, Overlay as NomtOverlay, Session,
 	SessionParams, WitnessMode,
 };
 use nomt_core::witness::Witness as NomtWitness;
-use parking_lot::{ArcRwLockReadGuard, Mutex, RawRwLock, RwLock};
+use parking_lot::{ArcRwLockReadGuard, Mutex, RwLock};
 use sp_core::storage::{ChildInfo, StateVersion};
-use sp_trie::{recorder::Recorder, ProofSizeProvider};
+use sp_trie::recorder::Recorder;
 use std::{
 	cell::RefCell,
 	collections::{BTreeMap, HashMap},
@@ -27,15 +26,24 @@ use std::{
 };
 use trie_db::RecordedForKey;
 
+/// Select the state scheme and the parent state to read during execution.
 pub enum StateBackendBuilder<S: TrieBackendStorage<H>, H: Hasher, C = DefaultCache<H>> {
+	/// Open a Substrate trie at a known root.
 	Trie {
+		/// Source of trie nodes.
 		storage: S,
+		/// Root of the parent state.
 		root: H::Out,
+		/// Optional recorder of visited trie nodes.
 		recorder: Option<Recorder<H>>,
+		/// Optional trie cache shared across reads.
 		cache: Option<C>,
 	},
+	/// Open an e-NOMT session on the committed database and any pending ancestors.
 	Nomt {
+		/// Read guard that keeps the committed base stable for the session.
 		db: ArcRwLockReadGuard<parking_lot::RawRwLock, Nomt<Blake3Hasher>>,
+		/// Pending ancestor overlays, newest first.
 		overlay: Option<Vec<Arc<NomtOverlay>>>,
 	},
 }
@@ -46,12 +54,12 @@ where
 	H: Hasher,
 	H::Out: Codec,
 {
-	/// Create a [`TrieBackend::Trie`] state backend builder.
+	/// Build a trie view without a cache or recorder.
 	pub fn new_trie(storage: S, root: H::Out) -> Self {
 		Self::Trie { storage, root, recorder: None, cache: None }
 	}
 
-	/// Create a [`TrieBackend::Nomt`] state backend builder.
+	/// Build an e-NOMT view of the committed state.
 	pub fn new_nomt(db: ArcRwLockReadGuard<parking_lot::RawRwLock, Nomt<Blake3Hasher>>) -> Self {
 		Self::Nomt { db, overlay: None }
 	}
@@ -64,7 +72,7 @@ where
 	H::Out: Codec,
 	C: TrieCacheProvider<H> + Send + Sync,
 {
-	/// Create a new StateBackend from another one, adding a ProofRecorder.
+	/// Open a second view of the same parent with a fresh [`ProofRecorder`].
 	pub fn new_with_recorder(backend: &StateBackend<S, H, C>) -> StateBackend<&S, H, &C> {
 		match &backend.inner {
 			InnerStateBackend::Trie(trie_backend) => {
@@ -89,12 +97,12 @@ where
 		}
 	}
 
-	/// Create a state backend builder.
+	/// Build a trie view with the supplied cache.
 	pub fn new_trie_with_cache(storage: S, root: H::Out, cache: C) -> Self {
 		Self::Trie { storage, root, recorder: None, cache: Some(cache) }
 	}
 
-	/// Use the given optional `recorder` for the to be configured [`TrieBackend::Trie`].
+	/// Set or remove the trie recorder. Leaves an e-NOMT builder unchanged.
 	pub fn with_trie_optional_recorder(mut self, new_recorder: Option<Recorder<H>>) -> Self {
 		if let StateBackendBuilder::Trie { recorder, .. } = &mut self {
 			*recorder = new_recorder;
@@ -102,7 +110,7 @@ where
 		self
 	}
 
-	/// Toggle [`TrieBackend::Nomt`] recorder.
+	/// Attach e-NOMT ancestor overlays, newest first. Leaves a trie builder unchanged.
 	pub fn with_nomt_overlay(mut self, nomt_overlay: Vec<Arc<NomtOverlay>>) -> Self {
 		if let StateBackendBuilder::Nomt { overlay, .. } = &mut self {
 			*overlay = Some(nomt_overlay);
@@ -110,9 +118,9 @@ where
 		self
 	}
 
-	/// Use the given optional `cache` for the to be configured [`TrieBackend::Trie`].
+	/// Set or remove the trie cache. Panics on an e-NOMT builder.
 	pub fn with_trie_optional_cache<LC>(
-		mut self,
+		self,
 		cache: Option<LC>,
 	) -> StateBackendBuilder<S, H, LC> {
 		match self {
@@ -123,8 +131,8 @@ where
 		}
 	}
 
-	/// Use the given `cache` for the to be configured [`TrieBackend::Trie`].
-	pub fn with_trie_cache<LC>(mut self, cache: LC) -> StateBackendBuilder<S, H, LC> {
+	/// Attach a trie cache. Panics on an e-NOMT builder.
+	pub fn with_trie_cache<LC>(self, cache: LC) -> StateBackendBuilder<S, H, LC> {
 		match self {
 			StateBackendBuilder::Trie { storage, root, recorder, .. } => {
 				StateBackendBuilder::Trie { storage, root, recorder, cache: Some(cache) }
@@ -133,6 +141,7 @@ where
 		}
 	}
 
+	/// Open the configured state view. The e-NOMT overlays must form a valid ancestor chain.
 	pub fn build(self) -> StateBackend<S, H, C> {
 		match self {
 			StateBackendBuilder::Trie { storage, root, recorder, cache } => {
@@ -162,6 +171,11 @@ enum InnerStateBackend<S: TrieBackendStorage<H>, H: Hasher, C> {
 	},
 }
 
+/// A read view of an immutable parent state backed by a Substrate trie or e-NOMT.
+///
+/// e-NOMT supports native iteration, point proofs and proofs of an empty prefix.
+/// Child storage and authenticated iteration over nonempty ranges are unsupported.
+/// Callers must use trie-specific methods only when the selected backend is a trie.
 pub struct StateBackend<S: TrieBackendStorage<H>, H: Hasher, C = DefaultCache<H>> {
 	inner: InnerStateBackend<S, H, C>,
 }
@@ -213,8 +227,9 @@ where
 		}
 	}
 
-	/// Inject a `NomtReadRecorder` which will be used to keep track of
-	/// reads and, if injected, enables the Witness creation.
+	/// Start a witness-producing session using the shared e-NOMT read set.
+	///
+	/// Panics on a trie backend or if this view already has a recorder.
 	pub fn inject_nomt_recorder(&self, new_recorder: NomtReadRecorder) {
 		match &self.inner {
 			InnerStateBackend::Nomt { session, read_recorder, maybe_overlays, db, .. } => {
@@ -237,7 +252,7 @@ where
 					}
 				}
 
-				// Register the session within the recorder and the current bakcned.
+				// Register the session with the recorder and the current backend.
 				new_recorder.shared.lock().session.replace(Arc::downgrade(&new_session));
 				*session.borrow_mut() = Some(new_session);
 
@@ -280,6 +295,7 @@ where
 		}
 	}
 
+	/// Consume this view, finalizing any e-NOMT witness before returning the recorder.
 	pub fn get_recorder(self) -> Option<ProofRecorder<H>> {
 		self.finalize_nomt_recorder();
 		match self.inner {
@@ -307,6 +323,7 @@ where
 	H::Out: Codec,
 	C: TrieCacheProvider<H> + Send + Sync,
 {
+	/// Parent root, including any e-NOMT ancestor overlays attached to this view.
 	pub fn root(&self) -> &H::Out {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => trie_backend.root(),
@@ -348,7 +365,7 @@ fn prefix_end(prefix: &[u8]) -> Option<Vec<u8>> {
 	Some(end)
 }
 
-impl<S, H, C> crate::backend::Backend<H> for StateBackend<S, H, C>
+impl<S, H, C> Backend<H> for StateBackend<S, H, C>
 where
 	S: TrieBackendStorage<H>,
 	H: Hasher,
@@ -399,7 +416,7 @@ where
 
 	fn hint_write(&self, key: &[u8]) {
 		match &self.inner {
-			InnerStateBackend::Trie(trie_backend) => (),
+			InnerStateBackend::Trie(_) => (),
 			InnerStateBackend::Nomt { session, read_recorder, .. } => {
 				assert!(check_nomt_stored_key(key).is_ok(), "{NOMT_STORED_KEY_INVALID}");
 				if read_recorder.borrow().is_some() {
@@ -542,10 +559,10 @@ where
 						self.storage(key).expect("Unable to record finalized NOMT write path");
 					}
 				}
-				// Joing reads that happened within this session before performing the update.
+				// Merge the reads from this session before performing the update.
 				let read_recorder = read_recorder.borrow_mut();
 
-				let mut reads = read_recorder.as_ref().map(|read_recorder| {
+				let reads = read_recorder.as_ref().map(|read_recorder| {
 					read_recorder.join_staging_reads();
 
 					// NOTE: to avoid having to deal with a lock within the critical path
@@ -680,6 +697,47 @@ where
 		}
 	}
 
+	fn record_proof_for_dirty_keys<'a>(
+		&self,
+		delta: impl Iterator<Item = (&'a [u8], DeltaKeyOp)>,
+		estimation_trie: &mut Option<EstimationTrie<H>>,
+		state_version: StateVersion,
+	) {
+		match &self.inner {
+			InnerStateBackend::Trie(trie) => {
+				trie.record_proof_for_dirty_keys(delta, estimation_trie, state_version)
+			},
+			InnerStateBackend::Nomt { read_recorder, .. } => {
+				// NOMT proves both updates and deletions against the immutable parent.
+				// No mutable estimation trie is needed. Repeated paths are deduplicated
+				// in the read recorder, including those captured by hint_write.
+				if read_recorder.borrow().is_some() {
+					for (key, _) in delta {
+						self.hint_write(key);
+					}
+				}
+			},
+		}
+	}
+
+	fn record_proof_for_child_dirty_keys<'a>(
+		&self,
+		child_info: &ChildInfo,
+		delta: impl Iterator<Item = (&'a [u8], DeltaKeyOp)>,
+		estimation_trie: &mut Option<EstimationTrie<H>>,
+		state_version: StateVersion,
+	) {
+		match &self.inner {
+			InnerStateBackend::Trie(trie) => trie.record_proof_for_child_dirty_keys(
+				child_info,
+				delta,
+				estimation_trie,
+				state_version,
+			),
+			InnerStateBackend::Nomt { .. } => panic!("{NOMT_CHILD_UNSUPPORTED}"),
+		}
+	}
+
 	fn raw_iter(&self, args: IterArgs) -> Result<Self::RawIter, Self::Error> {
 		match &self.inner {
 			InnerStateBackend::Trie(trie_backend) => {
@@ -765,8 +823,8 @@ where
 impl<S: TrieBackendStorage<H>, H: Hasher> crate::backend::AsStateBackend<H> for StateBackend<S, H> {
 	type TrieBackendStorage = S;
 
-	fn as_state_backend(&self) -> &StateBackend<S, H> {
-		&self
+	fn as_state_backend(&self) -> Option<&StateBackend<S, H>> {
+		Some(self)
 	}
 }
 
@@ -783,6 +841,7 @@ where
 	},
 }
 
+/// Low-level iterator over a state view, including the empty result of a proven empty prefix.
 pub struct RawIter<S, H, C>
 where
 	H: Hasher,
@@ -796,12 +855,17 @@ where
 	H: Hasher,
 	H::Out: Codec,
 {
+	/// Wrap a Substrate trie iterator.
 	pub fn new_trie_iterator(
 		iter: crate::trie_backend_essence::RawIter<S, H, C, Recorder<H>>,
 	) -> Self {
 		Self { inner: InnerRawIter::Trie(iter) }
 	}
 
+	/// Iterate over a native e-NOMT session using the requested prefix and cursor bounds.
+	///
+	/// Child storage is unsupported. Recording the returned point values does not prove
+	/// that the range is complete.
 	pub fn new_nomt_iterator(
 		nomt_session: &Session<Blake3Hasher>,
 		args: IterArgs,
@@ -896,18 +960,13 @@ where
 	}
 }
 
-// NOTE: This struct behaves differently for trie or nomt backend.
-// `ProofRecorder` is not even a proper name for what this struct does
-// on top of the nomt backend.
-//
-// ProofRecorder::Trie effectively records the visited nodes while
-// ProofRecorder::Nomt instead just records (stores) the reads that happen on the
-// state. This is used to specify that a witness needs to be created if
-// an update happens and to carry reads around reads performed on multiple states,
-// usually one for each extrinsic execution.
+/// Collect proof material across the runtime calls that build a single block.
+/// Clones share the same recording.
 #[derive(Clone)]
 pub enum ProofRecorder<H: Hasher> {
+	/// Collect nodes visited while traversing a Substrate trie.
 	Trie(sp_trie::recorder::Recorder<H>),
+	/// Collect parent reads and write paths for a final e-NOMT witness.
 	Nomt(NomtReadRecorder),
 }
 
@@ -917,11 +976,13 @@ impl<H: Hasher> Default for ProofRecorder<H> {
 	}
 }
 
+/// Shared handle to the e-NOMT parent reads accumulated across execution sessions.
 #[derive(Clone)]
 pub struct NomtReadRecorder {
 	shared: Arc<Mutex<SharedNomtReadRecorder>>,
 }
 
+/// Read sets, witness size estimate and finalized witness shared by recorder handles.
 pub struct SharedNomtReadRecorder {
 	session: Option<Weak<Session<Blake3Hasher>>>,
 	last_witness_estimate: usize,
@@ -952,13 +1013,17 @@ impl NomtReadRecorder {
 	}
 }
 
+/// Selects the state scheme used to record execution proofs.
 #[derive(PartialEq, Eq)]
 pub enum BackendType {
+	/// Substrate state trie.
 	Trie,
+	/// e-NOMT database and witness format.
 	Nomt,
 }
 
 impl<H: Hasher> ProofRecorder<H> {
+	/// Create an empty recorder for the selected state scheme.
 	pub fn new(backend_type: BackendType) -> Self {
 		match backend_type {
 			BackendType::Trie => ProofRecorder::Trie(Default::default()),
@@ -974,11 +1039,13 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
+	/// Create a trie recorder that skips nodes already included in a block bundle.
+	/// e-NOMT requires a complete witness for each parent state.
 	pub fn with_ignored_nodes(ignored_nodes: sp_trie::recorder::IgnoredNodes<H::Out>) -> Self {
-		// Ignored nodes are a legacy-trie concept; NOMT authoring does not use this constructor.
 		Self::Trie(sp_trie::recorder::Recorder::with_ignored_nodes(ignored_nodes))
 	}
 
+	/// Clone the trie recorder handle. Panics for e-NOMT.
 	pub fn as_trie_recorder(&self) -> sp_trie::recorder::Recorder<H> {
 		match self {
 			ProofRecorder::Trie(trie_recorder) => trie_recorder.clone(),
@@ -986,6 +1053,7 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
+	/// Clone the e-NOMT recorder handle. Panics for a Substrate trie.
 	pub fn as_nomt_recorder(&self) -> NomtReadRecorder {
 		match self {
 			ProofRecorder::Nomt(nomt_read_recorder) => nomt_read_recorder.clone(),
@@ -993,8 +1061,11 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
+	/// Take the proof from the shared recording.
+	///
+	/// For e-NOMT, first finalize the witness via [`StateBackend::finalize_nomt_recorder`]
+	/// or [`StateBackend::get_recorder`]. Draining without a witness panics.
 	pub fn drain_storage_proof(self) -> StorageProof {
-		// NOTE: The external recorder needs to be able to drain the proof from the backend.
 		match self {
 			ProofRecorder::Trie(trie_recorder) => {
 				StorageProof::Trie(trie_recorder.drain_storage_proof())
@@ -1005,6 +1076,9 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
+	/// Snapshot a live trie recording without draining it.
+	///
+	/// Panics for e-NOMT, which requires session finalization before proof extraction.
 	pub fn to_storage_proof(&self) -> StorageProof {
 		match self {
 			Self::Trie(recorder) => StorageProof::Trie(recorder.to_storage_proof()),
@@ -1012,6 +1086,10 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
+	/// Estimate bytes for block packing, including recorded values for e-NOMT.
+	///
+	/// The runtime uses [`sp_trie::ProofSizeProvider`] separately. For e-NOMT it
+	/// reports a fixed upper bound so execution is independent of session timing.
 	pub fn estimate_encoded_size(&self) -> usize {
 		self.inner_estimate_encoded_size()
 	}
@@ -1042,6 +1120,7 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
+	/// Discard the recorded trie nodes. Panics for e-NOMT, which needs a fresh recorder.
 	pub fn reset(&self) {
 		match self {
 			Self::Trie(recorder) => recorder.reset(),
@@ -1051,6 +1130,7 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
+	/// Return per-key trie metadata. Panics for e-NOMT, which has no trie-node metadata.
 	pub fn recorded_keys(&self) -> HashMap<H::Out, HashMap<Arc<[u8]>, RecordedForKey>> {
 		match self {
 			Self::Trie(recorder) => recorder.recorded_keys(),
@@ -1058,6 +1138,7 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
+	/// Start a trie recording transaction. e-NOMT retains reads across nested transactions.
 	pub fn start_transaction(&self) {
 		match self {
 			ProofRecorder::Trie(recorder) => recorder.start_transaction(),
@@ -1067,6 +1148,8 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
+	/// Roll back the trie recording transaction. e-NOMT keeps reads because even
+	/// discarded writes can depend on earlier execution decisions.
 	pub fn rollback_transaction(&self) -> Result<(), ()> {
 		match self {
 			ProofRecorder::Trie(recorder) => recorder.rollback_transaction(),
@@ -1077,6 +1160,7 @@ impl<H: Hasher> ProofRecorder<H> {
 		}
 	}
 
+	/// Commit the trie recording transaction or merge staged e-NOMT reads.
 	pub fn commit_transaction(&self) -> Result<(), ()> {
 		match self {
 			ProofRecorder::Trie(recorder) => recorder.commit_transaction(),
@@ -1355,8 +1439,8 @@ mod tests {
 		use sp_externalities::Externalities;
 		with_backend(&[(b"p:a", b"a"), (b"p:b", b"b"), (b"p:c", b"c"), (b"q", b"q")], |backend| {
 			let mut overlay = crate::OverlayedChanges::default();
-			let mut ext = crate::Ext::new(&mut overlay, &backend, None);
-			let initial_root = ext.storage_root(StateVersion::V1);
+			let mut ext = crate::Ext::new(&mut overlay, &backend, None, StateVersion::V1);
+			let initial_root = ext.storage_root();
 			ext.storage_start_transaction();
 			ext.place_storage(b"p:a".to_vec(), Some(b"modified".to_vec()));
 			ext.storage_start_transaction();
@@ -1365,7 +1449,7 @@ mod tests {
 			assert_eq!(ext.storage(b"p:d"), None);
 			ext.storage_commit_transaction().unwrap();
 			assert_eq!(ext.storage(b"p:a"), Some(b"modified".to_vec()));
-			assert_ne!(ext.storage_root(StateVersion::V1), initial_root);
+			assert_ne!(ext.storage_root(), initial_root);
 			ext.storage_append(b"items".to_vec(), 7u32.encode());
 			ext.storage_append(b"items".to_vec(), 9u32.encode());
 			let encoded = ext.storage(b"items").unwrap();
@@ -1386,7 +1470,7 @@ mod tests {
 			assert_eq!(ext.storage(b"p:c"), None);
 			assert_eq!(ext.storage(b"q"), Some(b"q".to_vec()));
 			assert_eq!(ext.next_storage_key(b"items"), Some(b"q".to_vec()));
-			ext.storage_root(StateVersion::V1);
+			ext.storage_root();
 			drop(ext);
 			// Cloning an overlay after a root query clones the cached NOMT transaction.
 			let _cloned_overlay = overlay.clone();
@@ -1426,6 +1510,91 @@ mod tests {
 			let proof = backend.get_recorder().unwrap().drain_storage_proof();
 			let StorageProof::Nomt(proof) = proof else { unreachable!() };
 			assert_eq!(proof.reads, vec![(b"absent:".to_vec(), None)]);
+		});
+	}
+
+	#[test]
+	fn wrapped_trie_records_the_same_dirty_keys_and_read_proofs_as_bare_trie() {
+		let child = ChildInfo::new_default(b"child");
+		let mut trie = crate::new_in_mem::<Blake2Hasher>();
+		trie.insert(
+			[
+				(None, vec![(b"top".to_vec(), Some(vec![1; 64]))]),
+				(Some(child.clone()), vec![(b"nested".to_vec(), Some(vec![2; 64]))]),
+			],
+			StateVersion::V1,
+		);
+		let wrapped = TestBackend::new_trie_backend(trie.clone());
+		let delta = || {
+			let mut changes = crate::OverlayedChanges::<Blake2Hasher>::default();
+			changes.set_storage(b"top".to_vec(), None);
+			changes.set_child_storage(&child, b"nested".to_vec(), None);
+			changes
+		};
+		let bare = TrieBackendBuilder::wrap(&trie).with_recorder(Default::default()).build();
+		let recorded = StateBackendBuilder::new_with_recorder(&wrapped);
+		delta().record_proof_for_dirty_keys(&bare, StateVersion::V1);
+		delta().record_proof_for_dirty_keys(&recorded, StateVersion::V1);
+		let expected = bare.extract_proof().expect("Bare trie was built with a recorder; qed");
+		let actual = recorded
+			.get_recorder()
+			.expect("Wrapped trie was built with a recorder; qed")
+			.drain_storage_proof();
+		assert!(!expected.is_empty());
+		assert_eq!(actual, StorageProof::Trie(expected));
+		let keys = [b"top".as_slice(), b"missing".as_slice()];
+		assert_eq!(
+			crate::prove_read(trie, keys).expect("In-memory trie contains the requested data; qed"),
+			crate::prove_read(wrapped, keys).expect("Wrapped trie has the same storage; qed")
+		);
+	}
+
+	#[test]
+	fn nomt_point_proof_cannot_be_used_as_a_trie_proof() {
+		with_backend(&[(b"present", b"value")], |backend| {
+			let parent = *backend.root();
+			let keys = [b"present".as_slice(), b"missing".as_slice()];
+			let proof = crate::prove_read(backend, keys)
+				.expect("Both point queries are supported by the NOMT backend; qed");
+			assert!(
+				crate::read_proof_check::<Blake2Hasher, _>(parent, proof.clone(), keys).is_err()
+			);
+			assert!(matches!(
+				proof.into_compact_proof::<Blake2Hasher>(parent),
+				Ok(crate::CompactProof::Nomt(_))
+			));
+		});
+	}
+
+	#[test]
+	fn nomt_dirty_key_proof_uses_parent_before_root_is_requested() {
+		with_backend(&[(b"deleted", b"old")], |backend| {
+			let parent = *backend.root();
+			let recorder = ProofRecorder::<Blake2Hasher>::new(BackendType::Nomt);
+			backend.inject_nomt_recorder(recorder.as_nomt_recorder());
+			let mut overlay = crate::OverlayedChanges::default();
+			// Bypass Ext::place_storage so only dirty-key estimation can record these paths.
+			overlay.set_storage(b"deleted".to_vec(), None);
+			overlay.set_storage(b"new".to_vec(), Some(b"new value".to_vec()));
+			overlay.record_proof_for_dirty_keys(&backend, StateVersion::V1);
+			assert!(!overlay.has_estimation_trie());
+			overlay.set_storage(b"new".to_vec(), Some(b"changed".to_vec()));
+			overlay.record_proof_for_dirty_keys(&backend, StateVersion::V1);
+			assert_eq!(*backend.root(), parent);
+			let proof = backend
+				.get_recorder()
+				.expect("Recorder was injected before proof estimation; qed")
+				.drain_storage_proof();
+			let crate::CompactProof::Nomt(compact) = proof
+				.into_compact_proof::<Blake2Hasher>(parent)
+				.expect("The two dirty keys have authenticated parent paths; qed")
+			else {
+				panic!("Expected NOMT proof");
+			};
+			assert_eq!(
+				compact.values,
+				vec![(b"deleted".to_vec(), Some(b"old".to_vec())), (b"new".to_vec(), None)]
+			);
 		});
 	}
 

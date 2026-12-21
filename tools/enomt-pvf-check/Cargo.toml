@@ -24,3 +24,4 @@ sp-keyring = { workspace = true, default-features = true }
 sp-maybe-compressed-blob = { workspace = true, default-features = true }
 sp-runtime = { workspace = true, default-features = true }
 sp-state-machine = { workspace = true, default-features = true }
+sp-trie = { workspace = true, default-features = true }

@@ -18,7 +18,9 @@ use nomt_core::{
 	trie_pos::TriePosition,
 };
 use sp_core::storage::{ChildInfo, StateVersion};
-use sp_state_machine::{BackendTransaction, NomtCompactProof, MAX_NOMT_PROOF_BYTES};
+use sp_state_machine::{
+	BackendTransaction, DeltaKeyOp, EstimationTrie, NomtCompactProof, MAX_NOMT_PROOF_BYTES,
+};
 
 const UNSUPPORTED_CHILD: &str = "NOMT validation does not support child storage";
 const UNSUPPORTED_RANGE: &str = "NOMT range is not proven empty";
@@ -245,7 +247,27 @@ where
 		_: impl Iterator<Item = (&'a [u8], Option<&'a [u8]>)>,
 		_: StateVersion,
 	) -> Option<(H::Out, bool, BackendTransaction<H>)> {
-		// Returning None would silently discard child deltas in full_storage_root.
+		panic!("{UNSUPPORTED_CHILD}")
+	}
+	fn record_proof_for_dirty_keys<'a>(
+		&self,
+		delta: impl Iterator<Item = (&'a [u8], DeltaKeyOp)>,
+		_: &mut Option<EstimationTrie<H>>,
+		_: StateVersion,
+	) {
+		// Size accounting is constant for NOMT. Check each affected path against the
+		// authenticated parent, even when a write will later be rolled back.
+		for (key, _) in delta {
+			<Self as sp_state_machine::Backend<H>>::hint_write(self, key);
+		}
+	}
+	fn record_proof_for_child_dirty_keys<'a>(
+		&self,
+		_: &ChildInfo,
+		_: impl Iterator<Item = (&'a [u8], DeltaKeyOp)>,
+		_: &mut Option<EstimationTrie<H>>,
+		_: StateVersion,
+	) {
 		panic!("{UNSUPPORTED_CHILD}")
 	}
 	fn raw_iter(&self, args: sp_state_machine::IterArgs) -> Result<Self::RawIter, Self::Error> {

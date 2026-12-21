@@ -7,7 +7,21 @@ the e-NOMT proof verifier; registration alone is not evidence of successful vali
 
 Expected binaries in `$HOME/.cache/enomt-parachain/bin`:
 `zombienet`, `polkadot`, `polkadot-prepare-worker`, `polkadot-execute-worker`,
-`parachain-template-node`, `enomt-para-tx`, `enomt-para-proof`, and `enomt-pvf-check`.
+`parachain-template-node`, `enomt-para-tx`, `enomt-para-proof`, `enomt-relay-proof` and `enomt-pvf-check`.
+
+After setup and build, use the complete runner with a fresh output directory.
+
+```sh
+python3 -B scripts/enomt-parachain/qualify-network.py \
+  --bin-dir "$HOME/.cache/enomt-parachain/bin" --out /path/to/new-run
+```
+
+It also serves the RPC gateway on loopback port 8790, claims 1 UNIT from the
+local faucet, rejects a duplicate, transfers 0.1 UNIT and verifies the new
+account against both relay and e-NOMT proofs. It replays a real candidate and
+twelve invalid variants, tests clean and abrupt restarts and stops its processes.
+For deployment read [the Polkadot launch guide](PUBLIC-LAUNCH.md). The commands
+below are for manual inspection of a separate local network.
 
 ```sh
 export CARGO_TARGET_DIR="$HOME/.cache/enomt-sdk/target"
@@ -29,10 +43,10 @@ ordinary DrvFS targets on this installation fail that check. A mounted native
 Linux build volume may be selected when the WSL distribution drive is too small.
 The default binary and chain-data locations are unchanged. The upstream update
 passed fresh qualification using separate binary and run directories; see
-[the complete update record](../../UPSTREAM_SYNC_2026-09-12.md). Earlier showcase
+[the complete update record](../../UPSTREAM_SYNC_PARACHAIN_2026-09-12.md). Earlier showcase
 evidence continues to describe the original implementation.
 
-Run the seven focused native test groups after the Cargo target is available:
+Run the focused native test groups after the Cargo target is available:
 
 ```sh
 python3 -B scripts/enomt-parachain/test-focused.py \
@@ -49,7 +63,8 @@ one `cargo test --locked --no-run --lib --bins` invocation. This keeps their
 dependency features unified, avoiding repeated native dependency builds between
 groups. It selects exact unit-test executables from Cargo's JSON artifact output
 and runs the state-machine, state-db, client-db recovery, PVF backend, stock relay
-proof RPC format, relay proof merge, and PVF replay helper filters directly.
+proof RPC format, relay proof merge, PVF replay helper, runtime, signer, CLI,
+relay proof fixtures, RPC size limits, registrar and proof codec tests directly.
 Integration-test targets are not selected. It records actual pass/failure counts,
 test-binary hashes, compile diagnostics and per-group logs, stopping at the first
 failure, missing/ambiguous artifact, or unexpectedly small test count. Evidence
@@ -171,10 +186,8 @@ worker overrides without accessing nodes.
 The genesis-head export creates temporary NOMT state so the registered header and
 collator agree; this does not change relay database configuration.
 
-The initial runtime has fixed genesis Aura authorities, one block per Aura slot and
-one unincluded candidate. It supports balances and remarks, without session rotation,
-Sudo, XCM, dynamic collator selection, child storage, indexed event topics or nonempty
-prefix iteration. Incoming DMP/HRMP is rejected. The signed extension omits storage
-weight reclamation. This is a deliberately restricted new chain, not a migration of
-an existing trie chain. Qualification requires actual relay-backed progression and
-negative PVF checks in addition to native storage tests.
+The [runtime](../../templates/parachain/runtime/README.md) has fixed Aura authorities,
+one block per Aura slot and one unincluded candidate. It supports transfers and remarks.
+It authenticates and discards incoming DMP/HRMP payloads. The optional Polkadot manager
+unlock is disabled locally. Child storage, indexed event topics, nonempty prefix
+iteration and storage weight reclamation are unsupported. Start a fresh chain.

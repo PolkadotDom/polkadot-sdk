@@ -1,0 +1,40 @@
+[Unit]
+Description=e-NOMT parachain follower
+Wants=network-online.target enomt-relay.service
+After=network-online.target enomt-relay.service
+Conflicts=enomt-collator.service
+
+[Service]
+User=enomt
+Group=enomt
+Type=exec
+Restart=on-failure
+RestartSec=20
+NoNewPrivileges=yes
+UMask=0077
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitCORE=0
+CapabilityBoundingSet=
+LimitNOFILE=65536
+TimeoutStopSec=180
+StateDirectoryMode=0700
+StateDirectory=enomt
+ExecStartPre=/usr/bin/python3 -IB /opt/enomt/preflight.py follower
+ExecStart=/usr/local/bin/parachain-template-node --chain /etc/enomt/raw.json \
+    --base-path /var/lib/enomt --database nomt --sync full \
+    --state-pruning 256 --blocks-pruning archive --node-key-file /var/lib/enomt/peer \
+    --listen-addr /ip4/0.0.0.0/tcp/30333 --no-mdns --no-telemetry --no-prometheus \
+    --rpc-port 9951 --rpc-methods safe --rpc-max-response-size 4 --rpc-disable-batch-requests \
+    --relay-chain-rpc-url ws://127.0.0.1:9945 \
+    -- --chain polkadot --database paritydb --sync full \
+    --listen-addr /ip4/0.0.0.0/tcp/30335 --rpc-port 9946 \
+    --rpc-methods safe --no-mdns --no-telemetry --no-prometheus
+
+[Install]
+WantedBy=multi-user.target

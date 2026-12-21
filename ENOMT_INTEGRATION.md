@@ -6,11 +6,16 @@ the shared storage implementation. The parachain additionally authenticates
 e-NOMT proofs inside its validation Wasm, so the relay chain can retain its
 standard database, protocol, and PVF host functions.
 
-**Consolidated verification passed on September 15, 2026.** Both chain types
-were tested against the same committed sources. See the [fresh qualification
-record](test-evidence/consolidation-20260915/README.md) for exact revisions,
-86 SDK tests, full Wasm builds, live transfers, proof rejection, replay, and
-restart results. Historical September 12 evidence remains separately labeled.
+The December integration merges [SDK master at 8e921661df31](https://github.com/paritytech/polkadot-sdk/commit/8e921661df31469380f2ac0142452c2bdad5425d)
+and pins a [compatible e-NOMT port](https://github.com/PolkadotDom/enomt/blob/c491ae70f74fa02071f96abeba6324ce0b1c66b7/NOMT_SYNC_2026-12-21.md)
+of [NOMT at 85a29344fe79](https://github.com/thrumdev/nomt/commit/85a29344fe79580c95e53ae4cae305cf28a349db).
+The [September results](test-evidence/consolidation-20260915/README.md) cover earlier sources.
+
+For public operation read the [Polkadot bulk coretime guide](scripts/enomt-parachain/PUBLIC-LAUNCH.md)
+and [runtime limits](templates/parachain/runtime/README.md) before reserving an ID.
+The public genesis exporter replaces the local keys. The [community trial](scripts/enomt-parachain/faucet/README.md#try-a-transfer)
+creates disposable accounts for TEST tokens, and the [verifier](scripts/enomt-parachain/verify-public.py)
+binds their state to a relay header. Never send DOT to this parachain.
 
 This is an experimental integration with restricted development runtimes.
 Successful local tests do not establish public-mainnet compatibility, an
@@ -111,8 +116,8 @@ both restart modes, source/binary consistency, and scoped network shutdown.
 Its evidence-validation regressions run with
 `python3 -B scripts/enomt-parachain/test-qualification.py`.
 
-The qualified environment is Ubuntu under WSL, using Rust 1.98.0, the
-`wasm32-unknown-unknown` target, and `rust-src`. Install a C/C++ toolchain, Clang,
+Use Linux or Ubuntu under WSL with Rust, the `wasm32v1-none` and
+`wasm32-unknown-unknown` targets, and `rust-src`. Install a C/C++ toolchain, Clang,
 LLVM, CMake, pkg-config, OpenSSL development headers, Protocol Buffers compiler,
 Python 3, and Git. The parachain evidence-binding tool also needs the system
 `libxxhash` and `libzstd` shared libraries. Native Linux is the intended execution
@@ -121,8 +126,8 @@ environment; native Windows node execution is not qualified by this work.
 After installing Rust through rustup, select the tested toolchain for this shell:
 
 ```sh
-rustup toolchain install 1.98.0 --profile minimal --component rust-src --target wasm32-unknown-unknown
-export RUSTUP_TOOLCHAIN=1.98.0
+rustup toolchain install 1.100.1 --profile minimal --component rust-src --target wasm32v1-none,wasm32-unknown-unknown
+export RUSTUP_TOOLCHAIN=1.100.1
 export CARGO_TARGET_DIR="$HOME/.cache/enomt-sdk/target"
 export CARGO_BUILD_JOBS=4
 ```
@@ -193,8 +198,11 @@ the two local relay validators is not a public-network light-client proof.
 Do not substitute an arbitrary runtime. Child storage, indexed event topics,
 and required range/prefix proof operations are outside the qualified contract.
 Unsupported operations fail closed and can abort execution or a node. The
-parachain has no general upgrade or session-rotation mechanism, and its incoming
-DMP/HRMP rejection path requires further liveness work before public deployment.
+parachain has fixed Aura keys and no general in-runtime upgrade mechanism. It
+checks and discards incoming DMP/HRMP payloads. Large mandatory messages can
+exceed the 256 KiB block cap. The optional one-shot relay manager unlock allows
+the manager to request code and head changes if successful. It can fail,
+potentially locking the registration reserve until relay governance intervenes.
 The standalone development Sudo key is publicly known. Keep the supplied
 development networks on loopback and never use their keys to protect real assets.
 

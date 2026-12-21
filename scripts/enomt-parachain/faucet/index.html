@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e-NOMT · Test token faucet</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <svg viewBox="0 0 56 56" width="48" height="48" aria-hidden="true">
+        <path d="M28 7v10L13 29v15m15-27 15 12v15M28 17v27" fill="none"
+              stroke="currentColor" stroke-width="3"/>
+        <path d="M22 2h12v12H22zM7 38h12v12H7zm15 0h12v12H22zm15 0h12v12H37z"
+              fill="currentColor"/>
+      </svg>
+      <span>e-NOMT / PARACHAIN</span>
+    </header>
+    <h1>Test token faucet</h1>
+    <p>Get <strong>1 UNIT</strong> to try transfers and remarks on the e-NOMT demo.
+      Test tokens have no monetary value.</p>
+    <form>
+      <label for="address">Your public wallet address</label>
+      <input id="address" autocomplete="off" spellcheck="false" required maxlength="48"
+             placeholder="5…" aria-describedby="hint" pattern="5[1-9A-HJ-NP-Za-km-z]{47}">
+      <small id="hint">Use a Substrate address with SS58 prefix 42.
+        Never enter a private key or recovery phrase.</small>
+      <button disabled>Request 1 UNIT <span aria-hidden="true">↗</span></button>
+      <small>One request per account and network every 24 hours.</small>
+    </form>
+    <p id="status" role="status" aria-live="polite">Loading faucet configuration…</p>
+    <section hidden id="receipt">
+      <h2>Transfer submitted</h2>
+      <p>The node accepted your transaction. Wait for finality before checking your balance.</p>
+      <dl>
+        <dt>Transaction hash</dt><dd id="hash"></dd>
+        <dt>Account storage key for a state proof</dt><dd id="key"></dd>
+      </dl>
+    </section>
+    <footer>
+      <h2>Check the network</h2>
+      <p>Match the genesis hash with the one published by the network operator.</p>
+      <dl>
+        <dt>Parachain genesis</dt><dd id="genesis"></dd>
+        <dt>Faucet address</dt><dd id="sender"></dd>
+      </dl>
+    </footer>
+  </main>
+</body>
+</html>

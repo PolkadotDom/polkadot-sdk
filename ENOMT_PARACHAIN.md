@@ -2,6 +2,11 @@
 
 # e-NOMT parachain
 
+**December update.** The historical description below predates the
+[version 2 runtime](templates/parachain/runtime/README.md), which authenticates and
+discards incoming messages. For the current chain use the [network tests](scripts/enomt-parachain/README.md)
+and [Polkadot operator guide](scripts/enomt-parachain/PUBLIC-LAUNCH.md).
+
 This checkout runs an e-NOMT parachain on an unmodified stock Polkadot relay
 chain. On 2026-09-11, the four-node WSL/Zombienet network `qualified-02` passed
 relay-finalized signed transfers, independent follower agreement, authenticated

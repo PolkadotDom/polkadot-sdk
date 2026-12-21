@@ -1,0 +1,32 @@
+[Unit]
+Description=e-NOMT limited JSON-RPC gateway
+Wants=enomt-follower.service
+After=enomt-follower.service
+
+[Service]
+User=enomt-gateway
+Group=enomt-gateway
+Type=exec
+Restart=on-failure
+RestartSec=20
+NoNewPrivileges=yes
+UMask=0077
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitCORE=0
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=256M
+TasksMax=64
+EnvironmentFile=/etc/enomt/public.env
+ExecStart=/usr/bin/python3 -IB /opt/enomt/gateway.py --genesis ${GENESIS_HASH}
+
+[Install]
+WantedBy=multi-user.target

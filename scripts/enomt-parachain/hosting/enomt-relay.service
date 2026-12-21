@@ -1,0 +1,33 @@
+[Unit]
+Description=Stock Polkadot relay full node for e-NOMT
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=enomt-relay
+Group=enomt-relay
+Type=exec
+Restart=on-failure
+RestartSec=20
+NoNewPrivileges=yes
+UMask=0077
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitCORE=0
+CapabilityBoundingSet=
+LimitNOFILE=65536
+TimeoutStopSec=180
+StateDirectoryMode=0700
+StateDirectory=enomt-relay
+ExecStart=/usr/local/bin/polkadot --chain polkadot \
+    --base-path /var/lib/enomt-relay --database paritydb --sync warp \
+    --state-pruning 1024 --blocks-pruning 2048 --listen-addr /ip4/0.0.0.0/tcp/30334 \
+    --rpc-port 9945 --rpc-methods safe --no-mdns --no-telemetry --no-prometheus
+
+[Install]
+WantedBy=multi-user.target

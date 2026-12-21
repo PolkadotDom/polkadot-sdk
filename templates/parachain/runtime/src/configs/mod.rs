@@ -3,17 +3,15 @@ use super::{
 	weights::{BlockExecutionWeight, ExtrinsicBaseWeight, RocksDbWeight},
 	AccountId, Aura, Balance, Balances, Block, ConsensusHook, Hash, Nonce, PalletInfo, Runtime,
 	RuntimeCall, RuntimeEvent, RuntimeFreezeReason, RuntimeHoldReason, RuntimeOrigin, RuntimeTask,
-	System, AVERAGE_ON_INITIALIZE_RATIO,
-	EXISTENTIAL_DEPOSIT, MAXIMUM_BLOCK_WEIGHT, MICRO_UNIT, NORMAL_DISPATCH_RATIO, SLOT_DURATION,
-	VERSION,
+	System, AVERAGE_ON_INITIALIZE_RATIO, EXISTENTIAL_DEPOSIT, MAXIMUM_BLOCK_WEIGHT, MICRO_UNIT,
+	NORMAL_DISPATCH_RATIO, SLOT_DURATION, VERSION,
 };
 use frame_support::{
 	derive_impl,
 	dispatch::DispatchClass,
 	parameter_types,
-	traits::{ConstBool, ConstU32, ConstU64, ConstU8, Contains, HandleMessage, VariantCountOf},
+	traits::{ConstBool, ConstU32, ConstU64, ConstU8, Contains},
 	weights::{ConstantMultiplier, Weight},
-	BoundedSlice,
 };
 use frame_system::limits::{BlockLength, BlockWeights};
 use polkadot_sdk::{staging_parachain_info as parachain_info, *};
@@ -26,13 +24,13 @@ impl Contains<RuntimeCall> for SupportedCalls {
 	fn contains(call: &RuntimeCall) -> bool {
 		matches!(
 			call,
-			RuntimeCall::System(frame_system::Call::remark { .. })
-				| RuntimeCall::Timestamp(pallet_timestamp::Call::set { .. })
-				| RuntimeCall::ParachainSystem(
+			RuntimeCall::System(frame_system::Call::remark { .. }) |
+				RuntimeCall::Timestamp(pallet_timestamp::Call::set { .. }) |
+				RuntimeCall::ParachainSystem(
 					cumulus_pallet_parachain_system::Call::set_validation_data { .. }
-				) | RuntimeCall::Balances(pallet_balances::Call::transfer_allow_death { .. })
-				| RuntimeCall::Balances(pallet_balances::Call::transfer_keep_alive { .. })
-				| RuntimeCall::Balances(pallet_balances::Call::transfer_all { .. })
+				) | RuntimeCall::Balances(pallet_balances::Call::transfer_allow_death { .. }) |
+				RuntimeCall::Balances(pallet_balances::Call::transfer_keep_alive { .. }) |
+				RuntimeCall::Balances(pallet_balances::Call::transfer_all { .. })
 		)
 	}
 }
@@ -40,20 +38,18 @@ impl Contains<RuntimeCall> for SupportedCalls {
 parameter_types! {
 	pub const Version: RuntimeVersion = VERSION;
 
-	// This part is copied from Substrate's `bin/node/runtime/src/lib.rs`.
-	//  The `RuntimeBlockLength` and `RuntimeBlockWeights` exist here because the
-	// `DeletionWeightLimit` and `DeletionQueueDepth` depend on those to parameterize
-	// the lazy contract deletion.
+	// Keep the demo block cap, including mandatory inherents.
 	pub RuntimeBlockLength: BlockLength = BlockLength::builder()
-		.max_length(256 * 1024)
-		.modify_max_length_for_class(DispatchClass::Normal, |m| {
-			*m = NORMAL_DISPATCH_RATIO * *m
-		})
+		.normal_ratio(256 * 1024, NORMAL_DISPATCH_RATIO)
 		.build();
 	pub RuntimeBlockWeights: BlockWeights = BlockWeights::builder()
 		.base_block(BlockExecutionWeight::get())
-		.for_class(DispatchClass::all(), |weights| { weights.base_extrinsic = ExtrinsicBaseWeight::get(); })
-		.for_class(DispatchClass::Normal, |weights| { weights.max_total = Some(NORMAL_DISPATCH_RATIO * MAXIMUM_BLOCK_WEIGHT); })
+		.for_class(DispatchClass::all(), |weights| {
+			weights.base_extrinsic = ExtrinsicBaseWeight::get();
+		})
+		.for_class(DispatchClass::Normal, |weights| {
+			weights.max_total = Some(NORMAL_DISPATCH_RATIO * MAXIMUM_BLOCK_WEIGHT);
+		})
 		.for_class(DispatchClass::Operational, |weights| {
 			weights.max_total = Some(MAXIMUM_BLOCK_WEIGHT);
 			weights.reserved = Some(MAXIMUM_BLOCK_WEIGHT - NORMAL_DISPATCH_RATIO * MAXIMUM_BLOCK_WEIGHT);
@@ -101,8 +97,6 @@ impl pallet_balances::Config for Runtime {
 	type ReserveIdentifier = [u8; 8];
 	type RuntimeHoldReason = RuntimeHoldReason;
 	type RuntimeFreezeReason = RuntimeFreezeReason;
-	type FreezeIdentifier = RuntimeFreezeReason;
-	type MaxFreezes = VariantCountOf<RuntimeFreezeReason>;
 	type DoneSlashHandler = ();
 }
 impl pallet_transaction_payment::Config for Runtime {
@@ -115,48 +109,26 @@ impl pallet_transaction_payment::Config for Runtime {
 	type WeightInfo = ();
 }
 
-/// This runtime has no message execution/queueing capability. Reject incoming
-/// messages instead of silently acknowledging unsupported XCM operations.
-pub struct RejectMessages;
-impl HandleMessage for RejectMessages {
-	type MaxMessageLen = ConstU32<{ u32::MAX }>;
-	fn handle_message(_: BoundedSlice<u8, Self::MaxMessageLen>) {
-		panic!("e-NOMT parachain does not support downward messages");
-	}
-	fn handle_messages<'a>(
-		mut messages: impl Iterator<Item = BoundedSlice<'a, u8, Self::MaxMessageLen>>,
-	) {
-		assert!(messages.next().is_none(), "e-NOMT parachain does not support downward messages");
-	}
-	fn sweep_queue() {}
-}
-impl cumulus_primitives_core::XcmpMessageHandler for RejectMessages {
-	fn handle_xcmp_messages<
-		'a,
-		I: Iterator<Item = (cumulus_primitives_core::ParaId, u32, &'a [u8])>,
-	>(
-		mut messages: I,
-		_: Weight,
-	) -> Weight {
-		assert!(messages.next().is_none(), "e-NOMT parachain does not support horizontal messages");
-		Weight::zero()
-	}
-}
 impl cumulus_pallet_parachain_system::Config for Runtime {
+	const USE_NOMT: bool = true;
 	type WeightInfo = ();
 	type RuntimeEvent = RuntimeEvent;
-	type OnSystemEvent = ();
+	type OnSystemEvent = crate::ManagerUnlock;
 	type SelfParaId = parachain_info::Pallet<Runtime>;
 	type OutboundXcmpMessageSource = ();
-	type DmpQueue = RejectMessages;
+	// ParachainSystem authenticates queue heads and advances the DMP count and HRMP
+	// watermark. The unit handlers discard payloads so a mandatory relay message cannot
+	// halt this demo simply by arriving. There is no XCM execution or asset recovery.
+	type DmpQueue = ();
 	type ReservedDmpWeight = ReservedMessageWeight;
-	type XcmpMessageHandler = RejectMessages;
+	type XcmpMessageHandler = ();
 	type ReservedXcmpWeight = ReservedMessageWeight;
 	type CheckAssociatedRelayNumber =
 		cumulus_pallet_parachain_system::RelayNumberMonotonicallyIncreases;
 	type ConsensusHook = ConsensusHook;
 	type RelayParentOffset = ConstU32<0>;
 	type SchedulingSignatureVerifier = ();
+	type ConsumptionRecordSource = ();
 }
 impl parachain_info::Config for Runtime {}
 impl cumulus_pallet_aura_ext::Config for Runtime {}

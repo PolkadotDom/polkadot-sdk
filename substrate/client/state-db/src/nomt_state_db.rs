@@ -65,8 +65,11 @@ mod tests {
 	fn init(nomt: &Nomt<Blake3Hasher>) -> (State, MemoryMeta) {
 		let mut meta = MemoryMeta::default();
 		let mut state = State::new(PruningMode::blocks_pruning(8), &meta, nomt).unwrap();
+		assert!(state.is_empty());
 		meta.commit(state.insert_block(&hash(0), 0, &hash(255), overlay(nomt, &[], 0)).unwrap());
+		assert!(!state.is_empty());
 		canonicalize(&mut state, &mut meta, nomt, 0);
+		assert!(!state.is_empty());
 		(state, meta)
 	}
 	fn canonicalize(state: &mut State, meta: &mut MemoryMeta, nomt: &Nomt<Blake3Hasher>, h: u8) {
@@ -517,6 +520,10 @@ impl<BlockHash: Hash, Key: Hash> StateDb<BlockHash, Key> {
 			.as_ref()
 			.map(|&(_, n)| LastCanonicalized::Block(n))
 			.unwrap_or(LastCanonicalized::None)
+	}
+
+	pub(super) fn is_empty(&self) -> bool {
+		self.last_canonicalized.is_none() && self.parents.is_empty()
 	}
 
 	pub(super) fn is_pruned(&self, hash: &BlockHash, number: u64) -> IsPruned {

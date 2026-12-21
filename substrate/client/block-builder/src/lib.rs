@@ -348,20 +348,30 @@ where
 		);
 
 		let state = self.call_api_at.state_at(self.parent_hash)?;
-		let backend = state.as_state_backend();
-		if self.call_api_at.backend_type() == BackendType::Nomt {
+		let nomt = if self.call_api_at.backend_type() == BackendType::Nomt {
+			let backend = state
+				.as_state_backend()
+				.ok_or_else(|| Error::Backend("Missing e-NOMT state backend".into()))?;
 			if let Some(recorder) = self.api.proof_recorder() {
 				// Keep recording if storage changes have to recompute an uncached root.
-				backend.inject_nomt_recorder(recorder.as_nomt_recorder());
+				let sp_state_machine::ProofRecorder::Nomt(recorder) = recorder else {
+					return Err(Error::Backend("Expected an e-NOMT proof recorder".into()));
+				};
+				backend.inject_nomt_recorder(recorder);
 			}
-		}
+			Some(backend)
+		} else {
+			None
+		};
 		let storage_changes = self
 			.api
 			.into_storage_changes(&state, self.parent_hash)
 			.map_err(sp_blockchain::Error::StorageChanges)?;
 		// Include finalization reads and all final write paths before the caller
 		// drains its recorder. Trie backends have no NOMT recorder to finalize.
-		backend.finalize_nomt_recorder();
+		if let Some(backend) = nomt {
+			backend.finalize_nomt_recorder();
+		}
 
 		Ok(BuiltBlock { block: <Block as BlockT>::new(header, self.extrinsics), storage_changes })
 	}
@@ -427,7 +437,10 @@ mod tests {
 			.build()
 			.unwrap();
 
-		let proof = storage_proof_recorder.drain_storage_proof();
+		let proof = storage_proof_recorder
+			.drain_storage_proof()
+			.trie_proof()
+			.expect("the test client uses trie proofs; qed");
 		let genesis_state_root = client.header(genesis_hash).unwrap().unwrap().state_root;
 
 		let backend =

@@ -11,6 +11,9 @@ pub mod apis;
 mod benchmarks;
 pub mod configs;
 mod genesis_config_presets;
+pub mod manager_unlock;
+#[cfg(test)]
+mod tests;
 mod weights;
 
 extern crate alloc;
@@ -158,7 +161,7 @@ pub const VERSION: RuntimeVersion = RuntimeVersion {
 	spec_name: alloc::borrow::Cow::Borrowed("enomt-parachain-runtime"),
 	impl_name: alloc::borrow::Cow::Borrowed("enomt-parachain-runtime"),
 	authoring_version: 1,
-	spec_version: 1,
+	spec_version: 2,
 	impl_version: 0,
 	apis: apis::RUNTIME_API_VERSIONS,
 	transaction_version: 1,
@@ -258,6 +261,8 @@ mod runtime {
 	pub type Timestamp = pallet_timestamp;
 	#[runtime::pallet_index(3)]
 	pub type ParachainInfo = parachain_info;
+	#[runtime::pallet_index(4)]
+	pub type ManagerUnlock = manager_unlock;
 
 	// Monetary stuff.
 	#[runtime::pallet_index(10)]

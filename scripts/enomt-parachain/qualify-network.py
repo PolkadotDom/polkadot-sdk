@@ -16,6 +16,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 
@@ -26,6 +27,7 @@ PORTS = (9945, 9946, 9950, 9951, 30341, 30342, 30343, 30344)
 PVF_CHECKS = {"actual exported candidate validates", "validated head equals exported head",
               "canonical reconstruction validates"}
 PVF_REJECTIONS = {"omitted present value", "false absence", "forged value",
+                  "trie proof substituted for NOMT witness",
                   "unsupported proof version", "wrong parent state root with valid linkage and Aura seal",
                   "wrong relay storage root", "forged post-state root with valid Aura seal",
                   "truncated witness", "missing Aura seal", "corrupt Aura signature", "duplicate Aura seal"}
@@ -54,9 +56,9 @@ def validate_pvf(result, binding):
     require(len(result.get("checks", [])) == 3 and set(result["checks"]) == PVF_CHECKS,
             "PVF positive checks differ from the three required cases")
     rejections = result.get("rejections", [])
-    require(result.get("expected_rejections") == 11 and len(rejections) == 11
+    require(result.get("expected_rejections") == len(PVF_REJECTIONS) == len(rejections)
             and {item.get("case") for item in rejections} == PVF_REJECTIONS,
-            "PVF replay must reject all eleven distinct mutations")
+            "PVF replay must reject all twelve distinct mutations")
     for actual, expected in (("candidate_hash", "candidate_hash"),
                              ("candidate_number", "candidate_number"),
                              ("runtime_wasm_blake2_256", "registered_code_blake2_256"),
@@ -99,6 +101,27 @@ def wait_ready(process, run, timeout):
     raise TimeoutError("Network readiness timed out: " + last_error)
 
 
+def wait_for_community_head(local, binary, height, timeout):
+    """Wait until both validators finalize a relay block covering the second transfer."""
+    key = subprocess.check_output([binary / "enomt-para-tx", "relay-head-key"], text=True).strip()
+
+    def anchor():
+        heights = []
+        for port in (9945, 9946):
+            finalized = local.rpc(port, "chain_getFinalizedHead")
+            heights.append(int(local.rpc(port, "chain_getHeader", [finalized])["number"], 16))
+        block = local.rpc(9945, "chain_getBlockHash", [min(heights)])
+        require(block == local.rpc(9946, "chain_getBlockHash", [min(heights)]),
+                "Relay validators disagree on the finalized anchor")
+        raw = bytes.fromhex(local.rpc(9945, "state_getStorage", [key, block])[2:])
+        length, offset = local.compact(raw)
+        require(len(raw) == offset + length and length >= 98, "Invalid relay HeadData")
+        number, _ = local.compact(raw, offset + 32)
+        return block if number >= height else None
+
+    return local.wait_for("both relays finalize the community transfer", anchor, timeout)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin-dir", type=Path, required=True)
@@ -132,6 +155,11 @@ def main():
         ("pvf-bind", script("bind-pvf-inputs.py", "--run", run, "--bin-dir", binary, "--out", output / "pvf-inputs", "--block", 2)),
         ("pvf-replay", [str(binary / "enomt-pvf-check"), str(output / "pvf-inputs/registered-validation.wasm"),
                         str(output / "pvf-inputs/candidate-2.pov"), str(output / "pvf-result.json")]),
+        ("faucet", script("faucet/smoke.py", "--signer", binary / "enomt-para-tx",
+                          "--rpc-port", 8790, "--community", "--timeout", args.timeout)),
+        ("community", script("verify-public.py", "--bin-dir", binary, "--out", output / "community",
+                             "--rpc", "http://127.0.0.1:8790", "--para-id", 1000,
+                             "--relay", "http://127.0.0.1:9945", "--relay", "http://127.0.0.1:9946")),
         ("restart-clean", script("restart-network.py", "--run", run, "--bin-dir", binary, "--mode", "clean", "--timeout", args.timeout)),
         ("restart-kill", script("restart-network.py", "--run", run, "--bin-dir", binary, "--mode", "kill", "--timeout", args.timeout)),
         ("process-after", script("verify-processes.py", "--run", run, "--bin-dir", binary, "--out", output / "process-after.json")),
@@ -142,7 +170,8 @@ def main():
             "timeout_per_wait_seconds": args.timeout, "environment": {"ENOMT_PARA_BIN_DIR": str(binary)},
             "commands": [{"name": name, "argv": command} for name, command in commands],
             "required_results": {"sandbox_checks": 4, "cli_guards": 4, "network_checks": 14,
-                                 "pvf_positive": 3, "pvf_rejections": 11, "restart_modes": ["clean", "kill"]}}
+                                 "pvf_positive": 3, "pvf_rejections": len(PVF_REJECTIONS),
+                                 "live_faucet_and_relay_proofs": True, "restart_modes": ["clean", "kill"]}}
     if args.plan:
         print(json.dumps(plan, indent=2))
         return
@@ -155,7 +184,7 @@ def main():
     environment = {**os.environ, "ENOMT_PARA_BIN_DIR": str(binary), "PYTHONDONTWRITEBYTECODE": "1"}
     result = {"passed": False, "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
               "plan": plan, "steps": [], "checks": [], "cleanup": {"passed": False, "attempted": False}}
-    launcher, launcher_log = None, None
+    launcher, launcher_log, gateway = None, None, None
     stop = module("qualify_stop", "stop-network.py")
 
     def save():
@@ -194,7 +223,7 @@ def main():
     save()
     try:
         # Refuse to start against another network's listeners, rather than testing or stopping it.
-        for port in PORTS:
+        for port in (*PORTS, 8790):
             with socket.socket() as listener:
                 listener.bind(("127.0.0.1", port))
         record_check("all fixed loopback ports were free before launch")
@@ -213,6 +242,23 @@ def main():
                 result["launcher_identity"] = identity
                 record_check("owned Zombienet launcher and four RPC endpoints are ready")
                 continue
+            if name == "faucet":
+                gateway = module("gateway", "hosting/gateway.py").serve()
+                worker = threading.Thread(target=gateway.serve_forever, daemon=True)
+                worker.start()
+            if name == "community":
+                # Verify the funded account independently from the collator's RPC responses.
+                faucet = load(logs / "faucet.log")
+                recipient = faucet["transfer"]
+                binding = load(output / "pvf-inputs/binding.json")
+                local = module("local_network", "verify-network.py")
+                anchor = wait_for_community_head(local, binary, recipient["height"], args.timeout)
+                command = command + [
+                    "--account", recipient["account"], "--genesis", faucet["genesis"],
+                    "--min-height", str(recipient["height"]), "--anchor", anchor,
+                    "--code-hash", binding["registered_code_blake2_256"],
+                    "--relay-genesis", local.rpc(9945, "chain_getBlockHash", [0]),
+                ]
             execute(name, command)
             if name == "sandbox":
                 data = load(output / "sandbox/sandbox-result.json")
@@ -233,6 +279,19 @@ def main():
                 require(data.get("passed") is True and data.get("candidate_number") == 2, "Finalized candidate input binding failed")
             elif name == "pvf-replay":
                 validate_pvf(load(output / "pvf-result.json"), load(output / "pvf-inputs/binding.json"))
+            elif name == "faucet":
+                data = load(logs / "faucet.log")
+                require(all(data.get(k) is True for k in ("passed", "proofVerified", "duplicateRejected"))
+                        and data["freeBaseUnits"] == "1000000000000", "Faucet claim or proof failed")
+                transfer = data["transfer"]
+                require(transfer["proofVerified"] is True and transfer["freeBaseUnits"] == "100000000000"
+                        and int(transfer["feeBaseUnits"]) > 0, "Test account transfer or proof failed")
+            elif name == "community":
+                data = load(output / "community/result.json")
+                require(data["passed"] is True and data["wrong_root_and_value_rejected"] is True
+                        and data["account"] == recipient["account"]
+                        and data["free_base_units"] == recipient["freeBaseUnits"],
+                        "Relay-anchored account proof differs from faucet receipt")
             elif name.startswith("restart-"):
                 matches = list(run.glob(name + "-*/restart-result.json"))
                 require(len(matches) == 1 and load(matches[0]).get("passed") is True,
@@ -250,6 +309,10 @@ def main():
         # Avoid a second terminal signal skipping the bounded scoped cleanup.
         for sig in previous_signals:
             signal.signal(sig, signal.SIG_IGN)
+        if gateway is not None:
+            gateway.shutdown()
+            gateway.server_close()
+            worker.join(timeout=5)
         try:
             if launcher is not None:
                 result["cleanup"]["attempted"] = True
