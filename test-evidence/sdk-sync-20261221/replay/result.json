@@ -1,0 +1,19 @@
+{
+  "source": "/mnt/wsl/enomt-dec/solo1/blocks.jsonl",
+  "blocks": 21,
+  "checks": [
+    "fixture changes only state root and Aura seal",
+    "valid prefix imports through full execution",
+    "invalid state-root import exits normally with failure",
+    "failure specifically identifies computed state-root mismatch",
+    "original final block imports after rejection",
+    "replayed best hash equals exported final block",
+    "persisted final header equals source",
+    "rejected header is absent from persisted chain",
+    "replayed account state is readable",
+    "replayed state authenticates against original header root"
+  ],
+  "passed": true,
+  "final_hash": "0xa56971f8e8d93517ef4f7f7bd8f2975d17bf1c39211c0569cfb693496b9a41b1",
+  "state_root": "0x051f436c5a26402dfc1b4a434e24e2b15bfc27f5d8377090f94115d6c16c4aad"
+}

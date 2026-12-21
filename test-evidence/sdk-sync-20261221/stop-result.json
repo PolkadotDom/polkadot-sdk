@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "run": "/mnt/wsl/enomt-dec/net4/run",
+  "launcher": {
+    "pid": 352773,
+    "start_ticks": "955838",
+    "exe": "/mnt/wsl/enomt-dec/new-tools/bin/zombienet",
+    "argv_hash": "c63a1556533bfa3611c2cd1a1231b07468c165a930d59e7c83f9e811c0c161ad"
+  }
+}

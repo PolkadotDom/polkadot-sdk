@@ -1,0 +1,16 @@
+
+running 11 tests
+test reconnecting_ws_client::test::failover_does_not_wait_for_requests_on_previous_connection ... ok
+test reconnecting_ws_client::test::preferred_height_is_checked_after_subscription_setup ... ok
+test reconnecting_ws_client::test::connection_retry_logic ... ok
+test reconnecting_ws_client::test::request_on_dead_active_server_is_retried_on_next ... ok
+test reconnecting_ws_client::test::stale_failure_after_switch_back_keeps_preferred_server ... ok
+test reconnecting_ws_client::test::stale_preferred_candidate_does_not_skip_remaining_candidates ... ok
+test reconnecting_ws_client::test::switch_publishes_latest_buffered_best_head_and_preserves_later_reorgs ... ok
+test reconnecting_ws_client::test::switches_back_only_after_preferred_server_caught_up ... ok
+test reconnecting_ws_client::test::url_to_string_works ... ok
+test rpc_client::stock_relay_read_proof_wire_format_is_preserved ... ok
+test reconnecting_ws_client::test::preferred_server_without_initial_head_times_out ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.47s
+

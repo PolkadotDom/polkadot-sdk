@@ -1,0 +1,8 @@
+
+running 3 tests
+test cli::tests::accepts_interactive_aura_insert ... ok
+test cli::tests::accepts_current_and_zombienet_chain_spec_exports ... ok
+test cli::tests::keeps_relay_database_separate_from_collator ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

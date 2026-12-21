@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "genesis": "0x2583add6713d6196faedf3a7d66d4186d52f65fb3e67f466bc3efa63817d57cd",
+  "account": "5DyAGkvdfve2e9wXDDNfxCQ3666efLj9wfmwJZC9yZdav5Ck",
+  "hash": "0x96dab1e533452d722f02a3df484c95d90548a0577486959ca15b2ce52f9c60bf",
+  "duplicateRejected": true,
+  "finalizedHeight": 84,
+  "block": "0x49eec37047a156ebf812ee270d175fe5a100ce093862d208eb3db28793fa2d36",
+  "height": 84,
+  "stateRoot": "0x3b2ddcd97e388a5383334382b4333fe96af27cf76bbdae69cf0901ab1ab4d4f0",
+  "freeBaseUnits": "1000000000000",
+  "proofVerified": true,
+  "transfer": {
+    "genesis": "0x2583add6713d6196faedf3a7d66d4186d52f65fb3e67f466bc3efa63817d57cd",
+    "hash": "0x3b94cc130e450010ad03972f0d15b63b2b12ecbf6ad3d609243a47a4faf7e986",
+    "account": "5CJqu6eibmyxKwrmG296ZC7DtQ8JY99euUGvMNTvAK71MD9T",
+    "height": 86,
+    "block": "0x084487ca5dee2a76372d2033ab09fe6954ab1f1a80f5cc88a13e8c3bc9baf714",
+    "stateRoot": "0x19b40642dc7cfbd67834725c1515beffd1b9f3376930fb0cfd4e45a6c2b05f46",
+    "proofVerified": true,
+    "sender": "5DyAGkvdfve2e9wXDDNfxCQ3666efLj9wfmwJZC9yZdav5Ck",
+    "senderFreeBaseUnits": "898528853570",
+    "freeBaseUnits": "100000000000",
+    "estimatedFeeBaseUnits": "1471146430",
+    "feeBaseUnits": "1471146430"
+  }
+}

@@ -9,6 +9,8 @@ standard database, protocol, and PVF host functions.
 The December integration merges [SDK master at b4b6f2deec85](https://github.com/paritytech/polkadot-sdk/commit/b4b6f2deec8548e3a6c47430e88f8476bbb33e95)
 and pins a [compatible e-NOMT port](https://github.com/PolkadotDom/enomt/blob/be7e9cec196cfab378f7993ec453d1f872faad09/NOMT_SYNC_2026-12-21.md)
 of [NOMT at 85a29344fe79](https://github.com/thrumdev/nomt/commit/85a29344fe79580c95e53ae4cae305cf28a349db).
+See the [December test evidence and offline replay](test-evidence/sdk-sync-20261221/README.md)
+and the [database compatibility and I/O results](https://github.com/PolkadotDom/enomt/tree/0583b74af6fd04abfeab9d6ba830c81519ad97f0/test-evidence/estimation-20261221).
 The [September results](test-evidence/consolidation-20260915/README.md) cover earlier sources.
 
 For public operation read the [Polkadot bulk coretime guide](scripts/enomt-parachain/PUBLIC-LAUNCH.md)
@@ -219,6 +221,8 @@ Polkadot mainnet runtime, scheduling configuration, or validator limits.
 Read the scope and source revisions in each result before comparing it with a
 new checkout:
 
+- [December 21 qualification and proof replay](test-evidence/sdk-sync-20261221/README.md)
+  includes the 548 SDK test passes, live network checks and signed transfer evidence.
 - [Standalone upstream qualification, September 12](UPSTREAM_SYNC_SOLO_2026-09-12.md):
   64 SDK tests, a Wasm-enabled build, 30 smoke checks, and 10 fresh-database replay
   checks. Native database qualification passed 268 unique tests with one existing

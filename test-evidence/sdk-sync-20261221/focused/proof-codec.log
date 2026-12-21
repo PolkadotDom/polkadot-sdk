@@ -1,0 +1,28 @@
+
+running 23 tests
+test parachain_block_data::tests::decoding_encoding_v0_works ... ok
+test parachain_block_data::tests::decoding_encoding_v2_works ... ok
+test parachain_block_data::tests::decoding_encoding_v3_works ... ok
+test parachain_block_data::tests::decoding_encoding_v1_works ... ok
+test parachain_block_data::tests::nomt_v1_roundtrip_is_distinct_from_speculative_messaging ... ok
+test parachain_block_data::tests::v2_as_v0_works_with_single_block ... ok
+test parachain_block_data::tests::v2_into_inner_drops_scheduling_proof ... ok
+test parachain_block_data::tests::v2_scheduling_proof_accessor_returns_none_for_v0_v1 ... ok
+test signals::tests::all_idle_bundle_emits_nothing ... ok
+test signals::tests::both_paths_reject_invalid_block_signals ... ok
+test signals::tests::error_messages_are_stable ... ok
+test signals::tests::failed_synthesis_is_rejected ... ok
+test signals::tests::invalid_digest_anywhere_rejects_the_bundle ... ok
+test signals::tests::provides_alone_has_a_separator ... ok
+test signals::tests::provides_is_the_bundles_last_streams_root_digest ... ok
+test signals::tests::scheduling_order_is_preserved_with_or_without_an_override ... ok
+test signals::tests::signed_override_emits_an_empty_peer ... ok
+test parachain_block_data::tests::decoding_v0_respects_resource_limits ... ok
+test signals::tests::signed_override_takes_every_value_from_the_payload ... ok
+test signals::tests::split_at_separator_drops_later_separators ... ok
+test signals::tests::synthesized_requires_matches_the_committed_root ... ok
+test signals::tests::tail_has_one_separator_and_canonical_order ... ok
+test signals::tests::signed_override_replaces_only_emitted_scheduling_signals ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -1,0 +1,30 @@
+TAP version 13
+# Subtest: receipt uses the submitted address and leaves network pins to the verifier
+ok 1 - receipt uses the submitted address and leaves network pins to the verifier
+  ---
+  duration_ms: 16.549488
+  ...
+# Subtest: guide links use the SDK fork and clipboard failures select text
+ok 2 - guide links use the SDK fork and clipboard failures select text
+  ---
+  duration_ms: 5.935914
+  ...
+# Subtest: an invalid address cannot become a shell argument or trigger a claim
+ok 3 - an invalid address cannot become a shell argument or trigger a claim
+  ---
+  duration_ms: 3.186947
+  ...
+# Subtest: rejection and ambiguous success never show a receipt
+ok 4 - rejection and ambiguous success never show a receipt
+  ---
+  duration_ms: 6.243726
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132.040581

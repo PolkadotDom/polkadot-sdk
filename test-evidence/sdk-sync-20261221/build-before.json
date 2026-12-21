@@ -1,0 +1,35 @@
+{
+  "created_utc": "2026-12-21T15:17:54Z",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "repositories": [
+    {
+      "directory": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk",
+      "commit": "961b3530ff998146c84ebe14e02ae6e2474d1ed2",
+      "branch": "enomt-integration",
+      "index_tree": "33ab1a667c55457942020b544b7f085e37896d34",
+      "merge_parents": [],
+      "changed_files_sha256": {}
+    },
+    {
+      "directory": "/home/dom/.cache/enomt-dec/sources/enomt",
+      "commit": "be7e9cec196cfab378f7993ec453d1f872faad09",
+      "branch": "enomt-integration",
+      "index_tree": "bc3f975c5a800ebbc5efcca85a44c264ddb1ee36",
+      "merge_parents": [],
+      "changed_files_sha256": {}
+    }
+  ],
+  "binaries_sha256": {
+    "zombienet": "07f793dfabd012d7908581f9ff558e9a59a8eaf0d2a283a3831ce2fad0c8bbee",
+    "polkadot": "5a37c2fd8f5183a1ce450dd972622d1eefe0d2424c86e2cfc42a84f5c7751df8",
+    "polkadot-prepare-worker": "66f7e93a9556e2c97c00fa8aedbbba3baa50a9027024d3059b693b03821170d4",
+    "polkadot-execute-worker": "c13404c56157f68a1c544dfe556e0e92affb597ab664237df41f590d57cd507c",
+    "parachain-template-node": "8e5b14d155672e33e5420d198249a3bdb0f6578301fbb02cf17960ed247ebe9b",
+    "enomt-para-tx": "dca4a5fb8c2a94544ec0e7147efab65639c427301a57856ac484381cfa3f4575",
+    "enomt-pvf-check": "c40b6e6e618fb44b19cf9f1470c9033e155bdb459dcc3e06d9149c16352ca8c5",
+    "enomt-para-proof": "66ab7440707b9a0a1d59f1252ac1c9f0cf974a0b2f6d79e28acc663098f09a2f",
+    "enomt-relay-proof": "0847eca83796471210454dcc1a20fc427effa710c400823797f0e8d7a5dd2ae1"
+  },
+  "cargo_lock_sha256": "a1040ad7e8cb84c1c6ff3d581df70992649de1f18777e412de06e4b695ec0f54"
+}

@@ -1,0 +1,85 @@
+
+running 74 tests
+test author::tests::author_has_key ... ok
+test author::tests::author_should_insert_key ... ok
+test author::tests::author_has_session_keys ... ok
+test author::tests::author_should_return_pending_extrinsics ... ok
+test author::tests::author_should_remove_extrinsics ... ok
+test author::tests::author_should_return_watch_validation_error ... ok
+test author::tests::author_should_rotate_keys ... ok
+test author::tests::author_submit_transaction_should_not_cause_error ... ok
+test author::tests::author_should_watch_extrinsic ... ok
+test chain::tests::should_notify_about_best_block ... ok
+test chain::tests::should_notify_about_finalized_block ... ok
+test chain::tests::should_notify_about_latest_block ... ok
+test chain::tests::should_return_a_block ... ok
+test chain::tests::should_return_block_hash ... ok
+test chain::tests::should_return_finalized_hash ... ok
+test chain::tests::should_return_header ... ok
+test dev::tests::block_stats_work ... ok
+test offchain::tests::local_storage_should_work ... ok
+test offchain::tests::offchain_calls_considered_unsafe ... ok
+test state::tests::call_recorded_denied_when_unsafe ... ok
+test dev::tests::deny_unsafe_works ... ok
+test state::tests::call_recorded_is_unsupported_without_recorder ... ok
+test state::tests::call_recorded_reports_dispatch_failures_as_client_errors ... ok
+test state::tests::concrete_storage_subscriptions_are_rpc_safe ... ok
+test state::tests::child_storage_entries_limits_response_size ... ok
+test state::tests::query_storage_limits_response_size ... ok
+test state::tests::get_keys_is_rpc_unsafe ... ok
+test state::tests::read_proof_wire_formats_and_nomt_response_limit ... ok
+test state::tests::should_call_contract ... ok
+test state::tests::should_deserialize_storage_key ... ok
+test state::tests::read_proof_limits_response_size ... ok
+test state::tests::should_notify_on_runtime_version_initially ... ok
+test state::tests::should_notify_about_storage_changes ... ok
+test state::tests::should_return_child_storage ... ok
+test state::tests::should_return_child_storage_entries ... ok
+test state::tests::should_query_storage ... ok
+test state::tests::should_return_storage ... ok
+test state::tests::should_return_runtime_version ... ok
+test state::tests::should_return_storage_entries ... ok
+test state::tests::should_send_initial_storage_changes_and_notifications ... ok
+test state::tests::subscribe_storage_deduplicates_initial_keys ... ok
+test state::tests::subscribe_storage_limits_initial_notification_size ... ok
+test state::utils::tests::spawn_blocking_with_timeout_works ... ok
+test statement::tests::send_in_chunks_boundary_exact_fit ... ok
+test statement::tests::send_in_chunks_empty_input ... ok
+test statement::tests::send_in_chunks_multiple_small_statements_fit_in_one_chunk ... ok
+test statement::tests::send_in_chunks_oversized_statement_between_normal_ones ... ok
+test statement::tests::send_in_chunks_oversized_statement_is_skipped ... ok
+test statement::tests::send_in_chunks_single_small_statement ... ok
+test statement::tests::send_in_chunks_splits_large_statements ... ok
+test state::tests::wildcard_storage_subscriptions_are_rpc_unsafe ... ok
+test statement::tests::subscribe_rejects_more_than_4_topics_in_match_all ... ok
+test statement::tests::subscribe_works ... ok
+test system::tests::system_chain_works ... ok
+test system::tests::system_health ... ok
+test system::tests::system_local_listen_addresses_works ... ok
+test system::tests::system_local_peer_id_works ... ok
+test system::tests::system_name_works ... ok
+test system::tests::system_network_add_reserved ... ok
+test system::tests::system_network_remove_reserved ... ok
+test system::tests::system_network_reserved_peers ... ok
+test system::tests::system_network_state ... ok
+test system::tests::system_node_roles ... ok
+test system::tests::system_peers ... ok
+test system::tests::system_properties_works ... ok
+test system::tests::system_sync_state ... ok
+test system::tests::system_type_works ... ok
+test system::tests::system_version_works ... ok
+
+running 1 test
+test system::tests::test_add_reset_log_filter ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 73 filtered out; finished in 0.21s
+
+test system::tests::test_add_reset_log_filter ... ok
+test utils::tests::pipe_from_stream_with_bounded_vec ... ok
+test utils::tests::pipe_from_stream_works ... ok
+test utils::tests::subscription_is_dropped_when_stream_is_empty ... ok
+test statement::tests::subscribe_works_with_raw_json ... ok
+test utils::tests::subscription_replace_old_messages ... ok
+
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 370.13s
+

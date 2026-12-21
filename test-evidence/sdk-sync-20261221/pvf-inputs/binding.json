@@ -1,0 +1,121 @@
+{
+  "passed": true,
+  "created_utc": "2026-12-21T15:22:18Z",
+  "relay_anchor": {
+    "hash": "0x355e486c2ed0bdf0f3dbe3e9790ae5ad1e950fe740283f79921bd3b06e62d1ab",
+    "number": 26
+  },
+  "relay_committed_parachain_hash": "0x68bf32304e9246db3217cbe48dd4801867366c67f81d050b16e5705b26367ac8",
+  "candidate_hash": "0x5231fc8a46e9bd02cc25a829c5ac6d529cdcec198f475be115624a7deba1c23e",
+  "candidate_number": 2,
+  "ancestry": [
+    {
+      "hash": "0x68bf32304e9246db3217cbe48dd4801867366c67f81d050b16e5705b26367ac8",
+      "header": {
+        "parentHash": "0xf98c93f1815758088c478d3de6a164e02678eabb42f7f709ad136a1ad8ceaaa8",
+        "number": "0x6",
+        "stateRoot": "0x03c3fbd65e326a580335e69e8d3e61a25d754a3e146dc42a90dbff32cae6c234",
+        "extrinsicsRoot": "0x43206088b0285d6a9abef3921491289bdfe1385a82e2967ca8a1d73f2e949b3e",
+        "digest": {
+          "logs": [
+            "0x0661757261200236dc1100000000",
+            "0x0452505352847ddeebd427a99644d70ae9905c1e0ba0d5c41da944e615198cf7102c06cd9abb60",
+            "0x056175726101016e7eab89a80bf3be238039561d6a0aaa0a893268c2227483ea9cd9d37a1924406e2de7464af2efb39f51691326f60322889c496820a439420e741309051ac286"
+          ]
+        }
+      }
+    },
+    {
+      "hash": "0xf98c93f1815758088c478d3de6a164e02678eabb42f7f709ad136a1ad8ceaaa8",
+      "header": {
+        "parentHash": "0xe82a9cbd654f3b31095f89425e90b3e55411046c2ac26a1e49dad2de64cbfbfe",
+        "number": "0x5",
+        "stateRoot": "0x2dce4c771640bde8aa5c212828dfab3057260e2bb30c45442f17502b9f113093",
+        "extrinsicsRoot": "0xfeb2bbed465bb73a3600ccd766743dfcb1e539782c02fda829dcda3b5bd36924",
+        "digest": {
+          "logs": [
+            "0x066175726120ff35dc1100000000",
+            "0x04525053528476e20bcbdd719237f123212b314a194157787eccad6137d1b4fb35f27b73d81354",
+            "0x05617572610101ece5bbd5e79078c15c683dd8b09fc0a0bf166d11af60346307d15c50aa75e97b7b4ba50dd11c661e736f73c847a9083452e24604c8b02b6c8c291fec448ef98f"
+          ]
+        }
+      }
+    },
+    {
+      "hash": "0xe82a9cbd654f3b31095f89425e90b3e55411046c2ac26a1e49dad2de64cbfbfe",
+      "header": {
+        "parentHash": "0x6204e863284567b1bf3a05f441067c55310be27b6a6fdb0bfd558b9b8261731b",
+        "number": "0x4",
+        "stateRoot": "0x0405be4a3c4c705d1b2cea1b98610dccc402bb7bd742cedfa86f9ed4e1f5a918",
+        "extrinsicsRoot": "0xd426e50f45e3b272e7ccb1a072eebeca11d918370f2f0efa51796e33abc71531",
+        "digest": {
+          "logs": [
+            "0x066175726120fc35dc1100000000",
+            "0x04525053528476dc7c0324c8ab3f2c95fe3920d5ece6b4666eb24ea8feffb94785097fc6e37148",
+            "0x0561757261010120148414fe922f457c2a00ea298deb98e443d9bafd07b5fa701ba118edb8a019689a069dc093f969759049551cd866802bdea299692ec5b6ff756585aae89b89"
+          ]
+        }
+      }
+    },
+    {
+      "hash": "0x6204e863284567b1bf3a05f441067c55310be27b6a6fdb0bfd558b9b8261731b",
+      "header": {
+        "parentHash": "0x5231fc8a46e9bd02cc25a829c5ac6d529cdcec198f475be115624a7deba1c23e",
+        "number": "0x3",
+        "stateRoot": "0x30c89e562dab5cc6a4cf10a16a62f38f721f233638dd74f3025b11f0182c76de",
+        "extrinsicsRoot": "0xfdc63317f9c9e4f5e08a68607377e83cbef9064fdf5358d93755ea83e4395fdf",
+        "digest": {
+          "logs": [
+            "0x066175726120fa35dc1100000000",
+            "0x04525053528443aeb82d7db3dcd936aed4a052f495d54b9072011d252925ee894693b3aff9ef40",
+            "0x05617572610101ac1183a00db9ad76cd477d07aa190e176c73718dbcae5e9d5d77e97ccf0d2e1e0de0c2fab90fb9e15ee79f0aec3e621ef2f02af3ba6601a333a8b0ef57ef7a84"
+          ]
+        }
+      }
+    },
+    {
+      "hash": "0x5231fc8a46e9bd02cc25a829c5ac6d529cdcec198f475be115624a7deba1c23e",
+      "header": {
+        "parentHash": "0x8237a0e5483ad871ed3b16b3991267cfb427b82277f1cb8895b9f12198a2f575",
+        "number": "0x2",
+        "stateRoot": "0x187d62380f49f9f521252316321197327abd0c064aca74184ee85fd1e5ae3702",
+        "extrinsicsRoot": "0x7d61330607f63d2ec1678bcac29b831bf3d9e1cb20559e92b13ec0b15b470ccc",
+        "digest": {
+          "logs": [
+            "0x066175726120f835dc1100000000",
+            "0x04525053528420cd2b64fea3c3debcd18cfbbc7e93db26b342e79f826f497b8a2c538224e2e338",
+            "0x056175726101018c26d73ae7407a31389c30bf70fb0c404c05f64f357d291fce5b5fe40a443051085f4cd717aad12dfc33e966d6a3c78b2f3f586f6df756b5702983d343a1bd89"
+          ]
+        }
+      }
+    }
+  ],
+  "storage_keys": {
+    "head": "0xcd710b30bd2eab0352ddcc26417aa1941b3c252fcb29d88eff4f3de5de4476c3b6ff6f7d467b87a9e8030000",
+    "code_hash": "0xcd710b30bd2eab0352ddcc26417aa194e2d1c22ba0a888147714a3487bd51c63b6ff6f7d467b87a9e8030000",
+    "code": "0xcd710b30bd2eab0352ddcc26417aa194383e6dcb39e0be0a2e6aeb8b94951ab62f9b25a074da7b6c78af8f32566bb6666da7870b88f3d3c3fe0f25cde3421e83"
+  },
+  "registered_code_blake2_256": "0x2f9b25a074da7b6c78af8f32566bb6666da7870b88f3d3c3fe0f25cde3421e83",
+  "registered_code_bytes": 2778246,
+  "registered_code_sha256": "834966edb3caa846af6089066126a94d2960d0b896e3bf7bdc2f8ac1fd83c5eb",
+  "genesis_export": "/mnt/wsl/enomt-dec/net4/run/network/1000/genesis-wasm",
+  "genesis_export_sha256": "83893318c9a55e6d41697c1a333db35b46424ca46e74add3a3f70dce134cefb7",
+  "genesis_code_matches": true,
+  "exported_pov_source": "/mnt/wsl/enomt-dec/net4/run/povs/0x5231fc8a46e9bd02cc25a829c5ac6d529cdcec198f475be115624a7deba1c23e_2.pov",
+  "exported_pov_sha256": "d5e9ebbb9127a850f0a3579fa38a806ea9f46379876efc537283750c650911a5",
+  "exported_pov_blake2_256": "0xc40ee0cf1f28487067c05d122b0579e271e554c156dc31d21fe3c7639493792b",
+  "pov_header_matches_finalized_candidate": true,
+  "pvd_relay_parent": {
+    "number": 14,
+    "hash": "0x95d199f25f992bc809c7f6104c663ca6efa68c8a231627c7059170d0c235e356",
+    "state_root": "0x20cd2b64fea3c3debcd18cfbbc7e93db26b342e79f826f497b8a2c538224e2e3",
+    "max_pov_size": 10485760
+  },
+  "full_pvd_matches_both_relay_runtime_apis": true,
+  "validation_code_matches_candidate_relay_parent": true,
+  "runtime_api_assumption": "Included (codec index 0)",
+  "encoded_pov_bytes": 7479,
+  "wasm_file": "registered-validation.wasm",
+  "pov_file": "candidate-2.pov",
+  "scope": "Input binding via matching local finalized RPC and header ancestry; full PoV/witness validity requires enomt-pvf-check. No independent relay finality proof is claimed."
+}

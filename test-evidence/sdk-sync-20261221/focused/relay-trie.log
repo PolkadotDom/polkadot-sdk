@@ -1,0 +1,8 @@
+
+running 3 tests
+test tests::authenticates_polkadot_asset_hub_head ... ok
+test tests::authenticates_real_relay_values_and_rejects_mismatches ... ok
+test tests::balances_key_binds_the_full_account ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

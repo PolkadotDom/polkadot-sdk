@@ -1,0 +1,19 @@
+
+running 14 tests
+test __construct_runtime_integrity_test::runtime_integrity_tests ... ok
+test test_genesis_config_builds ... ok
+test tests::altered_downward_message_still_invalidates_the_block - should panic ... ok
+test tests::authenticated_messages_advance_both_queues_without_xcm_execution ... ok
+test tests::manager_unlock_is_off_by_default ... ok
+test tests::manager_unlock_queue_failure_does_not_halt_or_retry ... ok
+test tests::missing_horizontal_message_still_invalidates_the_block - should panic ... ok
+test tests::public_calls_remain_restricted_to_supported_storage_operations ... ok
+test tests::registered_validation_requires_nomt_v1 ... ok
+test weights::block_weights::constants::test_weights::sane ... ok
+test weights::extrinsic_weights::constants::test_weights::sane ... ok
+test weights::paritydb_weights::constants::test_db_weights::sane ... ok
+test weights::rocksdb_weights::constants::test_db_weights::sane ... ok
+test tests::opted_in_manager_unlock_sends_exactly_one_self_scoped_message_in_block_two ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

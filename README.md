@@ -10,6 +10,7 @@ implementation, showcase, and upstream-update commits.
 clone commands, build and verification steps, commit history, supported runtime
 boundaries, and evidence. The [Polkadot launch guide](scripts/enomt-parachain/PUBLIC-LAUNCH.md)
 covers the registration reserve, bulk coretime, collator, public RPC and faucet.
+You can [replay the local evidence offline](test-evidence/sdk-sync-20261221/README.md).
 Use the [verification tool](scripts/enomt-parachain/verify-public.py) to check a funded
 account against a pinned relay block and validation code. This experimental chain
 issues test tokens only. Never send it DOT or other cross-chain assets.

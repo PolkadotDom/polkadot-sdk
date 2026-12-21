@@ -1,0 +1,457 @@
+{
+  "passed": true,
+  "created_utc": "2026-12-21T15:17:35Z",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "environment": {
+    "CARGO_TARGET_DIR": "/mnt/wsl/enomt-dec/target",
+    "CARGO_BUILD_JOBS": "5",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "RUST_TEST_THREADS": "2",
+    "WASM_BUILD_WORKSPACE_HINT": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk",
+    "CARGO_TERM_COLOR": "never"
+  },
+  "steps": [
+    {
+      "name": "prepare",
+      "argv": [
+        "/usr/bin/python3",
+        "scripts/enomt/prepare-wsl.py"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk",
+      "exit_code": 0,
+      "seconds": 6.757,
+      "log": "/mnt/wsl/enomt-dec/focused7/prepare.log",
+      "log_sha256": "ea4bae003728ecd64c91d72700f4e98bfd58b322e196895c6161f4f44458c51c",
+      "SKIP_WASM_BUILD": null,
+      "minimum_tests": 0
+    },
+    {
+      "name": "compile",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--no-run",
+        "--lib",
+        "--bins",
+        "--message-format=json-render-diagnostics",
+        "-p",
+        "sp-state-machine",
+        "-p",
+        "sc-state-db",
+        "-p",
+        "sc-client-db",
+        "-p",
+        "enomt-pvf-backend-tests",
+        "-p",
+        "cumulus-relay-chain-rpc-interface",
+        "-p",
+        "cumulus-client-parachain-inherent",
+        "-p",
+        "enomt-pvf-check",
+        "-p",
+        "cumulus-primitives-core",
+        "-p",
+        "sc-rpc",
+        "-p",
+        "parachain-template-runtime",
+        "-p",
+        "parachain-template-node",
+        "-p",
+        "enomt-proof-tools",
+        "-p",
+        "polkadot-runtime-common"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk",
+      "exit_code": 0,
+      "seconds": 476.134,
+      "log": "/mnt/wsl/enomt-dec/focused7/compile.log",
+      "log_sha256": "976688ccac689b60811ab5f322cab15b8ef44a941699222371f70e8c1114fb58",
+      "SKIP_WASM_BUILD": null,
+      "minimum_tests": 0
+    },
+    {
+      "name": "state-backend",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/sp-state-machine/ee8b080680b92a9a/out/sp_state_machine-ee8b080680b92a9a"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/substrate/primitives/state-machine",
+      "exit_code": 0,
+      "seconds": 24.766,
+      "log": "/mnt/wsl/enomt-dec/focused7/state-backend.log",
+      "log_sha256": "8c7b78edf106fef1076983782c9a5c31ecfc77aaead849ed5e940433206520c8",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 198,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 198,
+      "binary_sha256": "5858fdd7397f97c47e58afd436fed5872641aad17bd2fd786161753c885e4f44"
+    },
+    {
+      "name": "state-db",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/sc-state-db/a9ee4887f8c1ea36/out/sc_state_db-a9ee4887f8c1ea36"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/substrate/client/state-db",
+      "exit_code": 0,
+      "seconds": 0.477,
+      "log": "/mnt/wsl/enomt-dec/focused7/state-db.log",
+      "log_sha256": "f9c66cc30e6f41766c99ebfa3640e6bf32c9b8d3987a7546d17e0ac127d3f421",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 49,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 49,
+      "binary_sha256": "4551cb46e7b5776d77901f891b1b4224cf73decbe1e9eee863e02b4803751505"
+    },
+    {
+      "name": "client-db",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/sc-client-db/cdd43b5a38b86cad/out/sc_client_db-cdd43b5a38b86cad"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/substrate/client/db",
+      "exit_code": 0,
+      "seconds": 72.102,
+      "log": "/mnt/wsl/enomt-dec/focused7/client-db.log",
+      "log_sha256": "f234d8d5ff20ea9840cf2f7fd80fcd35cf3f1d12a5fecfde4af9b08b3e8dd5c8",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 149,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 149,
+      "binary_sha256": "dcf55c0a49703782853823acf23a03ab75e7203fde580de30c012dd7864da132"
+    },
+    {
+      "name": "pvf-backend",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/enomt-pvf-backend-tests/d3f615be27767c3c/out/enomt_pvf_backend_tests-d3f615be27767c3c"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/tools/enomt-pvf-backend-tests",
+      "exit_code": 0,
+      "seconds": 0.035,
+      "log": "/mnt/wsl/enomt-dec/focused7/pvf-backend.log",
+      "log_sha256": "c6899f672eceed128adbfe989117702a80bab0d1065d4f4e066957a325c41a1a",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 14,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 14,
+      "binary_sha256": "c7fd4b6573ed40661d65b408075b5c622eaaaca20bbd4caf3f443d9ad4b9bbf1"
+    },
+    {
+      "name": "relay-rpc",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/cumulus-relay-chain-rpc-interface/abb5fe3e4928961e/out/cumulus_relay_chain_rpc_interface-abb5fe3e4928961e"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/cumulus/client/relay-chain-rpc-interface",
+      "exit_code": 0,
+      "seconds": 20.478,
+      "log": "/mnt/wsl/enomt-dec/focused7/relay-rpc.log",
+      "log_sha256": "22bd5ece2bda693fc7d1cc6da56b364fe05249ad974bab7f509e6108c40bceb9",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 11,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 11,
+      "binary_sha256": "a148c7b8912b36e26224694ba43b5fbf16c25e306e7db348a030a4855aa44259"
+    },
+    {
+      "name": "relay-proof-merge",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/cumulus-client-parachain-inherent/d78c5e80eb3bc93c/out/cumulus_client_parachain_inherent-d78c5e80eb3bc93c",
+        "relay_proof_tests::"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/cumulus/client/parachain-inherent",
+      "exit_code": 0,
+      "seconds": 0.012,
+      "log": "/mnt/wsl/enomt-dec/focused7/relay-proof-merge.log",
+      "log_sha256": "f8d5bdb67e011c4c0ae3a50d94d9691ac8cfc562b29108db8ced1d9dcdb62051",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 2,
+      "binary_sha256": "8d3fef695d8b7285bd0955fdc178831a6aa591c8f32944fc8aab56375334a05a"
+    },
+    {
+      "name": "pvf-check",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/enomt-pvf-check/3fa21b037b0ec486/out/enomt_pvf_check-3fa21b037b0ec486"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/tools/enomt-pvf-check",
+      "exit_code": 0,
+      "seconds": 0.022,
+      "log": "/mnt/wsl/enomt-dec/focused7/pvf-check.log",
+      "log_sha256": "3a6868740c6dde32417c3019c83b592888f68d3f9b9c5282810fd0f572a5bee3",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 3,
+      "binary_sha256": "1478ad4a2999fb1b2d067b2822d94e87b3f3f858e4892cc5c8c91af68a7905dc"
+    },
+    {
+      "name": "proof-codec",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/cumulus-primitives-core/063e423e7030c50c/out/cumulus_primitives_core-063e423e7030c50c"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/cumulus/primitives/core",
+      "exit_code": 0,
+      "seconds": 0.016,
+      "log": "/mnt/wsl/enomt-dec/focused7/proof-codec.log",
+      "log_sha256": "5d355622bda129b8923a2b0a9e329aff8d0792a2f5946f35cc373d35c98381aa",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 23,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 23,
+      "binary_sha256": "1a254c00a6f19a8e277e5101ba3aca192b8b225c8b45107381b13db6d6ff0b8e"
+    },
+    {
+      "name": "rpc-proof",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/sc-rpc/2128609217e05000/out/sc_rpc-2128609217e05000"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/substrate/client/rpc",
+      "exit_code": 0,
+      "seconds": 370.283,
+      "log": "/mnt/wsl/enomt-dec/focused7/rpc-proof.log",
+      "log_sha256": "3db8218cebd361ac690ec082b6c6ceea256c6edfcedf76aca9167d61d79d8420",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 75,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 2,
+      "minimum_tests": 74,
+      "binary_sha256": "11fac37aab7451fb45dbea68505e7459ae050d60b2cc514ecb2621804aa27e69"
+    },
+    {
+      "name": "demo-runtime",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/parachain-template-runtime/8e99028f482994b1/out/parachain_template_runtime-8e99028f482994b1"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/templates/parachain/runtime",
+      "exit_code": 0,
+      "seconds": 0.415,
+      "log": "/mnt/wsl/enomt-dec/focused7/demo-runtime.log",
+      "log_sha256": "baeaa04596423837b439acc30f00c7a8029c8b1afd04ff6966902f943115681c",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 14,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 5,
+      "binary_sha256": "896c9ad806d4241ead12235bdc30cf28991ea14a54f77db7a126a6b4bf6c4907"
+    },
+    {
+      "name": "collator-cli",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/parachain-template-node/7a7789b4442008b1/out/parachain_template_node-7a7789b4442008b1",
+        "cli::tests::"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/templates/parachain/node",
+      "exit_code": 0,
+      "seconds": 0.029,
+      "log": "/mnt/wsl/enomt-dec/focused7/collator-cli.log",
+      "log_sha256": "6803ef8ef23ab33a75eb4d11fbd82bb3c313fa7191c71b0f5e540200a9d7d64b",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 3,
+      "binary_sha256": "7e0f86aa7a48bf14d861f5af328f510a2e4be16f01ac210dbb4b1ddcb158ad8c"
+    },
+    {
+      "name": "faucet-signer",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/parachain-template-node/fe24865f98101797/out/enomt_para_tx-fe24865f98101797"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/templates/parachain/node",
+      "exit_code": 0,
+      "seconds": 0.013,
+      "log": "/mnt/wsl/enomt-dec/focused7/faucet-signer.log",
+      "log_sha256": "c6996c34216822f0fffd41a73477ba4e49440145f2526ae3360228fbbb7e468f",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 2,
+      "binary_sha256": "9dee629729739233e8534853a2954ff8a40363d7b6979be33bf8eb0e780d56d0"
+    },
+    {
+      "name": "relay-trie",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/enomt-proof-tools/499adbb6497f954e/out/enomt_relay_proof-499adbb6497f954e"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/tools/enomt-proof-tools",
+      "exit_code": 0,
+      "seconds": 0.287,
+      "log": "/mnt/wsl/enomt-dec/focused7/relay-trie.log",
+      "log_sha256": "3a0c7c465673e4829cfb0e2c900276a1d7a9cf853afe48f1343aa96906dfe550",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 3,
+      "binary_sha256": "a936d02e6a25b3d0eefa00471a2812352b42b20e6633a83a6a73f4fa79b4d706"
+    },
+    {
+      "name": "relay-registrar",
+      "argv": [
+        "/mnt/wsl/enomt-dec/target/debug/build/polkadot-runtime-common/f5473c2bb6910eac/out/polkadot_runtime_common-f5473c2bb6910eac",
+        "paras_registrar::tests::para_lock_works",
+        "paras_registrar::tests::deregister_works"
+      ],
+      "cwd": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/polkadot/runtime/common",
+      "exit_code": 0,
+      "seconds": 0.043,
+      "log": "/mnt/wsl/enomt-dec/focused7/relay-registrar.log",
+      "log_sha256": "7893a3a764cfae9ff2b7856737980184e0dc5ef4c690e4afaeeb26303c87f56a",
+      "SKIP_WASM_BUILD": null,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "test_summary_count": 1,
+      "minimum_tests": 2,
+      "binary_sha256": "97319a9a677cf9cebbffc36db8b5a5d4003fca9afb938ecbcfadafbc0e47291e"
+    }
+  ],
+  "required_next_step": "Run scripts/enomt-parachain/build.sh with SKIP_WASM_BUILD unset and the same native target before installation or live qualification; focused tests do not validate a fresh runtime Wasm.",
+  "extended": true,
+  "scope": "Unit tests only. Final build provenance and live qualification are separate.",
+  "sdk_head_after_preparation": "961b3530ff998146c84ebe14e02ae6e2474d1ed2",
+  "source_identity_scope": "HEAD only; working-tree provenance belongs to the final build record.",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "target_mount": "/mnt/wsl/enomt-dec ext4   rw,relatime,discard,errors=remount-ro,data=ordered",
+  "test_artifacts": {
+    "relay-trie": {
+      "package": "enomt-proof-tools",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/tools/enomt-proof-tools/Cargo.toml",
+      "target_name": "enomt-relay-proof",
+      "kind": "bin",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/enomt-proof-tools/499adbb6497f954e/out/enomt_relay_proof-499adbb6497f954e",
+      "sha256": "a936d02e6a25b3d0eefa00471a2812352b42b20e6633a83a6a73f4fa79b4d706"
+    },
+    "pvf-backend": {
+      "package": "enomt-pvf-backend-tests",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/tools/enomt-pvf-backend-tests/Cargo.toml",
+      "target_name": "enomt_pvf_backend_tests",
+      "kind": "lib",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/enomt-pvf-backend-tests/d3f615be27767c3c/out/enomt_pvf_backend_tests-d3f615be27767c3c",
+      "sha256": "c7fd4b6573ed40661d65b408075b5c622eaaaca20bbd4caf3f443d9ad4b9bbf1"
+    },
+    "state-db": {
+      "package": "sc-state-db",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/substrate/client/state-db/Cargo.toml",
+      "target_name": "sc_state_db",
+      "kind": "lib",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/sc-state-db/a9ee4887f8c1ea36/out/sc_state_db-a9ee4887f8c1ea36",
+      "sha256": "4551cb46e7b5776d77901f891b1b4224cf73decbe1e9eee863e02b4803751505"
+    },
+    "proof-codec": {
+      "package": "cumulus-primitives-core",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/cumulus/primitives/core/Cargo.toml",
+      "target_name": "cumulus_primitives_core",
+      "kind": "lib",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/cumulus-primitives-core/063e423e7030c50c/out/cumulus_primitives_core-063e423e7030c50c",
+      "sha256": "1a254c00a6f19a8e277e5101ba3aca192b8b225c8b45107381b13db6d6ff0b8e"
+    },
+    "state-backend": {
+      "package": "sp-state-machine",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/substrate/primitives/state-machine/Cargo.toml",
+      "target_name": "sp_state_machine",
+      "kind": "lib",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/sp-state-machine/ee8b080680b92a9a/out/sp_state_machine-ee8b080680b92a9a",
+      "sha256": "5858fdd7397f97c47e58afd436fed5872641aad17bd2fd786161753c885e4f44"
+    },
+    "pvf-check": {
+      "package": "enomt-pvf-check",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/tools/enomt-pvf-check/Cargo.toml",
+      "target_name": "enomt-pvf-check",
+      "kind": "bin",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/enomt-pvf-check/3fa21b037b0ec486/out/enomt_pvf_check-3fa21b037b0ec486",
+      "sha256": "1478ad4a2999fb1b2d067b2822d94e87b3f3f858e4892cc5c8c91af68a7905dc"
+    },
+    "relay-proof-merge": {
+      "package": "cumulus-client-parachain-inherent",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/cumulus/client/parachain-inherent/Cargo.toml",
+      "target_name": "cumulus_client_parachain_inherent",
+      "kind": "lib",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/cumulus-client-parachain-inherent/d78c5e80eb3bc93c/out/cumulus_client_parachain_inherent-d78c5e80eb3bc93c",
+      "sha256": "8d3fef695d8b7285bd0955fdc178831a6aa591c8f32944fc8aab56375334a05a"
+    },
+    "relay-rpc": {
+      "package": "cumulus-relay-chain-rpc-interface",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/cumulus/client/relay-chain-rpc-interface/Cargo.toml",
+      "target_name": "cumulus_relay_chain_rpc_interface",
+      "kind": "lib",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/cumulus-relay-chain-rpc-interface/abb5fe3e4928961e/out/cumulus_relay_chain_rpc_interface-abb5fe3e4928961e",
+      "sha256": "a148c7b8912b36e26224694ba43b5fbf16c25e306e7db348a030a4855aa44259"
+    },
+    "relay-registrar": {
+      "package": "polkadot-runtime-common",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/polkadot/runtime/common/Cargo.toml",
+      "target_name": "polkadot_runtime_common",
+      "kind": "lib",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/polkadot-runtime-common/f5473c2bb6910eac/out/polkadot_runtime_common-f5473c2bb6910eac",
+      "sha256": "97319a9a677cf9cebbffc36db8b5a5d4003fca9afb938ecbcfadafbc0e47291e"
+    },
+    "client-db": {
+      "package": "sc-client-db",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/substrate/client/db/Cargo.toml",
+      "target_name": "sc_client_db",
+      "kind": "lib",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/sc-client-db/cdd43b5a38b86cad/out/sc_client_db-cdd43b5a38b86cad",
+      "sha256": "dcf55c0a49703782853823acf23a03ab75e7203fde580de30c012dd7864da132"
+    },
+    "rpc-proof": {
+      "package": "sc-rpc",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/substrate/client/rpc/Cargo.toml",
+      "target_name": "sc_rpc",
+      "kind": "lib",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/sc-rpc/2128609217e05000/out/sc_rpc-2128609217e05000",
+      "sha256": "11fac37aab7451fb45dbea68505e7459ae050d60b2cc514ecb2621804aa27e69"
+    },
+    "faucet-signer": {
+      "package": "parachain-template-node",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/templates/parachain/node/Cargo.toml",
+      "target_name": "enomt-para-tx",
+      "kind": "bin",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/parachain-template-node/fe24865f98101797/out/enomt_para_tx-fe24865f98101797",
+      "sha256": "9dee629729739233e8534853a2954ff8a40363d7b6979be33bf8eb0e780d56d0"
+    },
+    "demo-runtime": {
+      "package": "parachain-template-runtime",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/templates/parachain/runtime/Cargo.toml",
+      "target_name": "parachain_template_runtime",
+      "kind": "lib",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/parachain-template-runtime/8e99028f482994b1/out/parachain_template_runtime-8e99028f482994b1",
+      "sha256": "896c9ad806d4241ead12235bdc30cf28991ea14a54f77db7a126a6b4bf6c4907"
+    },
+    "collator-cli": {
+      "package": "parachain-template-node",
+      "manifest_path": "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/templates/parachain/node/Cargo.toml",
+      "target_name": "parachain-template-node",
+      "kind": "bin",
+      "executable": "/mnt/wsl/enomt-dec/target/debug/build/parachain-template-node/7a7789b4442008b1/out/parachain_template_node-7a7789b4442008b1",
+      "sha256": "7e0f86aa7a48bf14d861f5af328f510a2e4be16f01ac210dbb4b1ddcb158ad8c"
+    }
+  },
+  "tests_passed": 548,
+  "tests_failed": 0,
+  "tests_ignored": 0,
+  "completed_test_groups": 14
+}

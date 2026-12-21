@@ -1,0 +1,92 @@
+{
+  "passed": true,
+  "created_utc": "2026-12-21T15:19:48Z",
+  "run": "/mnt/wsl/enomt-dec/net4/run",
+  "generated_descriptor": "/mnt/wsl/enomt-dec/net4/run/network/zombie.json",
+  "generated_descriptor_sha256": "d6248317ac7dc359e873ce4ecf5778d324b3ae79852f02babc440f9905508295",
+  "binaries_sha256": {
+    "polkadot": "5a37c2fd8f5183a1ce450dd972622d1eefe0d2424c86e2cfc42a84f5c7751df8",
+    "polkadot-prepare-worker": "66f7e93a9556e2c97c00fa8aedbbba3baa50a9027024d3059b693b03821170d4",
+    "polkadot-execute-worker": "c13404c56157f68a1c544dfe556e0e92affb597ab664237df41f590d57cd507c",
+    "parachain-template-node": "8e5b14d155672e33e5420d198249a3bdb0f6578301fbb02cf17960ed247ebe9b"
+  },
+  "relay_release": "stable2611",
+  "stock_relay_and_workers_verified": true,
+  "live_node_count": 4,
+  "secure_relay_validator_count": 2,
+  "nodes": [
+    {
+      "name": "alice",
+      "role": "relay",
+      "rpc_port": 9945,
+      "p2p_port": 30341,
+      "base_path": "/mnt/wsl/enomt-dec/net4/run/network/alice/data",
+      "executable": "/mnt/wsl/enomt-dec/new-tools/bin/polkadot",
+      "binary_sha256": "5a37c2fd8f5183a1ce450dd972622d1eefe0d2424c86e2cfc42a84f5c7751df8",
+      "pid": 354889,
+      "start_ticks": "962833",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true,
+      "validator": true,
+      "insecure_validator_flag_absent": true,
+      "worker_path_and_version_overrides_absent": true,
+      "secure_mode": {
+        "log": "/mnt/wsl/enomt-dec/net4/run/network/alice.log",
+        "line": 49,
+        "message": "Running in Secure Validator Mode.",
+        "observed_prefix_bytes": 9114,
+        "observed_prefix_sha256": "1218d7894865211580311651d53e0aaeca4aed4b53c5328810f2a57c510d5e0c"
+      }
+    },
+    {
+      "name": "bob",
+      "role": "relay",
+      "rpc_port": 9946,
+      "p2p_port": 30342,
+      "base_path": "/mnt/wsl/enomt-dec/net4/run/network/bob/data",
+      "executable": "/mnt/wsl/enomt-dec/new-tools/bin/polkadot",
+      "binary_sha256": "5a37c2fd8f5183a1ce450dd972622d1eefe0d2424c86e2cfc42a84f5c7751df8",
+      "pid": 355047,
+      "start_ticks": "963605",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true,
+      "validator": true,
+      "insecure_validator_flag_absent": true,
+      "worker_path_and_version_overrides_absent": true,
+      "secure_mode": {
+        "log": "/mnt/wsl/enomt-dec/net4/run/network/bob.log",
+        "line": 49,
+        "message": "Running in Secure Validator Mode.",
+        "observed_prefix_bytes": 7337,
+        "observed_prefix_sha256": "985be4c3c5b0a4a3fb1aeb486ffb824af0e3e6a261d5a81d30d408fe3e428ef9"
+      }
+    },
+    {
+      "name": "alice-1",
+      "role": "parachain",
+      "rpc_port": 9950,
+      "p2p_port": 30343,
+      "base_path": "/mnt/wsl/enomt-dec/net4/run/network/alice-1/data",
+      "executable": "/mnt/wsl/enomt-dec/new-tools/bin/parachain-template-node",
+      "binary_sha256": "8e5b14d155672e33e5420d198249a3bdb0f6578301fbb02cf17960ed247ebe9b",
+      "pid": 355162,
+      "start_ticks": "963952",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true
+    },
+    {
+      "name": "follower",
+      "role": "parachain",
+      "rpc_port": 9951,
+      "p2p_port": 30344,
+      "base_path": "/mnt/wsl/enomt-dec/net4/run/network/follower/data",
+      "executable": "/mnt/wsl/enomt-dec/new-tools/bin/parachain-template-node",
+      "binary_sha256": "8e5b14d155672e33e5420d198249a3bdb0f6578301fbb02cf17960ed247ebe9b",
+      "pid": 355534,
+      "start_ticks": "964600",
+      "expected_ports_in_arguments": true,
+      "database_argument_verified": true
+    }
+  ],
+  "scope": "Process identity, generated ports and secure-mode startup evidence; RPC/consensus and worker sandbox probes are separate."
+}

@@ -1,0 +1,152 @@
+test-qualification
+test_changed_provenance_fields_are_rejected (__main__.ProvenanceTests) ... ok
+test_missing_provenance_field_is_rejected (__main__.ProvenanceTests) ... ok
+test_unchanged_build_with_new_capture_time_is_accepted (__main__.ProvenanceTests) ... ok
+test_uncommitted_source_drift_is_rejected_even_when_commit_matches (__main__.ProvenanceTests) ... ok
+test_changed_candidate_wasm_or_pov_binding_is_rejected (__main__.PvfEvidenceTests) ... ok
+test_current_schema_matches_independent_binding (__main__.PvfEvidenceTests) ... ok
+test_duplicate_positive_case_is_rejected (__main__.PvfEvidenceTests) ... ok
+test_duplicate_rejection_cannot_replace_a_required_case (__main__.PvfEvidenceTests) ... ok
+test_false_pass_flag_is_rejected (__main__.PvfEvidenceTests) ... ok
+test_inconsistent_failure_record_is_rejected (__main__.PvfEvidenceTests) ... ok
+test_invalid_or_absent_trap_evidence_is_rejected (__main__.PvfEvidenceTests) ... ok
+test_missing_positive_case_is_rejected (__main__.PvfEvidenceTests) ... ok
+test_omitted_rejection_is_rejected (__main__.PvfEvidenceTests) ... ok
+test_original_archive_is_insufficient_for_current_qualification (__main__.PvfEvidenceTests) ... ok
+test_truthy_non_boolean_pass_flag_is_rejected (__main__.PvfEvidenceTests) ... ok
+test_wrong_expected_rejection_count_is_rejected (__main__.PvfEvidenceTests) ... ok
+test_plan_has_no_filesystem_side_effects (__main__.ReadOnlyPlanTests) ... ok
+test_checked_header_path_to_transaction (__main__.TransferBindingTests) ... ok
+test_incorrect_height_is_rejected (__main__.TransferBindingTests) ... ok
+test_missing_or_inconsistent_follower_block_cannot_pass (__main__.TransferBindingTests) ... ok
+test_transfer_proof_must_be_bound_to_its_exact_block (__main__.TransferBindingTests) ... ok
+test_unbound_parent_or_transaction_root_is_rejected (__main__.TransferBindingTests) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 1.005s
+
+OK
+test-evidence-binding
+test_authenticated_but_insufficient_pov_limit_is_rejected (__main__.BindingTests) ... ok
+test_changed_parent_code_is_rejected (__main__.BindingTests) ... ok
+test_changed_runtime_api_code_is_rejected (__main__.BindingTests) ... ok
+test_forged_max_pov_size_is_rejected (__main__.BindingTests) ... ok
+test_pov_header_mismatch_is_rejected (__main__.BindingTests) ... ok
+test_valid_input_is_copied_exactly (__main__.BindingTests) ... ok
+test_chain_placeholder_survives_preprocessing (__main__.WorkerOptionTests) ... ok
+test_local_relay_only (__main__.WorkerOptionTests) ... ok
+test_stock_default_options (__main__.WorkerOptionTests) ... ok
+test_stock_workers_must_match_the_relay_release (__main__.WorkerOptionTests) ... ok
+test_worker_and_version_overrides_are_rejected (__main__.WorkerOptionTests) ... ok
+test_zombienet_exports_plain_and_raw_specs_for_both_releases (__main__.WorkerOptionTests) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.053s
+
+OK
+test-public-verification
+test_advertised_genesis (__main__.PublicTests) ... ok
+test_bound_evidence_and_controls (__main__.PublicTests) ... ok
+test_default_anchor_reports_rpc_trust (__main__.PublicTests) ... ok
+test_empty_pin_is_not_an_unpinned_check (__main__.PublicTests) ... ok
+test_forged_anchor (__main__.PublicTests) ... ok
+test_registration_without_production (__main__.PublicTests) ... ok
+test_relay_disagreement (__main__.PublicTests) ... ok
+test_relay_duplication (__main__.PublicTests) ... ok
+test_replay_rejects_another_account (__main__.PublicTests) ... ok
+test_replay_rejects_changed_reports (__main__.PublicTests) ... ok
+test_replay_rejects_incorrect_header_pins (__main__.PublicTests) ... ok
+test_replay_rejects_malformed_artifacts (__main__.PublicTests) ... ok
+test_replay_requires_anchor_and_refuses_online_options (__main__.PublicTests) ... ok
+test_replay_without_network_or_writes (__main__.PublicTests) ... ok
+test_stale_relay_proof (__main__.PublicTests) ... ok
+test_trie_response_for_enomt (__main__.PublicTests) ... ok
+test_unbound_state_root (__main__.PublicTests) ... ok
+test_untrusted_transport (__main__.PublicTests) ... ok
+test_wrong_block_on_parachain_proof (__main__.PublicTests) ... ok
+test_wrong_relay_genesis (__main__.PublicTests) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.203s
+
+OK
+check-unlock-test
+test_confirmation_requires_explicit_false_after_block_two (__main__.UnlockCheck) ... ok
+test_fail_closed_on_change_disagreement_or_insufficient_funds (__main__.UnlockCheck) ... ok
+test_full_simulated_preflight_and_post_launch (__main__.UnlockCheck) ... ok
+test_manifest_must_bind_unlock_and_para (__main__.UnlockCheck) ... ok
+test_planning_requires_the_actual_reserving_manager (__main__.UnlockCheck) ... ok
+test_preflight_rejects_wrong_genesis_and_lifecycle (__main__.UnlockCheck) ... ok
+test_replay_and_controls (__main__.UnlockCheck) ... ok
+test_runtime_reference_vector (__main__.UnlockCheck) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.027s
+
+OK
+coretime-quote-test
+test_bad_layout_and_impossible_inventory (__main__.Costs) ... ok
+test_invalid_purchase_ceiling (__main__.Costs) ... ok
+test_price_curve_and_rounding (__main__.Costs) ... ok
+test_purchase_ceiling_and_estimated_schedule (__main__.Costs) ... ok
+test_real_inventory_and_price (__main__.Costs) ... ok
+test_registration_reserves_maximum_even_for_short_code (__main__.Costs) ... ok
+test_unavailable_sale_has_no_spend_quote (__main__.Costs) ... ok
+test_matching_finalized_snapshot (__main__.Providers) ... ok
+test_refuses_wrong_genesis_hash_version_code_or_storage (__main__.Providers) ... ok
+test_stale_anchor (__main__.Providers) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.016s
+
+OK
+hosting/test_hosting
+test_pinned_spec_and_separate_identities (__main__.DeploymentTests) ... ok
+test_proxy_targets_loopback_and_excludes_nodes (__main__.DeploymentTests) ... ok
+test_wrong_relay_rejected (__main__.DeploymentTests) ... ok
+test_follower_concurrency_bound (__main__.GatewayTests) ... ok
+test_follower_errors_and_mismatched_responses (__main__.GatewayTests) ... ok
+test_gateway_uses_only_own_headers_and_limits_submissions (__main__.GatewayTests) ... ok
+test_invalid_requests_never_reach_node (__main__.GatewayTests) ... ok
+test_ipv6_prefix_limit_global_limit_and_expiry (__main__.GatewayTests) ... ok
+test_participant_and_verification_calls (__main__.GatewayTests) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.289s
+
+OK
+hosting/test_nginx
+test_routing_limiting_and_headers (__main__.ProxyTests) ... nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (2: No such file or directory)
+2026/12/21 10:10:44 [error] 334906#334906: *6 client intended to send too large body: 513 bytes, client: 127.0.0.1, server: faucet.example.org, request: "POST /claim HTTP/1.1", host: "faucet.example.org"
+2026/12/21 10:10:44 [error] 334906#334906: *7 client intended to send too large body: 4097 bytes, client: 127.0.0.1, server: rpc.example.org, request: "POST / HTTP/1.1", host: "rpc.example.org"
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.107s
+
+OK
+test_chain_pin (test_community.CommunityTests) ... ok
+test_claim_checks_public_config_first (test_community.CommunityTests) ... ok
+test_private_disposable_wallet (test_community.CommunityTests) ... ok
+test_recipient_amount_must_match (test_community.CommunityTests) ... ok
+test_transfer_through_gateway (test_community.CommunityTests) ... ok
+test_unaffordable_fee_rejected (test_community.CommunityTests) ... ok
+test_ambiguous_submission_cannot_be_retried (test_faucet.Tests) ... Submission uncertain: 0xfa04156e7135c14e10c37accbeabd8555f90685fe3ad6a02df3c64e59a387eb5 TimeoutError
+ok
+test_chain_change_and_pending_nonce_fail_before_signing (test_faucet.Tests) ... Claim failed: RuntimeError
+Claim failed: RuntimeError
+Claim failed: RuntimeError
+ok
+test_development_key_never_used_for_public_chain (test_faucet.Tests) ... ok
+test_http_transfer_and_persistent_limit (test_faucet.Tests) ... ok
+test_ip_normalization (test_faucet.Tests) ... ok
+test_missing_or_spoofed_headers_and_invalid_requests (test_faucet.Tests) ... ok
+test_only_fixed_assets_and_public_config (test_faucet.Tests) ... ok
+test_rejects_readable_seed_and_symlink (test_faucet.Tests) ... ok
+test_rolling_budget_throttle_and_expiry (test_faucet.Tests) ... ok
+test_signer_receives_seed_via_stdin_only (test_faucet.Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.905s
+
+OK

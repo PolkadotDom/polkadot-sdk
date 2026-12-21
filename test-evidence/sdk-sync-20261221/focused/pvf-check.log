@@ -1,0 +1,8 @@
+
+running 3 tests
+test tests::infrastructure_errors_do_not_count_as_invalid_candidates ... ok
+test tests::seal_mutations_preserve_preseal_header_and_invalidate_only_seal_shape_or_signature ... ok
+test tests::root_mutation_is_resealed_with_valid_development_authority ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

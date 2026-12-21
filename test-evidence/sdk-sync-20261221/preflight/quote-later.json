@@ -1,0 +1,74 @@
+{
+  "registration": {
+    "head_bytes": 98,
+    "example_head": false,
+    "code_bytes": 2778246,
+    "max_code_bytes_charged": 3145728,
+    "per_byte_dot": "0.001",
+    "initial_id_reserve_dot": "100",
+    "additional_reserve_dot": "3145.826",
+    "total_reserved_dot": "3245.826"
+  },
+  "budget": {
+    "reserve_plus_purchase_dot": "4139.7010006",
+    "with_optional_unlock_funding_dot": "4140.7110006",
+    "excludes": "Additional fees, account minimums and hosting",
+    "estimated_start_utc": "2027-01-10T19:54:48.001000+00:00",
+    "estimated_end_exclusive_utc": "2027-02-07T19:54:48.001000+00:00",
+    "timing": "Assumes six seconds per relay block. Use finalized heights for scheduling.",
+    "maximum_region_dot": "100",
+    "maximum_region_plancks": "1000000000000",
+    "affordable_now": false,
+    "earliest_at_cap_if_unsold": 34496390,
+    "estimated_at_cap_utc": "2026-12-27T19:53:48.001000+00:00"
+  },
+  "only_if_manager_unlock_enabled": {
+    "sovereign_prefunding_dot": "1.01",
+    "includes_relay_minimum_dot": "1",
+    "includes_xcm_fee_cap_dot": "0.01",
+    "warning": "Remaining funds can stay inaccessible to this demo."
+  },
+  "bulk_coretime": {
+    "sale": 30,
+    "relay_parent": 34407476,
+    "offered": 69,
+    "sold": 37,
+    "unsold": 32,
+    "available_now": 32,
+    "sale_opens_after_block": 34395590,
+    "floor_at_block": 34597190,
+    "floor_dot_if_available": "10",
+    "one_region_spend_dot": "893.8750006",
+    "region_start_timeslice": 433725,
+    "region_end_timeslice_exclusive": 438765,
+    "region_start_block": 34698000,
+    "region_end_block_exclusive": 35101200
+  },
+  "relay": {
+    "height": 34407479,
+    "hash": "0x582256492941284543de0ae9d4fcab1179c5d1033f690b8c9396f977b11d9f5d",
+    "runtime_code": "0x940b42cf86ff353d581cfe808c128028897e5dd1cbe000a3bd32afea97eac864",
+    "version": 2007002,
+    "genesis": "0x91b171bb158e2d3848fa23a9f1c25182fb8e20313b2c1eb49219da7a70ce90c3",
+    "spec_name": "polkadot",
+    "time_utc": "2026-12-21T15:42:42.001000+00:00",
+    "providers": [
+      "https://rpc.polkadot.io",
+      "https://polkadot-rpc.n.dwellir.com"
+    ]
+  },
+  "coretime": {
+    "height": 5757681,
+    "hash": "0x4d0b2e3e76de5bf32e5488fc82b3f512b3d51ee64b6d6e16cbd4dd54106e8e10",
+    "runtime_code": "0x9029758fd8b1d59b4b264b6a77e20ad659d407b57fae4f4e7920aa1508c298f6",
+    "version": 2007002,
+    "genesis": "0xefb56e30d9b4a24099f88820987d0f45fb645992416535d87650d98e00f46fc4",
+    "spec_name": "coretime-polkadot",
+    "time_utc": "2026-12-21T15:42:24+00:00",
+    "providers": [
+      "https://polkadot-coretime-rpc.polkadot.io",
+      "https://coretime-polkadot-rpc.n.dwellir.com"
+    ]
+  },
+  "scope": "Estimate only. Allow for other fees, account minimums and hosting. Recheck availability and price in your wallet before signing. The registration reserve can stay locked."
+}

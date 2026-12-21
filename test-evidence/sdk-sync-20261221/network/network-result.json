@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "checks": [
+    "collator and follower agree on relay-finalized header",
+    "NOMT nodes agree on genesis",
+    "recipient receives exact amount",
+    "follower independently agrees on recipient state",
+    "signed nonce committed",
+    "exact finalized transaction replay rejected",
+    "different payload with spent nonce rejected",
+    "forged signature rejected",
+    "state proof uses NOMT witness",
+    "offline proof authenticates balance against relay-finalized root",
+    "offline proof authenticates absent key",
+    "offline verifier rejects forged account value",
+    "offline verifier rejects unwitnessed absence",
+    "offline verifier rejects wrong root"
+  ],
+  "transaction_hash": "0x0494241134ad83235601b4f91da1193b8a47a7a3b9ca1acd243c8ca8b886f36f",
+  "inclusion_path": [
+    {
+      "hash": "0x68bf32304e9246db3217cbe48dd4801867366c67f81d050b16e5705b26367ac8",
+      "header": {
+        "parentHash": "0xf98c93f1815758088c478d3de6a164e02678eabb42f7f709ad136a1ad8ceaaa8",
+        "number": "0x6",
+        "stateRoot": "0x03c3fbd65e326a580335e69e8d3e61a25d754a3e146dc42a90dbff32cae6c234",
+        "extrinsicsRoot": "0x43206088b0285d6a9abef3921491289bdfe1385a82e2967ca8a1d73f2e949b3e",
+        "digest": {
+          "logs": [
+            "0x0661757261200236dc1100000000",
+            "0x0452505352847ddeebd427a99644d70ae9905c1e0ba0d5c41da944e615198cf7102c06cd9abb60",
+            "0x056175726101016e7eab89a80bf3be238039561d6a0aaa0a893268c2227483ea9cd9d37a1924406e2de7464af2efb39f51691326f60322889c496820a439420e741309051ac286"
+          ]
+        }
+      }
+    }
+  ],
+  "transfer_block": "0x68bf32304e9246db3217cbe48dd4801867366c67f81d050b16e5705b26367ac8",
+  "finalized_inclusion": {
+    "relay_finalized_hash": "0x355e486c2ed0bdf0f3dbe3e9790ae5ad1e950fe740283f79921bd3b06e62d1ab",
+    "relay_finalized_number": 26,
+    "parachain_hash": "0x68bf32304e9246db3217cbe48dd4801867366c67f81d050b16e5705b26367ac8",
+    "parachain_number": 6
+  },
+  "proof_inputs": {
+    "account_key": "0x26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da94f9aea1afa791265fae359272badc1cf8eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a48",
+    "account_value": "0x000000000000000001000000000000000010a5d4e80000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080",
+    "absence_key": "0x656e6f6d743a6d697373696e67",
+    "state_root": "0x03c3fbd65e326a580335e69e8d3e61a25d754a3e146dc42a90dbff32cae6c234"
+  }
+}

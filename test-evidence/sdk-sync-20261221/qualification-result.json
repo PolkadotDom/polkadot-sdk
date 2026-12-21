@@ -1,0 +1,578 @@
+{
+  "passed": true,
+  "created_utc": "2026-12-21T15:17:44Z",
+  "plan": {
+    "out": "/mnt/wsl/enomt-dec/net4",
+    "run": "/mnt/wsl/enomt-dec/net4/run",
+    "bin_dir": "/mnt/wsl/enomt-dec/new-tools/bin",
+    "retention": 256,
+    "timeout_per_wait_seconds": 300,
+    "demo_seconds": 50,
+    "environment": {
+      "ENOMT_PARA_BIN_DIR": "/mnt/wsl/enomt-dec/new-tools/bin"
+    },
+    "commands": [
+      {
+        "name": "tools",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/setup-tools.py",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin"
+        ]
+      },
+      {
+        "name": "sandbox",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-sandbox.py",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--out",
+          "/mnt/wsl/enomt-dec/net4/sandbox"
+        ]
+      },
+      {
+        "name": "cli",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-cli.py",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--out",
+          "/mnt/wsl/enomt-dec/net4/cli"
+        ]
+      },
+      {
+        "name": "build-before",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/record-build.py",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--out",
+          "/mnt/wsl/enomt-dec/net4/build-before.json"
+        ]
+      },
+      {
+        "name": "launch",
+        "argv": [
+          "bash",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/launch.sh",
+          "--out",
+          "/mnt/wsl/enomt-dec/net4/run",
+          "--retention",
+          "256"
+        ]
+      },
+      {
+        "name": "process-before",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-processes.py",
+          "--run",
+          "/mnt/wsl/enomt-dec/net4/run",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--out",
+          "/mnt/wsl/enomt-dec/net4/process-before.json"
+        ]
+      },
+      {
+        "name": "network",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-network.py",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--out",
+          "/mnt/wsl/enomt-dec/net4/network",
+          "--timeout",
+          "300"
+        ]
+      },
+      {
+        "name": "pvf-bind",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/bind-pvf-inputs.py",
+          "--run",
+          "/mnt/wsl/enomt-dec/net4/run",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--out",
+          "/mnt/wsl/enomt-dec/net4/pvf-inputs",
+          "--block",
+          "2"
+        ]
+      },
+      {
+        "name": "pvf-replay",
+        "argv": [
+          "/mnt/wsl/enomt-dec/new-tools/bin/enomt-pvf-check",
+          "/mnt/wsl/enomt-dec/net4/pvf-inputs/registered-validation.wasm",
+          "/mnt/wsl/enomt-dec/net4/pvf-inputs/candidate-2.pov",
+          "/mnt/wsl/enomt-dec/net4/pvf-result.json"
+        ]
+      },
+      {
+        "name": "faucet",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/faucet/smoke.py",
+          "--signer",
+          "/mnt/wsl/enomt-dec/new-tools/bin/enomt-para-tx",
+          "--rpc-port",
+          "8790",
+          "--community",
+          "--timeout",
+          "300"
+        ]
+      },
+      {
+        "name": "community",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-public.py",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--out",
+          "/mnt/wsl/enomt-dec/net4/community",
+          "--rpc",
+          "http://127.0.0.1:8790",
+          "--para-id",
+          "1000",
+          "--relay",
+          "http://127.0.0.1:9945",
+          "--relay",
+          "http://127.0.0.1:9946"
+        ]
+      },
+      {
+        "name": "restart-clean",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/restart-network.py",
+          "--run",
+          "/mnt/wsl/enomt-dec/net4/run",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--mode",
+          "clean",
+          "--timeout",
+          "300"
+        ]
+      },
+      {
+        "name": "restart-kill",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/restart-network.py",
+          "--run",
+          "/mnt/wsl/enomt-dec/net4/run",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--mode",
+          "kill",
+          "--timeout",
+          "300"
+        ]
+      },
+      {
+        "name": "process-after",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-processes.py",
+          "--run",
+          "/mnt/wsl/enomt-dec/net4/run",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--out",
+          "/mnt/wsl/enomt-dec/net4/process-after.json"
+        ]
+      },
+      {
+        "name": "build-after",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/record-build.py",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--out",
+          "/mnt/wsl/enomt-dec/net4/build-after.json"
+        ]
+      },
+      {
+        "name": "stop",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/stop-network.py",
+          "--run",
+          "/mnt/wsl/enomt-dec/net4/run",
+          "--bin-dir",
+          "/mnt/wsl/enomt-dec/new-tools/bin",
+          "--timeout",
+          "60"
+        ]
+      }
+    ],
+    "required_results": {
+      "sandbox_checks": 4,
+      "cli_guards": 4,
+      "network_checks": 14,
+      "pvf_positive": 3,
+      "pvf_rejections": 12,
+      "live_faucet_and_relay_proofs": true,
+      "restart_modes": [
+        "clean",
+        "kill"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "name": "tools",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/setup-tools.py",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/tools.log",
+      "exit_code": 0,
+      "seconds": 0.866,
+      "log_sha256": "7ff1098466b4bfca4220f93c731c217357ff58d786b4745a488e1093dda08dc7"
+    },
+    {
+      "name": "sandbox",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-sandbox.py",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--out",
+        "/mnt/wsl/enomt-dec/net4/sandbox"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/sandbox.log",
+      "exit_code": 0,
+      "seconds": 0.114,
+      "log_sha256": "99bf483a146704b3b3dba19e13d21f9c81ddc17300aa9981133b7c1bebdf5949"
+    },
+    {
+      "name": "cli",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-cli.py",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--out",
+        "/mnt/wsl/enomt-dec/net4/cli"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/cli.log",
+      "exit_code": 0,
+      "seconds": 7.455,
+      "log_sha256": "4cb0a347b3e637d755341e188dfd757fc82bbbe48c2f8ab74f6b0ae17eeb00c2"
+    },
+    {
+      "name": "build-before",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/record-build.py",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--out",
+        "/mnt/wsl/enomt-dec/net4/build-before.json"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/build-before.log",
+      "exit_code": 0,
+      "seconds": 4.751,
+      "log_sha256": "27df08bb71434784ccc9cf7d50105ade24e9bf8e7fa56643c4573e37992aa0b5"
+    },
+    {
+      "name": "process-before",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-processes.py",
+        "--run",
+        "/mnt/wsl/enomt-dec/net4/run",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--out",
+        "/mnt/wsl/enomt-dec/net4/process-before.json"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/process-before.log",
+      "exit_code": 0,
+      "seconds": 2.454,
+      "log_sha256": "a5de3e29bbcc33a738a82a49fbf4928d2ee4cfa8141340d6e647819bfe08ce70"
+    },
+    {
+      "name": "network",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-network.py",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--out",
+        "/mnt/wsl/enomt-dec/net4/network",
+        "--timeout",
+        "300"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/network.log",
+      "exit_code": 0,
+      "seconds": 146.682,
+      "log_sha256": "a8392a127f152c9c4cb2bba4cabbba1343870c92a34f0cf0ddc1356ec6ed7c1e"
+    },
+    {
+      "name": "pvf-bind",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/bind-pvf-inputs.py",
+        "--run",
+        "/mnt/wsl/enomt-dec/net4/run",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--out",
+        "/mnt/wsl/enomt-dec/net4/pvf-inputs",
+        "--block",
+        "2"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/pvf-bind.log",
+      "exit_code": 0,
+      "seconds": 1.229,
+      "log_sha256": "2df31f0144123c5a36be63ad2b9515f59b2b31c4eff00b1eedfa1fbcacbb630e"
+    },
+    {
+      "name": "pvf-replay",
+      "passed": true,
+      "argv": [
+        "/mnt/wsl/enomt-dec/new-tools/bin/enomt-pvf-check",
+        "/mnt/wsl/enomt-dec/net4/pvf-inputs/registered-validation.wasm",
+        "/mnt/wsl/enomt-dec/net4/pvf-inputs/candidate-2.pov",
+        "/mnt/wsl/enomt-dec/net4/pvf-result.json"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/pvf-replay.log",
+      "exit_code": 0,
+      "seconds": 965.922,
+      "log_sha256": "64c97e1f566e1c05bdde59e22e2f2c57e9f0b0d8345f7bf741ec9bb3e8390f39"
+    },
+    {
+      "name": "faucet",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/faucet/smoke.py",
+        "--signer",
+        "/mnt/wsl/enomt-dec/new-tools/bin/enomt-para-tx",
+        "--rpc-port",
+        "8790",
+        "--community",
+        "--timeout",
+        "300"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/faucet.log",
+      "exit_code": 0,
+      "seconds": 64.802,
+      "log_sha256": "a6299d05e4c1dd54575dc900a32cf868655c097abbe451c6def531d6775a5646"
+    },
+    {
+      "name": "community",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-public.py",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--out",
+        "/mnt/wsl/enomt-dec/net4/community",
+        "--rpc",
+        "http://127.0.0.1:8790",
+        "--para-id",
+        "1000",
+        "--relay",
+        "http://127.0.0.1:9945",
+        "--relay",
+        "http://127.0.0.1:9946",
+        "--account",
+        "5CJqu6eibmyxKwrmG296ZC7DtQ8JY99euUGvMNTvAK71MD9T",
+        "--genesis",
+        "0x2583add6713d6196faedf3a7d66d4186d52f65fb3e67f466bc3efa63817d57cd",
+        "--min-height",
+        "86",
+        "--anchor",
+        "0x92a0a73c57d66156d3989241b9ccfedd53fa93ce9f1994cd4cc1a1d554032061",
+        "--code-hash",
+        "0x2f9b25a074da7b6c78af8f32566bb6666da7870b88f3d3c3fe0f25cde3421e83",
+        "--relay-genesis",
+        "0x4c65eff48dfce76ba0dc7d785f3c09e303afe575abfdbb0c723b2b89dcb7b39e"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/community.log",
+      "exit_code": 0,
+      "seconds": 1.22,
+      "log_sha256": "f3c32e1fbf1c7b49c2e6b3cc0157df9d178f68586c546357940d73dbcb3a8fd6"
+    },
+    {
+      "name": "restart-clean",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/restart-network.py",
+        "--run",
+        "/mnt/wsl/enomt-dec/net4/run",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--mode",
+        "clean",
+        "--timeout",
+        "300"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/restart-clean.log",
+      "exit_code": 0,
+      "seconds": 50.887,
+      "log_sha256": "94c6393f6e8d5245d886316d08a7fb7bd90887135fd365fb2709a127eab3ebcc"
+    },
+    {
+      "name": "restart-kill",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/restart-network.py",
+        "--run",
+        "/mnt/wsl/enomt-dec/net4/run",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--mode",
+        "kill",
+        "--timeout",
+        "300"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/restart-kill.log",
+      "exit_code": 0,
+      "seconds": 42.841,
+      "log_sha256": "8a948a4f517bb268a84c525a67748a3c4219d84f6760361e7c6c42e64fd0b96d"
+    },
+    {
+      "name": "process-after",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/verify-processes.py",
+        "--run",
+        "/mnt/wsl/enomt-dec/net4/run",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--out",
+        "/mnt/wsl/enomt-dec/net4/process-after.json"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/process-after.log",
+      "exit_code": 0,
+      "seconds": 1.522,
+      "log_sha256": "a8815318ccf5f0e4a45b3e51d36e0e72777ab3a38e0402e2cca8e07962054baa"
+    },
+    {
+      "name": "build-after",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/record-build.py",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--out",
+        "/mnt/wsl/enomt-dec/net4/build-after.json"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/build-after.log",
+      "exit_code": 0,
+      "seconds": 5.588,
+      "log_sha256": "7a48cce2318685662e8341c26e9a72295d187917ee19069b3e86e90715ebb387"
+    },
+    {
+      "name": "stop",
+      "passed": true,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/dom/.cache/enomt-dec/sources/polkadot-sdk/scripts/enomt-parachain/stop-network.py",
+        "--run",
+        "/mnt/wsl/enomt-dec/net4/run",
+        "--bin-dir",
+        "/mnt/wsl/enomt-dec/new-tools/bin",
+        "--timeout",
+        "60"
+      ],
+      "log": "/mnt/wsl/enomt-dec/net4/logs/stop.log",
+      "exit_code": 0,
+      "seconds": 4.387,
+      "log_sha256": "aff796684f5bd91539314887f2e71e53ce76d8c80decf9db79022c1b99c9881a"
+    }
+  ],
+  "checks": [
+    "all fixed loopback ports were free before launch",
+    "tools completed and required evidence validated",
+    "sandbox completed and required evidence validated",
+    "cli completed and required evidence validated",
+    "build-before completed and required evidence validated",
+    "owned Zombienet launcher and four RPC endpoints are ready",
+    "process-before completed and required evidence validated",
+    "network completed and required evidence validated",
+    "pvf-bind completed and required evidence validated",
+    "pvf-replay completed and required evidence validated",
+    "faucet completed and required evidence validated",
+    "community completed and required evidence validated",
+    "restart-clean completed and required evidence validated",
+    "restart-kill completed and required evidence validated",
+    "process-after completed and required evidence validated",
+    "source revisions, changed files, lockfile, toolchain and binary hashes remained identical",
+    "build-after completed and required evidence validated"
+  ],
+  "cleanup": {
+    "passed": true,
+    "attempted": true,
+    "launcher_exit_code": 0,
+    "result_file": "/mnt/wsl/enomt-dec/net4/run/stop-result.json"
+  },
+  "launcher_pid": 352773,
+  "launcher_identity": {
+    "pid": 352773,
+    "start_ticks": "955838",
+    "exe": "/mnt/wsl/enomt-dec/new-tools/bin/zombienet",
+    "argv_hash": "c63a1556533bfa3611c2cd1a1231b07468c165a930d59e7c83f9e811c0c161ad"
+  },
+  "restart-clean_result": "/mnt/wsl/enomt-dec/net4/run/restart-clean-1797867571853408071/restart-result.json",
+  "restart-kill_result": "/mnt/wsl/enomt-dec/net4/run/restart-kill-1797867622740926436/restart-result.json",
+  "qualification_checks_passed": true,
+  "launcher_log_sha256": "ca189e6ae2ec5fbdd1af715427ff854e96e97ae30fcb4ea81512938630a77fa8",
+  "finished_utc": "2026-12-21T15:42:08Z"
+}
